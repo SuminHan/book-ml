@@ -285,8 +285,8 @@ def v1_map_fig(lon, lat, box=D.V1_BOX, cell=D.V1_CELL, z=14):
         px, py = to_px([-w / 2, w / 2], [v, v]); ax.plot(px, py, color="#d97706", lw=0.4, alpha=0.6, zorder=2)
     bx, by = to_px([-w / 2, w / 2, w / 2, -w / 2, -w / 2], [-h / 2, -h / 2, h / 2, h / 2, -h / 2]); ax.plot(bx, by, color="#d97706", lw=2.5, zorder=5)
     x, y = D.v1_xy(lon, lat); px, py = _merc(lon, lat, z); inb = (np.abs(x) < w / 2) & (np.abs(y) < h / 2)
-    ax.scatter(px[~inb], py[~inb], s=22, color="#e0211b", alpha=0.3, edgecolors="none", zorder=3)
-    ax.scatter(px[inb], py[inb], s=32, color="#e0211b", edgecolors="white", linewidths=0.6, zorder=4)
+    ax.scatter(px[~inb], py[~inb], s=22, marker="x", color="#e0211b", alpha=0.3, linewidths=1.2, zorder=3)
+    ax.scatter(px[inb], py[inb], s=34, marker="x", color="#e0211b", linewidths=1.8, zorder=4)
     ii = np.argwhere(H == 2); c = ii[np.argmin(((ii - np.array(H.shape) * [0.6, 0.6]) ** 2).sum(1))]
     cx, cy = -w / 2 + c[0] * cell, -h / 2 + c[1] * cell
     qx, qy = to_px([cx, cx + cell, cx + cell, cx, cx], [cy, cy, cy + cell, cy + cell, cy]); ax.plot(qx, qy, color="#2E3192", lw=3, zorder=6)
