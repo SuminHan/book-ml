@@ -153,7 +153,7 @@ def split_dist_fig(nb=32, grids=(2, 4, 8), kmax=16, obs=None):
         a.set_title(f"칸 {g * g}개", fontsize=17, fontweight="bold"); a.set_xticks(ks[::2] if hi > 8 else ks)
         if obs is not None:
             v = obs[grids.index(g)]; a.axvline(v, color=RED, lw=2.5, ls="--", zorder=0)
-            a.text(v + 0.15, max(bi) * 0.6, f"3쪽: {v}발", color=RED, fontsize=13, fontweight="bold")
+            a.text(v + 0.15, max(bi) * 0.6, f"3쪽: {v}발", color=RED, fontsize=13, fontweight="bold", zorder=6, bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=RED, lw=1.2))
         a.set_xlabel("칸 A 의 폭탄 수 y"); a.set_yticks([]); a.legend(frameon=False, fontsize=12, loc="upper right")
     fig.tight_layout(); fig.savefig(O + "glm_split_dist.png"); plt.close(fig)
 
