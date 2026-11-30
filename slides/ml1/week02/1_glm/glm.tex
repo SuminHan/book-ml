@@ -237,6 +237,17 @@ $y$ 의 값 & 아무 실수 (음수도) & $0, 1, 2, \dots$ 정수\\
 \note{점선은 앞에서 그은 직선이고, 파란 곡선이 포아송 회귀입니다. 파란 곡선은 거리마다 평균이고, 실제 칸은 그 평균 주위로 흩어집니다. 2, 10, 20킬로미터에 옆으로 누운 막대가 그 거리 칸의 폭탄 수 분포, 평균이 곡선 값인 포아송입니다. 2킬로미터 칸은 1발부터 7발까지 넓게, 20킬로미터 칸은 0발, 1발에 몰립니다. 평균이 작을수록 덜 흩어집니다. 파란 띠는 거리마다 칸의 80퍼센트가 들어오는 범위로, 선형회귀의 오차 범위와 같은 역할입니다. 289칸으로 학습하면 칸의 평균 폭탄 수는 e의 1.51 빼기 0.072 곱하기 거리입니다. 타워 브리지에서 2킬로미터인 칸은 3.90발, 10킬로미터는 2.19발, 30킬로미터는 0.51발을 예측합니다. 1킬로미터 멀어질 때마다 e의 마이너스 0.072, 0.93배씩, 7퍼센트씩 곱해서 줄어듭니다. 런던 안에서는 직선과 거의 같지만, 멀리 가도 0에 다가갈 뿐 음수가 되지 않습니다. 직선은 30킬로미터에서 마이너스 1.94발이었습니다. 학습은 로지스틱회귀 코드에서 시그모이드를 exp로 바꾼 경사하강법으로 했고, sklearn의 PoissonRegressor와 같은 답이 나옵니다. 참고로 같은 거리의 칸끼리도 분산이 평균보다 조금 커서, 거리 말고 다른 이유도 섞여 있습니다.}
 \end{frame}
 
+% --- 다른 예: 보험
+\begin{frame}{다른 예: 자동차 보험 사고 횟수는 곱해서 늘어난다}
+\vfill
+\centering\includegraphics[width=0.52\linewidth]{glm_claims_pois.png}\par\vskip0.2em
+{\large $y \mid x \sim \mathrm{Poisson}\big(e^{\,-4.137 + 0.0260\,x}\big)$ \quad 등급 50: 0.06번 \;·\; 100: 0.22번 \;·\; 150: \kb{0.79번}}\\[0.2em]
+{\large 등급 10점마다 \kb{$\times 1.30$} (늘어남) \;|\; 폭탄은 1 km 마다 $\times 0.93$ (줄어듦) \;$\to$\; 같은 $e^{z}$}\\[0.1em]
+{\small $x$ $=$ 보너스-말러스 등급 (처음 100, 사고 1번마다 $\times 1.25$) \;·\; freMTPL2 169,349계약}
+\vfill
+\note{같은 포아송 회귀를 다른 데이터에 써 봅시다. 프랑스 자동차 보험 계약 169,349개에서, 운전자가 1년에 사고를 몇 번 청구했는지 셌습니다. x는 보너스-말러스 등급입니다. 우리나라 자동차 보험의 할인 할증 등급과 같은 것으로, 처음 가입하면 100, 사고 없이 1년을 보내면 0.95배로 내려가고, 사고를 내면 1.25배로 올라갑니다. 등급이 높을수록 사고 이력이 많은 운전자입니다. 검은 점은 등급 10점 구간마다 실제 평균 사고 횟수입니다. 포아송 회귀로 학습하면 사고 횟수는 e의 마이너스 4.137 더하기 0.0260 곱하기 등급입니다. 등급 50은 0.06번, 100은 0.22번, 150은 0.79번이고, 10점 오를 때마다 1.30배씩 곱해서 늘어납니다. 점선 직선은 높은 등급에서 크게 모자랍니다. 폭탄은 1킬로미터마다 0.93배로 곱해서 줄었고, 보험은 10점마다 1.30배로 곱해서 늘어납니다. w1이 음수면 줄고, 양수면 늘 뿐, 같은 e의 z입니다.}
+\end{frame}
+
 \section{GLM}
 % --- 분포 네 개
 \begin{frame}{데이터마다 맞는 분포가 있다}
@@ -443,6 +454,7 @@ GLM \quad 분포 하나 고르기 + 예측 $=$ 평균 + 매개변수 $=$ 직선 
 \item Ng, A., \& Ma, T. CS229 Lecture Notes, Chapter 3: Generalized Linear Models. Stanford. \paperlink{https://cs229.stanford.edu/main_notes.pdf}
 \item Ng, A. (2018). Lecture 4: Perceptron \& Generalized Linear Model, CS229 Autumn 2018. \paperlink{https://www.youtube.com/watch?v=iZTeva0WSTQ}
 \item McCullagh, P., \& Nelder, J. A. (1989). \textit{Generalized Linear Models} (2nd ed.). Chapman \& Hall.
+\item Dutang, C., \& Charpentier, A. CASdatasets: freMTPL2freq (프랑스 자동차 책임보험), OpenML 41214. \paperlink{https://www.openml.org/d/41214}
 \item Clarke, R. D. (1946). An application of the Poisson distribution. \textit{Journal of the Institute of Actuaries}, 72(3), 481. \quad Bortkiewicz, L. (1898). \textit{Das Gesetz der kleinen Zahlen}.
 \item Feller, W. (1968). \textit{An Introduction to Probability Theory and Its Applications}, Vol. 1 (3rd ed.), VI.7. Wiley.
 \item Shaw, L. (2025). V1 and V2 impact sites in London (CC BY 4.0), Zenodo. \paperlink{https://zenodo.org/records/14883986} \quad Shaw, L. P., \& Shaw, L. F. (2019). The flying bomb and the actuary. \textit{Significance}, 16(5).

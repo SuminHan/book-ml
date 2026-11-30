@@ -35,6 +35,12 @@ def goals():
     return d.elo_diff.values.astype(float), d.goals.values.astype(float)
 
 
+def claims():
+    """보충 예: freMTPL2freq (OpenML 41214) 중 1년 꼬박 채운 169,349계약. x = 보너스-말러스 등급, y = 1년 사고 청구 횟수 (prep_insurance.py)."""
+    d = pd.read_csv(os.path.join(HERE, "data", "insurance_claims.csv"))
+    return d.bonus_malus.values.astype(float), d.claims.values.astype(float)
+
+
 def v1():
     d = pd.read_csv(os.path.join(HERE, "data", "v1_impacts_lcc.csv"))
     return d.easting.values, d.northing.values
@@ -162,6 +168,8 @@ BOMB_P = {2: 3.90, 10: 2.19, 30: 0.51}   # 포아송 예측
 BOMB_L = {2: 3.79, 10: 2.16, 30: -1.94}  # 직선 예측
 BOMB_W0 = 1.03                           # 시작: w0 = log 2.81
 BOMB_G1 = 1.53                           # 첫 걸음: 평균((yhat - y) x), x 는 km
+CLAIMS_N, CLAIMS_POIS, CLAIMS_RATIO10 = 169349, (-4.137, 0.0260), 1.30   # 보험: 계약 수, λ = e^(-4.137 + 0.0260 x), 등급 10점마다 x1.30
+CLAIMS_P = {50: 0.06, 100: 0.22, 150: 0.79}                               # 포아송 예측
 CLARKE_EXP = (226.74, 211.39, 98.54, 30.62, 7.14, 1.57)   # Clarke (1946) 표: 포아송으로 기대한 구역 수 (0,1,2,3,4,5+)
 CLARKE_CHI2 = (1.17, 0.88)              # Clarke: 카이제곱, 자유도 4 의 p
 V1_VAR, V1_RATIO = 0.97, 1.04           # 576 구역 개수의 분산 (5+ 구역 = 7발), 분산 / 평균
@@ -192,6 +200,11 @@ if __name__ == "__main__":
     assert (round(wb[0], 3), round(wb[1], 4)) == BOMB_POIS and round(np.exp(wb[1]), 2) == BOMB_RATIO
     assert all(abs(np.exp(wb[0] + wb[1] * v) - p) < 0.006 for v, p in BOMB_P.items()) and all(abs(np.polyval(k, v) - p) < 0.006 for v, p in BOMB_L.items())
     assert round(np.log(y.mean()), 2) == BOMB_W0 and round(np.mean((y.mean() - y) * d), 2) == BOMB_G1
+
+    x, y = claims(); sk = PoissonRegressor(alpha=0, max_iter=3000).fit(x[:, None], y)
+    print("claims", len(x), round(sk.intercept_, 3), sk.coef_.round(4))
+    assert len(x) == CLAIMS_N and (round(sk.intercept_, 3), round(sk.coef_[0], 4)) == CLAIMS_POIS and round(np.exp(10 * sk.coef_[0]), 2) == CLAIMS_RATIO10
+    assert all(round(np.exp(sk.intercept_ + sk.coef_[0] * v), 2) == p for v, p in CLAIMS_P.items())
 
     x, y = goals(); k = np.polyfit(x, y, 1)
     assert len(x) == GOALS_N
