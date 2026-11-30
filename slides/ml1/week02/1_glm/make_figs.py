@@ -289,9 +289,10 @@ def v1_map_fig(lon, lat, box=D.V1_BOX, cell=D.V1_CELL, z=14):
     ax.scatter(px[inb], py[inb], s=34, marker="x", color="#e0211b", linewidths=1.8, zorder=4)
     ii = np.argwhere(H == 2); c = ii[np.argmin(((ii - np.array(H.shape) * [0.6, 0.6]) ** 2).sum(1))]
     cx, cy = -w / 2 + c[0] * cell, -h / 2 + c[1] * cell
-    qx, qy = to_px([cx, cx + cell, cx + cell, cx, cx], [cy, cy, cy + cell, cy + cell, cy]); ax.plot(qx, qy, color="#2E3192", lw=3, zorder=6)
-    ax.annotate("이 칸: 2발", (qx[2], qy[2]), (qx[2] + 220, qy[2] - 300), color="#2E3192", fontsize=16, fontweight="bold", zorder=7,
-                arrowprops=dict(arrowstyle="->", color="#2E3192", lw=2))
+    qx, qy = to_px([cx, cx + cell, cx + cell, cx, cx], [cy, cy, cy + cell, cy + cell, cy]); ax.plot(qx, qy, color="#2E3192", lw=4, zorder=6)
+    ax.annotate("이 칸: 2발", (qx[2], qy[2]), (qx[2] + 120, qy[2] - 520), color="#2E3192", fontsize=34, fontweight="bold", zorder=7,
+                bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="#2E3192", lw=3),
+                arrowprops=dict(arrowstyle="-|>", color="#2E3192", lw=3, mutation_scale=22))
     ax.text(bx[3] + 20, by[3] + 60, "0.5 km 칸 (0.25 km²)", color="#b45309", fontsize=14, fontweight="bold", zorder=7)
     ax.text(0.995, 0.005, "© OpenStreetMap contributors", transform=ax.transAxes, ha="right", va="bottom", fontsize=8, color="#555555", zorder=8)
     ax.set_xticks([]); ax.set_yticks([])
