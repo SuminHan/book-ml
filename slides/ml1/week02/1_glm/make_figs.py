@@ -80,13 +80,27 @@ def goals_pois_fig(x, y, k, wp, marks=(-300, 0, 300)):
     fig.tight_layout(); fig.savefig(O + "glm_goals_pois.png"); plt.close(fig)
 
 
-def bomb_axes(ax, d, y, xmax=32):
-    """검은 점 = 거리 1 km 마다 칸당 평균 폭탄 (점 크기 = 칸 수). 회색 = 런던 밖 (데이터 없음)."""
+def bomb_axes(ax, d, y, xmax=32, cells=True):
+    """흐린 점 = 1 km 칸 하나 (세로로 살짝 흔듦), 검은 점 = 거리 1 km 마다 칸당 평균. 회색 = 런던 밖 (데이터 없음)."""
+    if cells:
+        j = np.random.default_rng(0).uniform(-0.15, 0.15, len(y))
+        ax.scatter(d, y + j, s=14, color=GRAY, alpha=0.35, edgecolors="none", zorder=2, label="칸 하나")
     g = D.band_means(d, y)
-    ax.scatter(g[:, 0], g[:, 1], s=12 * g[:, 2] + 10, color="k", zorder=4, label="실제: 칸당 평균 (점 크기 = 칸 수)")
-    ax.axvspan(d.max(), xmax, color=GRAY, alpha=0.12, zorder=0); ax.text(d.max() + 0.6, 5.3, "런던 밖 (데이터 없음)", fontsize=12, color=GRAY)
-    ax.axhline(0, color="k", lw=0.8); ax.set_xlim(0, xmax); ax.set_ylim(-2.4, 6)
-    ax.set_xlabel("타워 브리지까지 거리 x (km)"); ax.set_ylabel("1 km 칸의 폭탄 수")
+    ax.scatter(g[:, 0], g[:, 1], s=60, color="k", zorder=4, label="거리 1 km 마다 칸당 평균")
+    ax.axvspan(d.max(), xmax, color=GRAY, alpha=0.12, zorder=0); ax.text(d.max() + 0.6, 8.2, "런던 밖 (데이터 없음)", fontsize=12, color=GRAY)
+    ax.axhline(0, color="k", lw=0.8); ax.set_xlim(0, xmax); ax.set_ylim(-2.6, 9.5)
+    ax.set_xlabel("타워 브리지까지 거리 x (km)"); ax.set_ylabel("1 km 칸의 폭탄 수 y")
+
+
+def bomb_scatter_fig(d, y):
+    """데이터: 1 km 칸 289개 = 점 289개 (x = 거리, y = 폭탄 수)."""
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
+    j = np.random.default_rng(0).uniform(-0.15, 0.15, len(y))
+    ax.scatter(d, y + j, s=26, color=RED, alpha=0.55, edgecolors="none")
+    ax.set_xlim(0, 13); ax.set_ylim(-0.6, 12.8); ax.set_yticks(range(0, 13, 2))
+    ax.set_xlabel("타워 브리지까지 거리 x (km)"); ax.set_ylabel("1 km 칸의 폭탄 수 y")
+    ax.text(12.8, 12.2, f"점 하나 = 1 km 칸 하나 ({len(y)}칸)", ha="right", fontsize=14, color=RED, fontweight="bold")
+    fig.tight_layout(); fig.savefig(O + "glm_bomb_scatter.png"); plt.close(fig)
 
 
 def bomb_line_fig(d, y, k, at=30):
@@ -95,7 +109,7 @@ def bomb_line_fig(d, y, k, at=30):
     fig, ax = plt.subplots(figsize=(8.5, 4.6)); bomb_axes(ax, d, y)
     ax.plot(xs, np.polyval(k, xs), color=GOLD, lw=3, label="직선")
     v = np.polyval(k, at); ax.plot(at, v, "o", color=RED, ms=11, zorder=5)
-    ax.annotate(f"{at} km: {v:.2f}발?", (at, v), (-150, -6), textcoords="offset points", fontsize=15, color=RED, fontweight="bold")
+    ax.annotate(f"{at} km: {v:.2f}발?", (at, v), (-150, 4), textcoords="offset points", fontsize=15, color=RED, fontweight="bold")
     ax.legend(frameon=False, loc="upper right", fontsize=12)
     fig.tight_layout(); fig.savefig(O + "glm_bomb_line.png"); plt.close(fig)
 
@@ -470,7 +484,7 @@ if __name__ == "__main__":
     print("dists", dists_fig(st, ch, ir))
     vl, va = D.v1_lonlat(); bd, by, _, _ = D.bomb_cells(vl, va); k = np.polyfit(bd, by, 1)
     wp = D.fit_glm(bd, by, np.exp, lr=0.05, steps=20000, shift=6, w0=np.log(by.mean()))
-    bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
+    bomb_scatter_fig(bd, by); bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
     W = D.fit_softmax(*ir); softmax_fig(*ir, W); pois_pmf_fig()
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
                        ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년")])
