@@ -161,16 +161,27 @@ def dists_fig(study, chess, goals, iris, line=(38.58, 5.25), chess_at=200, n_nea
     fig.tight_layout(); fig.savefig(O + "glm_dists.png"); plt.close(fig)
     return sd, ph, round(lam, 2), n
 
-def pois_pmf_fig(lams=((28.5, 0.54), (29.0, 2.16), (29.5, 7.02)), kmax=14):
-    """포아송 분포 모양: 평균 λ 하나로 정해진다 (대포 설정 속도 28.5 · 29 · 29.5 m/s 의 평균 개수)."""
+def pois_pmf_fig(lams=((D.V1_MEAN, " (런던 구역당)"), (3.0, ""), (7.0, "")), kmax=14):
+    """포아송 분포 모양: 평균 λ 하나로 정해진다 (런던 구역당 0.93발 · 3 · 7)."""
     from math import lgamma, exp, log
     ks = np.arange(0, kmax + 1); cols = [GREEN, GRAY, RED]; wd = 0.27
     fig, ax = plt.subplots(figsize=(8.5, 4.2))
-    for i, ((d, lam), c) in enumerate(zip(lams, cols)):
+    for i, ((lam, tag), c) in enumerate(zip(lams, cols)):
         pm = [exp(k * log(lam) - lam - lgamma(k + 1)) for k in ks]
-        ax.bar(ks + (i - 1) * wd, pm, width=wd, color=c, alpha=0.85, label=f"속도 {d} m/s: λ = {lam:.2f}발")
-    ax.set_xticks(ks); ax.set_xlabel("200발 중 선을 넘은 개수 y"); ax.set_ylabel("확률"); ax.legend(frameon=False, fontsize=13)
+        ax.bar(ks + (i - 1) * wd, pm, width=wd, color=c, alpha=0.85, label=f"λ = {lam:g}{tag}")
+    ax.set_xticks(ks); ax.set_xlabel("개수 y"); ax.set_ylabel("확률"); ax.legend(frameon=False, fontsize=13)
     fig.tight_layout(); fig.savefig(O + "glm_pois_pmf.png"); plt.close(fig)
+
+def clarke_fig(obs=D.V1_BOMBS, exp_=D.CLARKE_EXP):
+    """Clarke (1946) 표 그대로: 576 구역의 실제 구역 수 (막대) vs 포아송 λ = 537/576 으로 기대한 구역 수 (점)."""
+    ks = np.arange(len(obs)); lab = [str(k) for k in ks[:-1]] + [f"{ks[-1]}+"]
+    fig, ax = plt.subplots(figsize=(6.4, 3.6))
+    ax.bar(ks, obs, color="#e8322f", alpha=0.7, width=0.62, label="실제 구역 수")
+    ax.plot(ks, exp_, "o-", color="k", lw=2, ms=7, label=f"포아송 λ = {D.V1_MEAN:.2f} 로 기대")
+    for k in ks: ax.text(k, obs[k] + 6, str(obs[k]), ha="center", fontsize=14, color="#b01c1a", fontweight="bold")
+    ax.set_xticks(ks, lab); ax.set_yticks([]); ax.set_xlabel("한 구역 (0.25 km²) 에 떨어진 V-1 수 y"); ax.set_ylim(0, 255)
+    ax.legend(frameon=False, fontsize=13)
+    fig.tight_layout(); fig.savefig(O + "glm_clarke.png"); plt.close(fig)
 
 def pois_examples_fig(sets, kmax=6):
     """개수 데이터 여러 개: 막대 = 실제 비율, 검은 점 = 같은 평균의 포아송. sets = [(제목, x 라벨, 개수 배열, 평균, 단위)]."""
@@ -281,7 +292,7 @@ def v1_map_fig(lon, lat, box=D.V1_BOX, cell=D.V1_CELL, z=14):
     qx, qy = to_px([cx, cx + cell, cx + cell, cx, cx], [cy, cy, cy + cell, cy + cell, cy]); ax.plot(qx, qy, color="#2E3192", lw=3, zorder=6)
     ax.annotate("이 칸: 2발", (qx[2], qy[2]), (qx[2] + 220, qy[2] - 300), color="#2E3192", fontsize=16, fontweight="bold", zorder=7,
                 arrowprops=dict(arrowstyle="->", color="#2E3192", lw=2))
-    ax.text(bx[3] + 20, by[3] + 60, f"0.5 km 칸 {H.size}개 · {k}발", color="#b45309", fontsize=14, fontweight="bold", zorder=7)
+    ax.text(bx[3] + 20, by[3] + 60, "0.5 km 칸 (0.25 km²)", color="#b45309", fontsize=14, fontweight="bold", zorder=7)
     ax.text(0.995, 0.005, "© OpenStreetMap contributors", transform=ax.transAxes, ha="right", va="bottom", fontsize=8, color="#555555", zorder=8)
     ax.set_xticks([]); ax.set_yticks([])
     for s_ in ax.spines.values(): s_.set_visible(False)
@@ -289,53 +300,28 @@ def v1_map_fig(lon, lat, box=D.V1_BOX, cell=D.V1_CELL, z=14):
     return len(lon), k
 
 
-def v1_sim_fig(lon, lat, reps=10000):
-    """실제 칸별 개수 vs 포아송 vs 제멋대로 1만 번 (95% 범위). 오른쪽 = 분산/평균 의 시뮬레이션 분포."""
+def v1_sim_fig(obs=D.V1_BOMBS, cells=D.V1_N, k=D.V1_TOTAL, reps=10000):
+    """Clarke 576 구역 실제 개수 vs 포아송 vs 537발을 576구역에 제멋대로 1만 번 (95% 범위). 오른쪽 = 분산/평균 의 시뮬레이션 분포."""
     from math import exp, factorial
-    H, k = D.v1_cells(lon, lat); cells = H.size; tab = np.bincount(np.minimum(H.ravel(), 5), minlength=6)[:5]
-    S = D.v1_sim(k, cells, reps)[:, :5]; lam = k / cells; ks = np.arange(5)
+    tab = np.array(obs); S = D.v1_sim(k, cells, reps); lam = k / cells; ks = np.arange(len(tab))
     lo, hi = np.percentile(S, 2.5, 0), np.percentile(S, 97.5, 0)
     fig, ax = plt.subplots(1, 2, figsize=(12.5, 4.3), gridspec_kw={"width_ratios": [1.5, 1]})
     a = ax[0]
-    a.bar(ks, tab, color="#e8322f", alpha=0.75, width=0.6, label="실제 (칸 수)")
+    a.bar(ks, tab, color="#e8322f", alpha=0.75, width=0.6, label="실제 (구역 수)")
     a.errorbar(ks + 0.33, (lo + hi) / 2, yerr=(hi - lo) / 2, fmt="none", ecolor=GRAY, elinewidth=6, alpha=0.7, label="제멋대로 1만 번: 95% 범위")
-    a.plot(ks, [cells * lam ** j * exp(-lam) / factorial(j) for j in ks], "o", color="k", ms=7, label=f"포아송 λ = {lam:.2f}")
-    for j in ks: a.text(j - 0.05, tab[j] + 5, str(tab[j]), ha="center", fontsize=13, color="#b01c1a", fontweight="bold")
-    a.set_xticks(ks); a.set_xlabel("한 칸에 떨어진 폭탄 수"); a.set_ylabel("칸 수"); a.legend(frameon=False, fontsize=12)
+    a.plot(ks, D.CLARKE_EXP, "o", color="k", ms=7, label=f"포아송 λ = {lam:.2f}")
+    for j in ks: a.text(j - 0.05, tab[j] + 6, str(tab[j]), ha="center", fontsize=13, color="#b01c1a", fontweight="bold")
+    a.set_xticks(ks, [str(j) for j in ks[:-1]] + [f"{ks[-1]}+"]); a.set_xlabel("한 구역에 떨어진 폭탄 수"); a.set_ylabel("구역 수"); a.legend(frameon=False, fontsize=12)
+    h = np.repeat(ks, tab); h[h == ks[-1]] = 7; r = h.var() / h.mean()
     rng = np.random.default_rng(1); R = []
     for _ in range(reps):
-        h = np.bincount(rng.integers(0, cells, k), minlength=cells); R.append(h.var() / h.mean())
-    R = np.array(R); r = H.var() / H.mean()
+        c = np.bincount(rng.integers(0, cells, k), minlength=cells); R.append(c.var() / c.mean())
+    R = np.array(R)
     b = ax[1]; b.hist(R, bins=40, color=GRAY, alpha=0.6); b.axvline(r, color="#e8322f", lw=3)
     b.text(r + 0.01, b.get_ylim()[1] * 0.85, f"실제 {r:.2f}", color="#b01c1a", fontsize=14, fontweight="bold")
     b.set_xlabel("분산 ÷ 평균 (제멋대로면 1 근처)"); b.set_yticks([]); b.set_title("제멋대로 1만 번의 분산 ÷ 평균", fontsize=14)
     fig.tight_layout(); fig.savefig(O + "glm_v1_sim.png"); plt.close(fig)
-    return tab, lo, hi, round(r, 3), np.percentile(R, [2.5, 97.5]).round(3)
-
-def cannon_fig(x, y, w, v_show=29.0, n_arc=200, seed=2, g=9.8, line=100.0, kmax=8):
-    """대포 그림 세 장: glm_cannon_arcs (29 m/s 로 쏜 200발, 100 m 선을 넘은 것 빨강), glm_cannon_count (200발 중 넘은 개수 1000번 vs 포아송),
-    glm_cannon_reg (설정 속도 x 마다 평균 개수 + 포아송 회귀 e^(w0 + w1 x))."""
-    from math import exp, factorial
-    fig, a = plt.subplots(figsize=(7.5, 4.4)); rng = np.random.default_rng(seed)
-    for v in v_show + rng.normal(0, 1.0, n_arc):
-        R = v * v / g; t = np.linspace(0, R, 80); hgt = t - t * t / R
-        a.plot(t, hgt, color=RED if R > line else BLUE, lw=2.4 if R > line else 0.5, alpha=1 if R > line else 0.18, zorder=3 if R > line else 1)
-    a.axvline(line, color="k", lw=2, ls="--"); a.text(line + 1, 24, "100 m 선", fontsize=14, fontweight="bold")
-    a.text(2, 27, f"45° · 속도 {v_show:.0f} m/s (쏠 때마다 ±1 흔들림) · 빨강 = 넘음", fontsize=12, color=BLUE)
-    a.set_xlim(0, 114); a.set_ylim(0, 30); a.set_xlabel("거리 (m)"); a.set_yticks([])
-    fig.tight_layout(); fig.savefig(O + "glm_cannon_arcs.png"); plt.close(fig)
-    fig, b = plt.subplots(figsize=(7.5, 4.2)); c = y[x == v_show].astype(int); lam = c.mean(); ks = np.arange(kmax + 1)
-    cnt = np.bincount(np.minimum(c, kmax), minlength=kmax + 1) / len(c)
-    b.bar(ks, cnt, color=RED, alpha=0.55, width=0.7, label="200발씩 1000번 쏜 결과")
-    b.plot(ks, [lam ** k * exp(-lam) / factorial(k) for k in ks], "o-", color="k", lw=2, ms=6, label=f"포아송 λ = {lam:.2f}")
-    b.set_xticks(ks); b.set_yticks([]); b.set_xlabel("200발 중 100 m 선을 넘은 개수 y"); b.legend(frameon=False, fontsize=13)
-    fig.tight_layout(); fig.savefig(O + "glm_cannon_count.png"); plt.close(fig)
-    fig, d = plt.subplots(figsize=(7.5, 4.3)); vs = np.unique(x); mu = [y[x == v].mean() for v in vs]; u = np.linspace(vs[0] - 0.1, vs[-1] + 0.1, 100)
-    d.plot(vs, mu, "o", color="k", ms=9, label="속도마다 평균 개수 (1000번)")
-    d.plot(u, np.exp(w[0] + w[1] * u), color=BLUE, lw=3, label="포아송 회귀 $\\hat y = e^{w_0 + w_1 x}$")
-    d.text(28.05, 5.2, f"x 가 0.25 늘 때마다 ×{np.exp(0.25 * w[1]):.2f}", fontsize=14, color=BLUE, fontweight="bold")
-    d.set_xlabel("설정 속도 x (m/s)"); d.set_ylabel("100 m 선을 넘은 개수"); d.legend(frameon=False, fontsize=12, loc="upper left")
-    fig.tight_layout(); fig.savefig(O + "glm_cannon_reg.png"); plt.close(fig)
+    return lo, hi, round(r, 3), np.percentile(R, [2.5, 97.5]).round(3)
 
 if __name__ == "__main__":
     st, ch, ir = D.study(), D.chess(), D.iris(); cx, cy = D.claims()
@@ -346,8 +332,6 @@ if __name__ == "__main__":
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
                        ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년"),
                        ("자동차 보험: 1년 사고 청구", "한 운전자의 1년 청구 횟수", D.CLAIMS_COUNTS, D.CLAIMS_MEAN, "계약")])
-    vl, va = D.v1_lonlat(); print("v1 map", v1_map_fig(vl, va)); print("v1 sim", v1_sim_fig(vl, va))
-    from sklearn.linear_model import PoissonRegressor
-    kx, ky = D.cannon(); cw = PoissonRegressor(alpha=0, max_iter=1000).fit(kx[:, None], ky); cannon_fig(kx, ky, (cw.intercept_, cw.coef_[0]))
+    vl, va = D.v1_lonlat(); print("v1 map", v1_map_fig(vl, va)); print("v1 sim", v1_sim_fig()); clarke_fig()
     pois_origin_fig(); print("scatter", scatter_cells_fig())
     print("figs ok", wp.round(5))

@@ -5,12 +5,12 @@
 - 월드컵: 본선 1930~2026 23개 대회 1068경기의 팀별 골 수 2136줄 (martj42/international_results, CC0),
   x = 경기 전 Elo 차이 (내 팀 − 상대, 홈 +100 포함). data/worldcup_goals.csv 는 prep_worldcup.py 가 만든다
 - 말 발길질: Bortkiewicz (1898) 프로이센 기병 10개 부대 x 20년 = 200 부대-년, 한 해 말에 차여 죽은 병사 수
-- V-1 폭탄: Clarke (1946) 런던 남부 576 구역 (0.25 km²), 구역마다 떨어진 폭탄 수 (537발)
+- V-1 폭탄: Clarke (1946) 런던 남부 144 km² 를 576 구역 (0.25 km²) 으로, 구역마다 떨어진 폭탄 수 (537발). 원 논문 ref/clarke1946_poisson_flying_bombs.pdf
 - 자동차 보험: freMTPL2freq (프랑스 자동차 책임보험, OpenML 41214) 중 1년을 꼬박 채운 169,349 계약.
   y = 1년 사고 청구 횟수, x = 보너스-말러스 등급 (처음 100, 무사고 1년마다 x0.95 · 최저 50, 사고 1번마다 x1.25).
   data/insurance_claims.csv 는 prep_insurance.py 가 만든다
 - V-1 실제 낙하 지점: Shaw, L. (2025) "V1 and V2 impact sites in London" (Zenodo 14883986, CC BY 4.0), 런던 시의회 (LCC) 구역 887발,
-  LCC Bomb Damage Maps 에서 손으로 옮긴 좌표 (영국 격자 easting/northing, m). data/v1_impacts_lcc.csv
+  LCC Bomb Damage Maps 에서 손으로 옮긴 좌표 (영국 격자 easting/northing, m). data/v1_impacts_lcc.csv — 지도 그림에만 쓴다 (숫자는 Clarke 576 구역 하나로)
 - 붓꽃: Fisher (1936) iris 150송이 (sklearn.datasets.load_iris), 꽃잎 길이 하나로 세 종
 """
 import os
@@ -80,16 +80,6 @@ def v1_sim(k, cells, reps=10000, seed=0):
     """k 발을 cells 칸에 제멋대로 (칸마다 같은 확률) 떨어뜨리기를 reps 번: 칸별 개수 표 (reps x 6, 5+ 합침)."""
     rng = np.random.default_rng(seed)
     return np.array([np.bincount(np.minimum(np.bincount(rng.integers(0, cells, k), minlength=cells), 5), minlength=6) for _ in range(reps)])
-
-
-def cannon(vs=None, reps=1000, n=200, sd=1.0, line=100.0, seed=0, g=9.8):
-    """대포 시뮬레이션: 45도로 n 발을 쏜다. 속도는 설정값 v + 흔들림 (표준편차 sd m/s), 사거리 = v^2 / g.
-    y = n 발 중 line (m) 선을 넘은 개수. 설정 속도마다 reps 번 되풀이. 돌려주는 것: (x = 설정 속도, y = 개수) 줄들."""
-    vs = np.round(np.arange(28.0, 29.51, 0.25), 2) if vs is None else np.asarray(vs)
-    rng = np.random.default_rng(seed); X, Y = [], []
-    for v in vs:
-        V = v + rng.normal(0, sd, (reps, n)); Y.append(((V ** 2 / g) > line).sum(1)); X.append(np.full(reps, v))
-    return np.concatenate(X), np.concatenate(Y).astype(float)
 
 
 def iris():
@@ -163,15 +153,11 @@ CLAIMS_L = {50: 0.056, 100: 0.209, 150: 0.362}   # 직선 예측
 CLAIMS_BIN140 = (50, 0.72)              # 등급 140~149: 계약 수, 실제 평균 청구
 CLAIMS_BM50 = (123281, 0.056, 0.058)    # 등급 50 (오래 무사고): 계약 수, 평균, 분산 (분포 그림)
 CLAIMS_G1 = -0.035                      # 첫 걸음: 평균((yhat - y) x), x 는 10점 단위
-V1_REAL_N = 887                         # LCC 구역 V-1 낙하 지점
-V1_REAL_K, V1_REAL_CELLS = 383, 432     # 남쪽 12 x 9 km 안의 폭탄 수, 칸 수
-V1_REAL_TAB = (190, 141, 68, 26, 7, 0)  # 0 · 1 · 2 · 3 · 4 · 5+ 발 칸 수
-V1_REAL_MV = (0.89, 0.97)               # 칸당 평균, 분산
-V1_SIM_ZERO = (166, 190)                # 제멋대로 1만 번: 0발 칸 수의 95% 범위
-V1_SIM_ONE, V1_SIM_TWO = (139, 177), (57, 83)   # 1발 · 2발 칸 수의 95% 범위 (실제는 모두 안)
-CANNON_MV29 = (2.16, 2.21)              # 설정 속도 29 m/s: 200발 중 100 m 넘은 개수의 평균 · 분산
-CANNON_W = (-74.8, 2.60)                # 포아송 회귀: 개수 = e^(w0 + w1 x), x = 설정 속도 (28 ~ 29.5 m/s)
-CANNON_RATIO = 1.92                     # 속도 0.25 m/s 늘 때마다 개수 x1.92
+CLARKE_EXP = (226.74, 211.39, 98.54, 30.62, 7.14, 1.57)   # Clarke (1946) 표: 포아송으로 기대한 구역 수 (0,1,2,3,4,5+)
+CLARKE_CHI2 = (1.17, 0.88)              # Clarke: 카이제곱, 자유도 4 의 p
+V1_VAR, V1_RATIO = 0.97, 1.04           # 576 구역 개수의 분산 (5+ 구역 = 7발), 분산 / 평균
+V1_SIM = ((212, 241), (189, 235), (83, 114), (21, 40), (3, 12), (0, 4))   # 537발을 576구역에 제멋대로 1만 번: 0~4, 5+ 발 구역 수의 95% 범위
+V1_SIM_RATIO = (0.89, 1.12)             # 같은 1만 번: 분산 / 평균 의 95% 범위
 IRIS_P49 = (0.0, 0.42, 0.58)            # 꽃잎 4.9 cm: setosa / versicolor / virginica
 IRIS_LOSS49 = 0.54                      # 4.9 cm 꽃이 virginica 일 때 교차 엔트로피 -ln 0.58
 IRIS_CROSS = (2.6, 4.9)                 # 확률이 바뀌는 길이 (setosa|versicolor, versicolor|virginica)
@@ -206,19 +192,16 @@ if __name__ == "__main__":
     assert len(x) == GOALS_N
     m = np.abs(x) <= 50; assert (m.sum(), round(y[m].mean(), 2), round(y[m].var(), 2)) == GOALS_EVEN
 
-    e, n = v1(); vl, va = v1_lonlat(); H, k = v1_cells(vl, va); tab = np.bincount(np.minimum(H.ravel(), 5), minlength=6)
-    print("v1 real", len(e), k, H.size, tab, H.mean().round(3), H.var().round(3))
-    assert (len(e), k, H.size, tuple(tab)) == (V1_REAL_N, V1_REAL_K, V1_REAL_CELLS, V1_REAL_TAB)
-    assert (round(H.mean(), 2), round(H.var(), 2)) == V1_REAL_MV
-    S = v1_sim(k, H.size); assert tuple(np.percentile(S[:, 0], [2.5, 97.5]).astype(int)) == V1_SIM_ZERO
-    assert tuple(np.percentile(S[:, 1], [2.5, 97.5]).astype(int)) == V1_SIM_ONE and tuple(np.percentile(S[:, 2], [2.5, 97.5]).astype(int)) == V1_SIM_TWO
-
-    x, y = cannon(); m = x == 29.0
-    from sklearn.linear_model import PoissonRegressor
-    cw = PoissonRegressor(alpha=0, max_iter=1000).fit(x[:, None], y)
-    print("cannon", round(y[m].mean(), 2), round(y[m].var(), 2), round(cw.intercept_, 2), cw.coef_.round(3), round(np.exp(0.25 * cw.coef_[0]), 2))
-    assert (round(y[m].mean(), 2), round(y[m].var(), 2)) == CANNON_MV29
-    assert (round(cw.intercept_, 1), round(cw.coef_[0], 2)) == CANNON_W and round(np.exp(0.25 * cw.coef_[0]), 2) == CANNON_RATIO
+    from math import exp, factorial
+    h = np.repeat(np.arange(6), V1_BOMBS); h[h == 5] = 7; lam = h.mean()
+    print("clarke", len(h), h.sum(), lam.round(4), h.var().round(4), (h.var() / lam).round(3))
+    assert (len(h), h.sum(), round(lam, 2), round(h.var(), 2), round(h.var() / lam, 2)) == (V1_N, V1_TOTAL, V1_MEAN, V1_VAR, V1_RATIO)
+    ex = [V1_N * lam ** j * exp(-lam) / factorial(j) for j in range(5)]
+    assert tuple(round(e, 2) for e in ex) == CLARKE_EXP[:5] and round(V1_N - sum(ex), 2) == CLARKE_EXP[5]
+    S = v1_sim(V1_TOTAL, V1_N); assert tuple(tuple(np.percentile(S[:, j], [2.5, 97.5]).astype(int)) for j in range(6)) == V1_SIM
+    assert all(lo <= v <= hi for v, (lo, hi) in zip(V1_BOMBS, V1_SIM))
+    rng = np.random.default_rng(1); R = [(lambda c: c.var() / c.mean())(np.bincount(rng.integers(0, V1_N, V1_TOTAL), minlength=V1_N)) for _ in range(10000)]
+    assert tuple(np.percentile(R, [2.5, 97.5]).round(2)) == V1_SIM_RATIO
 
     x, y = iris(); W = fit_softmax(x, y); p = softmax_p(W, 4.9)
     xs = np.linspace(1, 7, 6001); P = softmax_p(W, xs)
