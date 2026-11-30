@@ -270,7 +270,7 @@ def pois_origin_fig(poker=D.POKER, kmax=6):
     for a, (name, (c, n)) in zip(ax, poker.items()):
         p = c / T; lam = n * p; po = [lam ** k * exp(-lam) / factorial(k) for k in ks]
         bi = [comb(n, k) * p ** k * (1 - p) ** (n - k) if k <= n else 0 for k in ks]
-        a.bar(ks, bi, color=BLUE, alpha=0.55, width=0.7, label=f"실제 ({n}판, 이항)")
+        a.bar(ks, bi, color=BLUE, alpha=0.55, width=0.7, label=f"이항 확률 ({n}판)")
         a.plot(ks, po, "o-", color="k", lw=2, ms=6, label=f"포아송 λ = {lam:.2f}")
         pct = f"{100 * p:.1f}%" if p > 0.01 else f"{100 * p:.3f}%"
         a.set_title(f"{name} ({pct}) · {n}판", fontsize=16, fontweight="bold")
