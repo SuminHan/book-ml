@@ -142,20 +142,29 @@ def bomb_map_fig(lon, lat, z=12):
 
 
 def split_dist_fig(nb=32, grids=(2, 4, 8), kmax=16, obs=None):
-    """3쪽 칸 쪼개기의 각 경우: 칸 A 의 폭탄 수 분포. 막대 = 이항 (n = 32, p = 1/칸 수, 정확), 점 = 포아송 λ = np."""
-    from math import comb, exp, factorial
-    fig, ax = plt.subplots(1, len(grids), figsize=(13, 3.9), sharey=True)
+    """3쪽 칸 쪼개기의 각 경우: 칸 A 의 폭탄 수 분포. 막대 = 이항 (n = 32, p = 1/칸 수, 정확), 점 = 포아송 λ = np,
+    회색 점선 = 같은 평균 · 분산의 가우시안, 빨강 = 가우시안이 0 벽 (y = -0.5) 너머로 넘어간 부분 → 칸이 작을수록 벽에 밀려 찌그러진다."""
+    from math import comb, exp, factorial, erf, sqrt
+    fig, ax = plt.subplots(1, len(grids), figsize=(13, 4.4))
     for a, g in zip(ax, grids):
         p = 1 / (g * g); lam = nb * p; hi = min(kmax, int(lam + 4 * lam ** 0.5 + 2)); ks = np.arange(hi + 1)
         bi = [comb(nb, k) * p ** k * (1 - p) ** (nb - k) for k in ks]; po = [lam ** k * exp(-lam) / factorial(k) for k in ks]
-        a.bar(ks, bi, color=BLUE, alpha=0.55, width=0.7, label=f"이항 (n = {nb}, p = 1/{g * g})")
-        a.plot(ks, po, "o-", color="k", lw=2, ms=6, label=f"포아송 λ = {lam:g}")
-        a.set_title(f"칸 {g * g}개", fontsize=17, fontweight="bold"); a.set_xticks(ks[::2] if hi > 8 else ks)
+        a.bar(ks, bi, color=BLUE, alpha=0.55, width=0.7, label="이항 (정확한 P(y))")
+        a.plot(ks, po, "o-", color="k", lw=2, ms=6, label="포아송 (λ = np)")
+        left = min(-1.6, lam - 3.2 * lam ** 0.5); u = np.linspace(left, hi + 0.5, 400); gs = np.exp(-(u - lam) ** 2 / (2 * lam)) / np.sqrt(2 * np.pi * lam)
+        a.plot(u, gs, "--", color=GRAY, lw=2, label="가우시안 (평균 λ, 분산 λ)")
+        m = u <= -0.5; a.fill_between(u[m], 0, gs[m], color=RED, alpha=0.45, lw=0)
+        a.axvline(-0.5, color="#444444", lw=4, zorder=5)
+        neg = 0.5 * (1 + erf((-0.5 - lam) / sqrt(2 * lam))); top = max(max(bi), max(po), gs.max())
+        a.text(-0.35, top * 1.28, f"← 벽 너머 (음수) {100 * neg:.1f}%", fontsize=12.5, color=RED, fontweight="bold", va="center")
+        a.set_title(f"칸 {g * g}개:  p = 1/{g * g},  λ = {lam:g}", fontsize=16, fontweight="bold"); a.set_xticks(ks[::2] if hi > 8 else ks)
         if obs is not None:
-            v = obs[grids.index(g)]; a.axvline(v, color=RED, lw=2.5, ls="--", zorder=0)
-            a.text(v + 0.15, max(bi) * 0.6, f"3쪽: {v}발", color=RED, fontsize=13, fontweight="bold", zorder=6, bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=RED, lw=1.2))
-        a.set_xlabel("칸 A 의 폭탄 수 y"); a.set_yticks([]); a.legend(frameon=False, fontsize=12, loc="upper right")
-    fig.tight_layout(); fig.savefig(O + "glm_split_dist.png"); plt.close(fig)
+            v = obs[grids.index(g)]; a.axvline(v, color=GOLD, lw=2, ls=":", zorder=0)
+            a.text(v + 0.15, top * 0.75, f"3쪽: {v}발", color="#7a6a3f", fontsize=12, fontweight="bold", zorder=6, bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=GOLD, lw=1.2))
+        a.set_xlim(left, hi + 0.6); a.set_ylim(0, top * 1.45)
+        a.set_xlabel("칸 A 의 폭탄 수 y"); a.set_yticks([])
+    h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=13)
+    fig.tight_layout(rect=(0, 0.08, 1, 1)); fig.savefig(O + "glm_split_dist.png"); plt.close(fig)
 
 def softmax_fig(x, y, W, v=4.9, seed=1):
     """꽃잎 길이 하나로 세 종의 확률 (소프트맥스 회귀)."""
