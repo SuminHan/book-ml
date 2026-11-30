@@ -303,7 +303,7 @@ def time_split_fig(lam=D.V1_MEAN, ns=(2, 10, 1000), kmax=5):
         else:
             for v in np.linspace(0, 1, 201)[1:-1]: t.plot([v, v], [0, 1], color=BLUE, lw=0.4, alpha=0.6)
         t.set_xlim(-0.01, 1.01); t.set_ylim(0, 1); t.axis("off")
-        t.set_title(f"기간을 {n:,}조각 (n = {n:,})\np = {lam:.2f} / {n:,} = {p:.3g}", fontsize=14, fontweight="bold")
+        t.set_title(f"게임 프레임 {n:,}번 (n = {n:,})\n한 프레임에 p = {lam:.2f} / {n:,} = {p:.3g}", fontsize=14, fontweight="bold")
         a = fig.add_subplot(gsp[1, j])
         bi = [comb(n, k) * p ** k * (1 - p) ** (n - k) if k <= n else 0 for k in ks]
         a.bar(ks, bi, color=BLUE, alpha=0.55, width=0.7, label="이항 P(y)")
