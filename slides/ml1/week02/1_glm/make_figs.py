@@ -219,7 +219,7 @@ def bomb_gd_fig(d, y, lr=0.01, steps=20000, shift=0.0, marks=(0, 10, 50, 200, 10
     a.legend(frameon=False, fontsize=10.5, loc="upper right"); a.set_title("걸음마다 곡선 $e^{w_0 + w_1 x}$", fontsize=15, fontweight="bold")
     b = ax[1]; b.plot(np.arange(1, steps + 2), L, color=BLUE, lw=2.5); b.set_xscale("log")
     for t in marks[1:]: b.plot(t + 1, L[t], "o", color=RED, ms=6)
-    b.set_xlabel("걸음 수 (로그 눈금)"); b.set_ylabel("평균 손실  $-\\log P(y)$"); b.set_title("손실이 줄어든다", fontsize=15, fontweight="bold")
+    b.set_xlabel("걸음 수 (로그 눈금)"); b.set_ylabel("평균  $\\hat y - y\\log\\hat y + \\log y!$"); b.set_title("손실이 줄어든다", fontsize=15, fontweight="bold")
     fig.tight_layout(); fig.savefig(O + "glm_bomb_gd.png"); plt.close(fig)
     return {t: (round(W[t][0], 3), round(W[t][1], 4), round(L[t], 4)) for t in marks}
 
