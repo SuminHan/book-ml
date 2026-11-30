@@ -190,7 +190,6 @@ def bomb_pois_fig(d, y, k, wp, marks=(2, 10, 30), dists=(2, 10, 20), scale=9.0):
         lam = pm(x0); ks = np.arange(0, int(lam + 4 * lam ** 0.5) + 2)
         ax.barh(ks, poisson.pmf(ks, lam) * scale, left=x0, height=0.6, color=BLUE, alpha=0.55, zorder=3)
         ax.plot([x0, x0], [-0.3, ks[-1] + 0.3], color=BLUE, lw=1, zorder=3)
-    ax.plot(xs, np.polyval(k, xs), color=GOLD, lw=2, ls="--", label="직선")
     ax.plot(xs, pm(xs), color=BLUE, lw=3.5, label="포아송 회귀 $e^{z}$ (평균)")
     for v in marks:
         ax.plot(v, pm(v), "o", color=BLUE, ms=10, zorder=5)
@@ -444,7 +443,6 @@ def goals_pois2_fig(x, y, dists=(-400, -200, 0, 200, 400), scale=300.0):
         m = (x >= a) & (x < a + 100)
         if m.sum() >= 15: g.append((a + 50, y[m].mean(), m.sum()))
     g = np.array(g); ax.scatter(g[:, 0], g[:, 1], s=12 * np.log2(g[:, 2]) + 10, color="k", zorder=4, label="Elo 100 마다 실제 평균 골")
-    ax.plot(xs, np.polyval(k, xs), color=GOLD, lw=2, ls="--", label="직선")
     ax.plot(xs, pm(xs), color=BLUE, lw=3.5, label="포아송 회귀 $e^{z}$ (평균)")
     ax.axhline(0, color="k", lw=0.6)
     ax.set_xlim(-620, 620); ax.set_ylim(-0.9, 6.6); ax.set_yticks(range(7))
