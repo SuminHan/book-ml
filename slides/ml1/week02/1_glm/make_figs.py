@@ -321,9 +321,9 @@ def pois_origin_fig(poker=D.POKER, kmax=6):
         p = c / T; lam = n * p; po = [lam ** k * exp(-lam) / factorial(k) for k in ks]
         bi = [comb(n, k) * p ** k * (1 - p) ** (n - k) if k <= n else 0 for k in ks]
         a.bar(ks, bi, color=BLUE, alpha=0.55, width=0.7, label="이항 P(y)")
-        a.plot(ks, po, "o-", color="k", lw=2, ms=6, label=f"포아송 λ = np = {lam:.2f}")
+        a.plot(ks, po, "o-", color="k", lw=2, ms=6, label="포아송")
         pct = f"{100 * p:.1f}%" if p > 0.01 else f"{100 * p:.3f}%"
-        a.set_title(f"{name}: n = {n}, p = {p:.3f}" if p > 0.01 else f"{name}: n = {n}, p = {p:.5f}", fontsize=16, fontweight="bold")
+        a.set_title(f"{name}: λ = np = {lam:.2f}\n" + (f"n = {n}, p = {p:.3f}" if p > 0.01 else f"n = {n}, p = {p:.5f}"), fontsize=15, fontweight="bold")
         a.set_xticks(ks); a.set_xlabel(f"{name} 횟수 y"); a.set_yticks([]); a.legend(frameon=False, fontsize=12)
     fig.tight_layout(); fig.savefig(O + "glm_pois_origin.png"); plt.close(fig)
 
