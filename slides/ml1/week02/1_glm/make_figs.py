@@ -143,6 +143,28 @@ def bomb_link_fig(lon, lat, picks=((2.5, 8), (6.5, 3), (11.0, 0)), z=12):
     return [(round(d[i_], 1), int(y[i_])) for i_ in idx]
 
 
+def dart_fig(n=600, sd=4.0, half=10, seed=7):
+    """다트 비유: 과녁 한가운데를 노리고 n 개 던짐 (손 흔들림 = 표준편차 sd). 1 칸 격자로 세면 가운데서 멀수록 칸당 다트가 적다."""
+    rng = np.random.default_rng(seed); P = rng.normal(0, sd, (n, 2)); P = P[(np.abs(P) < half).all(1)]
+    fig, ax = plt.subplots(1, 2, figsize=(12.5, 5.2), gridspec_kw={"width_ratios": [1, 1.15]})
+    a = ax[0]
+    for r, c in zip((8, 6, 4, 2), ("#f3f3f3", "#e3e3e3", "#d0d0d0", "#bdbdbd")): a.add_patch(plt.Circle((0, 0), r, fc=c, ec="#888888", lw=1, zorder=0))
+    a.add_patch(plt.Circle((0, 0), 0.7, fc=RED, ec="k", lw=1, zorder=1))
+    for v in range(-half, half + 1): a.plot([v, v], [-half, half], color="#d97706", lw=0.4, alpha=0.6, zorder=1); a.plot([-half, half], [v, v], color="#d97706", lw=0.4, alpha=0.6, zorder=1)
+    a.scatter(P[:, 0], P[:, 1], marker="x", s=22, color=BLUE, lw=1.3, zorder=3)
+    a.set_xlim(-half, half); a.set_ylim(-half, half); a.set_aspect("equal"); a.set_xticks([]); a.set_yticks([])
+    for s_ in a.spines.values(): s_.set_visible(False)
+    a.set_title(f"한가운데를 노리고 다트 {len(P)}개 (손이 흔들림)", fontsize=15, fontweight="bold")
+    H = np.histogram2d(P[:, 0], P[:, 1], bins=[np.arange(-half, half + 1)] * 2)[0]
+    c = np.arange(-half, half) + 0.5; X, Y = np.meshgrid(c, c, indexing="ij"); dd = np.hypot(X, Y).ravel(); hv = H.ravel()
+    b = ax[1]; j = rng.uniform(-0.15, 0.15, len(hv))
+    b.scatter(dd, hv + j, s=16, color=GRAY, alpha=0.45, edgecolors="none", label="칸 하나")
+    g = D.band_means(dd, hv); b.scatter(g[:, 0], g[:, 1], s=60, color="k", zorder=4, label="거리 1 칸마다 칸당 평균")
+    b.set_xlabel("가운데까지 거리 (칸)"); b.set_ylabel("칸의 다트 수"); b.set_xlim(0, 14); b.legend(frameon=False, fontsize=12)
+    b.set_title("칸마다 세면: 멀수록 적다", fontsize=15, fontweight="bold")
+    fig.tight_layout(); fig.savefig(O + "glm_dart.png"); plt.close(fig)
+
+
 def bomb_line_fig(d, y, k, at=30):
     """폭탄 수에 직선: 런던 안에서는 맞지만 멀리 가면 음수."""
     xs = np.linspace(0, 32, 200)
@@ -532,7 +554,7 @@ if __name__ == "__main__":
     print("dists", dists_fig(st, ch, ir))
     vl, va = D.v1_lonlat(); bd, by, _, _ = D.bomb_cells(vl, va); k = np.polyfit(bd, by, 1)
     wp = D.fit_glm(bd, by, np.exp, lr=0.05, steps=20000, shift=6, w0=np.log(by.mean()))
-    bomb_scatter_fig(bd, by); print("link", bomb_link_fig(vl, va)); bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
+    bomb_scatter_fig(bd, by); print("link", bomb_link_fig(vl, va)); dart_fig(); bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
     W = D.fit_softmax(*ir); softmax_fig(*ir, W); pois_pmf_fig()
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
                        ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년")])
