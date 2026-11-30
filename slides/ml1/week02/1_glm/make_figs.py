@@ -154,13 +154,14 @@ def dart_fig(n=600, sd=4.0, half=10, seed=7):
     a.scatter(P[:, 0], P[:, 1], marker="x", s=22, color=BLUE, lw=1.3, zorder=3)
     a.set_xlim(-half, half); a.set_ylim(-half, half); a.set_aspect("equal"); a.set_xticks([]); a.set_yticks([])
     for s_ in a.spines.values(): s_.set_visible(False)
-    a.set_title(f"한가운데를 노리고 다트 {len(P)}개 (손이 흔들림)", fontsize=15, fontweight="bold")
+    a.set_title(f"한가운데를 노리고 다트 {len(P)}개\n손 흔들림 = 정규분포 (σ = {sd:g}칸) 로 가정", fontsize=14, fontweight="bold")
     H = np.histogram2d(P[:, 0], P[:, 1], bins=[np.arange(-half, half + 1)] * 2)[0]
     c = np.arange(-half, half) + 0.5; X, Y = np.meshgrid(c, c, indexing="ij"); dd = np.hypot(X, Y).ravel(); hv = H.ravel()
     b = ax[1]; j = rng.uniform(-0.15, 0.15, len(hv))
     b.scatter(dd, hv + j, s=16, color=GRAY, alpha=0.45, edgecolors="none", label="칸 하나")
     g = D.band_means(dd, hv); b.scatter(g[:, 0], g[:, 1], s=60, color="k", zorder=4, label="거리 1 칸마다 칸당 평균")
-    b.set_xlabel("가운데까지 거리 (칸)"); b.set_ylabel("칸의 다트 수"); b.set_xlim(0, 14); b.legend(frameon=False, fontsize=12)
+    u = np.linspace(0, 14, 200); b.plot(u, n / (2 * np.pi * sd * sd) * np.exp(-u * u / (2 * sd * sd)), "--", color=RED, lw=2.5, label="정규 가정의 이론: $\\propto e^{-x^2/(2\\sigma^2)}$")
+    b.set_xlabel("가운데까지 거리 x (칸)"); b.set_ylabel("칸의 다트 수"); b.set_xlim(0, 14); b.legend(frameon=False, fontsize=12)
     b.set_title("칸마다 세면: 멀수록 적다", fontsize=15, fontweight="bold")
     fig.tight_layout(); fig.savefig(O + "glm_dart.png"); plt.close(fig)
 
