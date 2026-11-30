@@ -205,16 +205,26 @@ def dists_fig(study, chess, iris, line=(38.58, 5.25), chess_at=200, n_near=500, 
     return sd, ph, lam, n
 
 def pois_pmf_fig(lams=(D.V1_MEAN, 5.0, 30.0)):
-    """포아송 모양: 평균 λ 하나로 정해진다. λ = 0.93 (런던) · 5 · 30, 점선 = 같은 평균 · 분산 λ 의 가우시안 → λ 가 크면 겹친다."""
-    from math import lgamma, exp, log
-    fig, ax = plt.subplots(1, len(lams), figsize=(13, 3.8))
+    """포아송 모양: λ = 0.93 (런던) · 5 · 30. 점선 = 같은 평균 · 분산 λ 의 가우시안, 빨강 = 가우시안이 0 벽 (y = -0.5) 밖으로 넘어간 부분.
+    λ 가 작으면 벽에 밀려 찌그러지고 (포아송), 크면 벽과 멀어져 가우시안과 겹친다."""
+    from math import lgamma, exp, log, erf, sqrt
+    fig, ax = plt.subplots(1, len(lams), figsize=(13, 3.9))
     for a, lam in zip(ax, lams):
         hi = int(lam + 4 * lam ** 0.5 + 3); lo = max(0, int(lam - 4 * lam ** 0.5)); ks = np.arange(lo, hi + 1)
         pm = [exp(k * log(lam) - lam - lgamma(k + 1)) for k in ks]
         a.bar(ks, pm, width=0.75, color=GREEN, alpha=0.75, label="포아송")
-        u = np.linspace(lo - 1.5, hi, 300); a.plot(u, np.exp(-(u - lam) ** 2 / (2 * lam)) / np.sqrt(2 * np.pi * lam), "--", color="k", lw=2, label="가우시안 (평균 λ, 분산 λ)")
+        left = min(lo - 1.5, lam - 3.2 * lam ** 0.5); u = np.linspace(left, hi, 400); g = np.exp(-(u - lam) ** 2 / (2 * lam)) / np.sqrt(2 * np.pi * lam)
+        a.plot(u, g, "--", color="k", lw=2, label="가우시안 (평균 λ, 분산 λ)")
+        neg = 0.5 * (1 + erf((-0.5 - lam) / sqrt(2 * lam)))
+        if lo == 0:
+            m = u <= -0.5; a.fill_between(u[m], 0, g[m], color=RED, alpha=0.45, lw=0)
+            a.axvline(-0.5, color="#444444", lw=5, zorder=5)
+            a.text(-0.5, max(pm) * 1.02, " 0 벽", fontsize=14, fontweight="bold", color="#444444", va="bottom")
+            a.text(*((left + 0.1, max(pm) * 0.55) if lam < 2 else (-0.2, max(pm) * 0.72)), f"음수 쪽\n{100 * neg:.1f}%", fontsize=13, color=RED, fontweight="bold")
+        else:
+            a.text(lo - 1.2, max(pm) * 0.9, "0 벽에서\n멀다", fontsize=13, color="#444444", fontweight="bold")
         a.set_title(f"λ = {lam:g}" + (" (런던)" if lam == D.V1_MEAN else ""), fontsize=17, fontweight="bold")
-        a.set_yticks([]); a.set_xlabel("개수 y"); a.set_xlim(lo - 1.5, hi + 0.5)
+        a.set_yticks([]); a.set_xlabel("개수 y"); a.set_xlim(left, hi + 0.5); a.set_ylim(0, max(pm) * 1.25)
     ax[0].legend(frameon=False, fontsize=11, loc="upper right")
     fig.tight_layout(); fig.savefig(O + "glm_pois_pmf.png"); plt.close(fig)
 
