@@ -402,6 +402,22 @@ def time_split_fig(lam=D.V1_MEAN, ns=(2, 10, 1000), kmax=5):
         if j == 0: a.legend(frameon=False, fontsize=12, loc="center right")
     fig.savefig(O + "glm_time_split.png", bbox_inches="tight"); plt.close(fig)
 
+def claims_groups_fig(x, y, groups=((50, 51, "등급 50"), (95, 106, "등급 95~105"), (130, 160, "등급 130~159")), kmax=3):
+    """보험: 등급이 비슷한 운전자끼리 1년 사고 횟수 분포. 막대 = 실제 비율, 점 = 같은 평균의 포아송."""
+    from scipy.stats import poisson
+    fig, ax = plt.subplots(1, len(groups), figsize=(13, 4.0))
+    for a, (lo, hi, name) in zip(ax, groups):
+        m = (x >= lo) & (x < hi); v = y[m].astype(int); lam = v.mean(); ks = np.arange(kmax + 1)
+        c = np.bincount(np.minimum(v, kmax), minlength=kmax + 1)[:kmax + 1] / m.sum()
+        a.bar(ks, c, color=GREEN, alpha=0.6, width=0.65, label=f"실제 {m.sum():,}계약")
+        a.plot(ks, poisson.pmf(ks, lam), "o-", color="k", lw=2, ms=7, label="포아송 (같은 평균)")
+        for k in ks: a.text(k, c[k] + 0.02, f"{100 * c[k]:.1f}%", ha="center", fontsize=12, color="#1f6b40", fontweight="bold")
+        a.set_title(f"{name}:  평균 {lam:.2f} · 분산 {v.var():.2f}", fontsize=15, fontweight="bold")
+        a.set_xticks(ks, [str(k) for k in ks[:-1]] + [f"{kmax}+"]); a.set_xlabel("1년 사고 청구 횟수 y"); a.set_ylabel("P(y)"); a.set_ylim(0, 1.08)
+        a.legend(frameon=False, fontsize=11, loc="upper right")
+    fig.tight_layout(); fig.savefig(O + "glm_claims_groups.png"); plt.close(fig)
+
+
 def clarke_fig(obs=D.V1_BOMBS, exp_=D.CLARKE_EXP):
     """Clarke (1946) 표 그대로: 576 구역의 실제 구역 수 (막대) vs 포아송 λ = 537/576 으로 기대한 구역 수 (점)."""
     ks = np.arange(len(obs)); lab = [str(k) for k in ks[:-1]] + [f"{ks[-1]}+"]
@@ -559,7 +575,7 @@ if __name__ == "__main__":
     print("dists", dists_fig(st, ch, ir))
     vl, va = D.v1_lonlat(); bd, by, _, _ = D.bomb_cells(vl, va); k = np.polyfit(bd, by, 1)
     wp = D.fit_glm(bd, by, np.exp, lr=0.05, steps=20000, shift=6, w0=np.log(by.mean()))
-    bomb_scatter_fig(bd, by); print("link", bomb_link_fig(vl, va)); dart_fig(); bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
+    bomb_scatter_fig(bd, by); print("link", bomb_link_fig(vl, va)); dart_fig(); bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); claims_groups_fig(*D.claims()); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
     W = D.fit_softmax(*ir); softmax_fig(*ir, W); pois_pmf_fig()
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
                        ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년")])
