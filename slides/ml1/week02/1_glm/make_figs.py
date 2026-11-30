@@ -175,6 +175,25 @@ def pois_pmf_fig(lams=(D.V1_MEAN, 5.0, 30.0)):
     ax[0].legend(frameon=False, fontsize=11, loc="upper right")
     fig.tight_layout(); fig.savefig(O + "glm_pois_pmf.png"); plt.close(fig)
 
+def split_cells_fig(nb=32, grids=(2, 4, 8), seed=24):
+    """같은 폭탄 nb 발을 칸 4 · 16 · 64 개로 쪼갠다. 칸 A (왼쪽 아래 칸) 만 강조: 한 발이 A 에 떨어질 확률 p = 1/칸 수, λ = nb x p."""
+    from matplotlib.patches import Rectangle
+    rng = np.random.default_rng(seed); P = rng.random((nb, 2))
+    fig, ax = plt.subplots(1, len(grids), figsize=(13, 4.9))
+    for a, g in zip(ax, grids):
+        c = 1 / g
+        for v in np.linspace(0, 1, g + 1): a.plot([v, v], [0, 1], color="#d97706", lw=1); a.plot([0, 1], [v, v], color="#d97706", lw=1)
+        inA = (P[:, 0] < c) & (P[:, 1] < c)
+        a.add_patch(Rectangle((0, 0), c, c, fc=BLUE, alpha=0.18, ec=BLUE, lw=3, zorder=1))
+        a.scatter(P[~inA, 0], P[~inA, 1], marker="x", s=60, color="#e0211b", lw=2, zorder=3)
+        a.scatter(P[inA, 0], P[inA, 1], marker="x", s=110, color=BLUE, lw=3, zorder=4)
+        a.text(c / 2, c / 2, "A", ha="center", va="center", fontsize=22 if g < 8 else 13, color=BLUE, fontweight="bold", alpha=0.5, zorder=2)
+        a.set_title(f"칸 {g * g}개:  p = 1/{g * g},  λ = {nb}/{g * g} = {nb / g ** 2:g}", fontsize=15, fontweight="bold")
+        a.set_xlabel(f"칸 A 에 떨어진 폭탄 y = {inA.sum()}", fontsize=15, color=BLUE)
+        a.set_xlim(-0.01, 1.01); a.set_ylim(-0.01, 1.01); a.set_aspect("equal"); a.set_xticks([]); a.set_yticks([])
+        for s_ in a.spines.values(): s_.set_visible(False)
+    fig.tight_layout(); fig.savefig(O + "glm_split_cells.png"); plt.close(fig)
+
 def clarke_fig(obs=D.V1_BOMBS, exp_=D.CLARKE_EXP):
     """Clarke (1946) 표 그대로: 576 구역의 실제 구역 수 (막대) vs 포아송 λ = 537/576 으로 기대한 구역 수 (점)."""
     ks = np.arange(len(obs)); lab = [str(k) for k in ks[:-1]] + [f"{ks[-1]}+"]
@@ -336,6 +355,6 @@ if __name__ == "__main__":
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
                        ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년"),
                        ("자동차 보험: 1년 사고 청구", "한 운전자의 1년 청구 횟수", D.CLAIMS_COUNTS, D.CLAIMS_MEAN, "계약")])
-    vl, va = D.v1_lonlat(); print("v1 map", v1_map_fig(vl, va)); print("v1 sim", v1_sim_fig()); clarke_fig()
+    vl, va = D.v1_lonlat(); print("v1 map", v1_map_fig(vl, va)); print("v1 sim", v1_sim_fig()); clarke_fig(); split_cells_fig()
     pois_origin_fig(); print("scatter", scatter_cells_fig())
     print("figs ok", wp.round(5))
