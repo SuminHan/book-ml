@@ -359,19 +359,22 @@ def wall_push_fig(nb=32, cells=64, kmax=3):
     a.axvline(-0.5, color="#444444", lw=4); a.text(-0.45, f.max() * 1.05, " 0 벽", fontsize=14, fontweight="bold", color="#444444")
     a.text(-1.95, f.max() * 0.45, f"벽 너머\n(음수)\n{100 * neg:.1f}%", fontsize=13, color=RED, fontweight="bold")
     a.set_title("① 원래 가우시안 (평균 0.5, 분산 0.5)", fontsize=15, fontweight="bold"); a.set_xlabel("y"); a.set_yticks([]); a.set_ylim(0, f.max() * 1.25)
-    a = ax[1]
-    a.bar(ks - w / 2, g, width=w, color=GRAY, alpha=0.6, label="① 을 칸 (y ± 0.5) 으로")
-    a.bar([-w / 2], [neg], bottom=[g[0]], width=w, color=RED, alpha=0.6, label=f"벽 너머 {100 * neg:.1f}% 를 0 에 얹음")
-    a.bar(ks + w / 2, bi, width=w, color=BLUE, alpha=0.75, label="실제 P(y) (이항)")
+    a = ax[1]; w2 = 0.55
+    a.bar(ks, g, width=w2, color=GRAY, alpha=0.55, label="① 을 칸 (y ± 0.5) 으로")
+    a.bar([0], [neg], bottom=[g[0]], width=w2, color=RED, alpha=0.6, label=f"벽 너머 {100 * neg:.1f}% 를 0 에 얹음")
+    base = g + np.r_[neg, np.zeros(len(ks) - 1)]; res = bi - base
     for k in ks:
-        top = g[k] + (neg if k == 0 else 0)
-        a.text(k - w / 2, top + 0.012, f"{top:.2f}", ha="center", fontsize=13, color="#555555", fontweight="bold")
-        a.text(k + w / 2, bi[k] + 0.012, f"{bi[k]:.2f}", ha="center", fontsize=13, color=BLUE, fontweight="bold")
-    a.annotate("", (0.3, 0.66), (1.05, 0.5), arrowprops=dict(arrowstyle="-|>", color=BLUE, lw=2.5, connectionstyle="arc3,rad=0.35"))
-    a.text(0.85, 0.66, "1발에서도 0 으로", ha="left", fontsize=13, color=BLUE, fontweight="bold")
-    a.set_title("② 칸으로 나누면", fontsize=15, fontweight="bold")
-    a.set_xticks(ks); a.set_xlabel("칸 A 의 폭탄 수 y  (칸 64개, λ = 0.5)"); a.set_yticks([]); a.set_ylim(0, 0.8)
-    a.legend(frameon=False, fontsize=12, loc="center right")
+        if res[k] > 0.02:
+            a.bar([k], [res[k]], bottom=[base[k]], width=w2, fc="white", ec=BLUE, hatch="///", lw=1.5, label="그래도 모자람 (+)" if k == 0 else None)
+            a.text(k + w2 / 2 + 0.05, base[k] + res[k] / 2, f"+{res[k]:.2f}", va="center", fontsize=13, color=BLUE, fontweight="bold")
+        elif res[k] < -0.02:
+            a.bar([k], [-res[k]], bottom=[bi[k]], width=w2, fc="white", ec=RED, hatch="xx", lw=1.5, label="남음 (−)")
+            a.text(k + w2 / 2 + 0.05, bi[k] - res[k] / 2, f"{res[k]:.2f}", va="center", fontsize=13, color=RED, fontweight="bold")
+        a.plot([k - w2 / 2 - 0.05, k + w2 / 2 + 0.05], [bi[k], bi[k]], color=BLUE, lw=3.5, zorder=6, label="실제 P(y) (이항)" if k == 0 else None)
+        if bi[k] > 0.03: a.text(k - w2 / 2 - 0.07, bi[k], f"{bi[k]:.2f}", ha="right", va="center", fontsize=12, color=BLUE, fontweight="bold")
+    a.set_title("② 칸으로 나누고 실제 P(y) 와 비교", fontsize=15, fontweight="bold")
+    a.set_xticks(ks); a.set_xlabel("칸 A 의 폭탄 수 y  (칸 64개, λ = 0.5)"); a.set_yticks([]); a.set_ylim(0, 0.8); a.set_xlim(-0.7, kmax + 0.6)
+    a.legend(frameon=False, fontsize=11.5, loc="upper right")
     fig.tight_layout(); fig.savefig(O + "glm_wall_push.png"); plt.close(fig)
     return g.round(3), round(neg, 3), bi.round(3)
 
