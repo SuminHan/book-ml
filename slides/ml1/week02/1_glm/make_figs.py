@@ -257,6 +257,37 @@ def split_cells_fig(nb=32, grids=(2, 4, 8), seed=24):
     fig.tight_layout(); fig.savefig(O + "glm_split_cells.png"); plt.close(fig)
     return ys
 
+def wall_push_fig(nb=32, cells=64, kmax=3):
+    """칸 64개 (λ = 0.5). 왼쪽 = 원래 가우시안 (평균 0.5, 분산 0.5) 곡선, 0 벽 너머 (빨강) 까지.
+    오른쪽 = y 마다 가우시안 칸 확률 (회색) + 벽 너머를 0 에 얹은 것 vs 실제 이항 P(y) (파랑)."""
+    from math import comb, erf, sqrt
+    p = 1 / cells; lam = nb * p; sd = sqrt(lam); F = lambda x: 0.5 * (1 + erf((x - lam) / (sd * sqrt(2))))
+    ks = np.arange(kmax + 1); g = np.array([F(k + 0.5) - F(k - 0.5) for k in ks]); neg = F(-0.5)
+    bi = np.array([comb(nb, k) * p ** k * (1 - p) ** (nb - k) for k in ks]); w = 0.36
+    fig, ax = plt.subplots(1, 2, figsize=(13, 4.4), gridspec_kw={"width_ratios": [1, 1.25]})
+    a = ax[0]; u = np.linspace(-2, 3.5, 500); f = np.exp(-(u - lam) ** 2 / (2 * lam)) / np.sqrt(2 * np.pi * lam)
+    a.plot(u, f, color="k", lw=2.5); m = u <= -0.5; a.fill_between(u[m], 0, f[m], color=RED, alpha=0.5, lw=0)
+    for k in ks:
+        mk = (u > k - 0.5) & (u <= k + 0.5); a.fill_between(u[mk], 0, f[mk], color=GRAY, alpha=0.25 + 0.15 * (k % 2), lw=0)
+    a.axvline(-0.5, color="#444444", lw=4); a.text(-0.45, f.max() * 1.05, " 0 벽", fontsize=14, fontweight="bold", color="#444444")
+    a.text(-1.95, f.max() * 0.45, f"벽 너머\n(음수)\n{100 * neg:.1f}%", fontsize=13, color=RED, fontweight="bold")
+    a.set_title("① 원래 가우시안 (평균 0.5, 분산 0.5)", fontsize=15, fontweight="bold"); a.set_xlabel("y"); a.set_yticks([]); a.set_ylim(0, f.max() * 1.25)
+    a = ax[1]
+    a.bar(ks - w / 2, g, width=w, color=GRAY, alpha=0.6, label="① 을 칸 (y ± 0.5) 으로")
+    a.bar([-w / 2], [neg], bottom=[g[0]], width=w, color=RED, alpha=0.6, label=f"벽 너머 {100 * neg:.1f}% 를 0 에 얹음")
+    a.bar(ks + w / 2, bi, width=w, color=BLUE, alpha=0.75, label="실제 P(y) (이항)")
+    for k in ks:
+        top = g[k] + (neg if k == 0 else 0)
+        a.text(k - w / 2, top + 0.012, f"{top:.2f}", ha="center", fontsize=13, color="#555555", fontweight="bold")
+        a.text(k + w / 2, bi[k] + 0.012, f"{bi[k]:.2f}", ha="center", fontsize=13, color=BLUE, fontweight="bold")
+    a.annotate("", (0.3, 0.66), (1.05, 0.5), arrowprops=dict(arrowstyle="-|>", color=BLUE, lw=2.5, connectionstyle="arc3,rad=0.35"))
+    a.text(0.85, 0.66, "1발에서도 0 으로", ha="left", fontsize=13, color=BLUE, fontweight="bold")
+    a.set_title("② 칸으로 나누면", fontsize=15, fontweight="bold")
+    a.set_xticks(ks); a.set_xlabel("칸 A 의 폭탄 수 y  (칸 64개, λ = 0.5)"); a.set_yticks([]); a.set_ylim(0, 0.8)
+    a.legend(frameon=False, fontsize=12, loc="center right")
+    fig.tight_layout(); fig.savefig(O + "glm_wall_push.png"); plt.close(fig)
+    return g.round(3), round(neg, 3), bi.round(3)
+
 def clarke_fig(obs=D.V1_BOMBS, exp_=D.CLARKE_EXP):
     """Clarke (1946) 표 그대로: 576 구역의 실제 구역 수 (막대) vs 포아송 λ = 537/576 으로 기대한 구역 수 (점)."""
     ks = np.arange(len(obs)); lab = [str(k) for k in ks[:-1]] + [f"{ks[-1]}+"]
@@ -414,7 +445,7 @@ if __name__ == "__main__":
     print("dists", dists_fig(st, ch, ir))
     vl, va = D.v1_lonlat(); bd, by, _, _ = D.bomb_cells(vl, va); k = np.polyfit(bd, by, 1)
     wp = D.fit_glm(bd, by, np.exp, lr=0.05, steps=20000, shift=6, w0=np.log(by.mean()))
-    bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); split_dist_fig(obs=split_cells_fig())
+    bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); split_dist_fig(obs=split_cells_fig()); print("wall", wall_push_fig())
     W = D.fit_softmax(*ir); softmax_fig(*ir, W); pois_pmf_fig()
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
                        ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년")])
