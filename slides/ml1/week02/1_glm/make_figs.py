@@ -288,6 +288,29 @@ def wall_push_fig(nb=32, cells=64, kmax=3):
     fig.tight_layout(); fig.savefig(O + "glm_wall_push.png"); plt.close(fig)
     return g.round(3), round(neg, 3), bi.round(3)
 
+def time_split_fig(lam=D.V1_MEAN, ns=(2, 10, 1000), kmax=5):
+    """같은 칸 A, 공격 기간을 n 조각으로: 조각마다 칸 A 에 폭탄이 올 확률 p = λ/n. 위 = 기간 막대 (n 조각), 아래 = 이항 P(y) vs 포아송 λ."""
+    from math import comb, exp, factorial
+    fig = plt.figure(figsize=(13, 4.8)); gsp = fig.add_gridspec(2, len(ns), height_ratios=[1, 5], hspace=0.25)
+    ks = np.arange(kmax + 1); po = [lam ** k * exp(-lam) / factorial(k) for k in ks]
+    for j, n in enumerate(ns):
+        p = lam / n; t = fig.add_subplot(gsp[0, j])
+        t.add_patch(plt.Rectangle((0, 0), 1, 1, fc="#eef0fa", ec=BLUE, lw=1.5))
+        if n <= 50:
+            for v in np.linspace(0, 1, n + 1)[1:-1]: t.plot([v, v], [0, 1], color=BLUE, lw=1.2)
+        else:
+            for v in np.linspace(0, 1, 201)[1:-1]: t.plot([v, v], [0, 1], color=BLUE, lw=0.4, alpha=0.6)
+        t.set_xlim(-0.01, 1.01); t.set_ylim(0, 1); t.axis("off")
+        t.set_title(f"기간을 {n:,}조각 (n = {n:,})\np = {lam:.2f} / {n:,} = {p:.3g}", fontsize=14, fontweight="bold")
+        a = fig.add_subplot(gsp[1, j])
+        bi = [comb(n, k) * p ** k * (1 - p) ** (n - k) if k <= n else 0 for k in ks]
+        a.bar(ks, bi, color=BLUE, alpha=0.55, width=0.7, label="이항 P(y)")
+        a.plot(ks, po, "o-", color="k", lw=2, ms=6, label=f"포아송 λ = {lam:.2f}")
+        a.set_xticks(ks); a.set_xlabel("칸 A 의 폭탄 수 y"); a.set_yticks([]); a.set_ylim(0, 0.62)
+        a.text(0.97, 0.95, f"n·p = {n * p:.2f}", transform=a.transAxes, ha="right", va="top", fontsize=14, color=BLUE, fontweight="bold")
+        if j == 0: a.legend(frameon=False, fontsize=12, loc="center right")
+    fig.savefig(O + "glm_time_split.png", bbox_inches="tight"); plt.close(fig)
+
 def clarke_fig(obs=D.V1_BOMBS, exp_=D.CLARKE_EXP):
     """Clarke (1946) 표 그대로: 576 구역의 실제 구역 수 (막대) vs 포아송 λ = 537/576 으로 기대한 구역 수 (점)."""
     ks = np.arange(len(obs)); lab = [str(k) for k in ks[:-1]] + [f"{ks[-1]}+"]
@@ -445,7 +468,7 @@ if __name__ == "__main__":
     print("dists", dists_fig(st, ch, ir))
     vl, va = D.v1_lonlat(); bd, by, _, _ = D.bomb_cells(vl, va); k = np.polyfit(bd, by, 1)
     wp = D.fit_glm(bd, by, np.exp, lr=0.05, steps=20000, shift=6, w0=np.log(by.mean()))
-    bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); split_dist_fig(obs=split_cells_fig()); print("wall", wall_push_fig())
+    bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); split_dist_fig(obs=split_cells_fig()); print("wall", wall_push_fig()); time_split_fig()
     W = D.fit_softmax(*ir); softmax_fig(*ir, W); pois_pmf_fig()
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
                        ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년")])
