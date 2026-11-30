@@ -189,6 +189,7 @@ if __name__ == "__main__":
     assert round(w[0] + 200 * w[1], 2) == CHESS_Z200 and round(sig(w[0] + 200 * w[1]), 2) == CHESS_P200
 
     vl, va = v1_lonlat(); d, y, _, _ = bomb_cells(vl, va); k = np.polyfit(d, y, 1)
+    pd.DataFrame({"distance_km": d.round(3), "bombs": y.astype(int)}).to_csv(os.path.join(HERE, "data", "bomb_cells.csv"), index=False)   # 실습 노트북용
     print("bombs", len(d), y.sum(), y.mean().round(3), "line", k[::-1].round(4))
     assert (len(d), int(y.sum()), round(y.mean(), 2)) == (BOMB_CELLS, BOMB_TOTAL, BOMB_MEAN)
     assert all(round(y[(d >= a) & (d < a + 2)].mean(), 2) == v for a, v in BOMB_BANDS.items())
