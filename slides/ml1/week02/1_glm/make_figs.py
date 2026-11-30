@@ -249,7 +249,7 @@ def split_dist_fig(nb=32, grids=(2, 4, 8), kmax=16, obs=None, wall=True):
             v = obs[grids.index(g)]; a.axvline(v, color=GOLD, lw=2, ls=":", zorder=0)
             a.text(v + 0.15, top * 0.75, f"3쪽: {v}발", color="#7a6a3f", fontsize=12, fontweight="bold", zorder=6, bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=GOLD, lw=1.2))
         a.set_xlim(left, hi + 0.6); a.set_ylim(0, top * 1.45)
-        a.set_xlabel("칸 A 의 폭탄 수 y"); a.set_yticks([])
+        a.set_xlabel("칸 A 의 폭탄 수 y"); a.set_ylabel("P(y)")
     h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=13)
     fig.tight_layout(rect=(0, 0.08, 1, 1)); fig.savefig(O + ("glm_split_wall.png" if wall else "glm_split_dist.png")); plt.close(fig)
 
@@ -320,7 +320,7 @@ def pois_pmf_fig(lams=(D.V1_MEAN, 5.0, 30.0)):
         else:
             a.text(lo - 1.2, max(pm) * 0.9, "0 벽에서\n멀다", fontsize=13, color="#444444", fontweight="bold")
         a.set_title(f"λ = {lam:g}" + (" (런던)" if lam == D.V1_MEAN else ""), fontsize=17, fontweight="bold")
-        a.set_yticks([]); a.set_xlabel("개수 y"); a.set_xlim(left, hi + 0.5); a.set_ylim(0, max(pm) * 1.25)
+        a.set_xlabel("개수 y"); a.set_ylabel("P(y)"); a.set_xlim(left, hi + 0.5); a.set_ylim(0, max(pm) * 1.25)
     ax[0].legend(frameon=False, fontsize=11, loc="upper right")
     fig.tight_layout(); fig.savefig(O + "glm_pois_pmf.png"); plt.close(fig)
 
@@ -358,7 +358,7 @@ def wall_push_fig(nb=32, cells=64, kmax=3):
         mk = (u > k - 0.5) & (u <= k + 0.5); a.fill_between(u[mk], 0, f[mk], color=GRAY, alpha=0.25 + 0.15 * (k % 2), lw=0)
     a.axvline(-0.5, color="#444444", lw=4); a.text(-0.45, f.max() * 1.05, " 0 벽", fontsize=14, fontweight="bold", color="#444444")
     a.text(-1.95, f.max() * 0.45, f"벽 너머\n(음수)\n{100 * neg:.1f}%", fontsize=13, color=RED, fontweight="bold")
-    a.set_title("① 원래 가우시안 (평균 0.5, 분산 0.5)", fontsize=15, fontweight="bold"); a.set_xlabel("y"); a.set_yticks([]); a.set_ylim(0, f.max() * 1.25)
+    a.set_title("① 원래 가우시안 (평균 0.5, 분산 0.5)", fontsize=15, fontweight="bold"); a.set_xlabel("y"); a.set_ylabel("확률 밀도"); a.set_ylim(0, f.max() * 1.25)
     a = ax[1]; w2 = 0.55
     a.bar(ks, g, width=w2, color=GRAY, alpha=0.55, label="① 을 칸 (y ± 0.5) 으로")
     a.bar([0], [neg], bottom=[g[0]], width=w2, color=RED, alpha=0.6, label=f"벽 너머 {100 * neg:.1f}% 를 0 에 얹음")
@@ -373,7 +373,7 @@ def wall_push_fig(nb=32, cells=64, kmax=3):
         a.plot([k - w2 / 2 - 0.05, k + w2 / 2 + 0.05], [bi[k], bi[k]], color=BLUE, lw=3.5, zorder=6, label="실제 P(y) (이항)" if k == 0 else None)
         if bi[k] > 0.03: a.text(k - w2 / 2 - 0.07, bi[k], f"{bi[k]:.2f}", ha="right", va="center", fontsize=12, color=BLUE, fontweight="bold")
     a.set_title("② 칸으로 나누고 실제 P(y) 와 비교", fontsize=15, fontweight="bold")
-    a.set_xticks(ks); a.set_xlabel("칸 A 의 폭탄 수 y  (칸 64개, λ = 0.5)"); a.set_yticks([]); a.set_ylim(0, 0.8); a.set_xlim(-0.7, kmax + 0.6)
+    a.set_xticks(ks); a.set_xlabel("칸 A 의 폭탄 수 y  (칸 64개, λ = 0.5)"); a.set_ylabel("P(y)"); a.set_ylim(0, 0.8); a.set_xlim(-0.7, kmax + 0.6)
     a.legend(frameon=False, fontsize=11.5, loc="upper right")
     fig.tight_layout(); fig.savefig(O + "glm_wall_push.png"); plt.close(fig)
     return g.round(3), round(neg, 3), bi.round(3)
@@ -396,7 +396,7 @@ def time_split_fig(lam=D.V1_MEAN, ns=(2, 10, 1000), kmax=5):
         bi = [comb(n, k) * p ** k * (1 - p) ** (n - k) if k <= n else 0 for k in ks]
         a.bar(ks, bi, color=BLUE, alpha=0.55, width=0.7, label="이항 P(y)")
         a.plot(ks, po, "o-", color="k", lw=2, ms=6, label=f"포아송 λ = {lam:.2f}")
-        a.set_xticks(ks); a.set_xlabel("칸 A 의 폭탄 수 y"); a.set_yticks([]); a.set_ylim(0, 0.62)
+        a.set_xticks(ks); a.set_xlabel("칸 A 의 폭탄 수 y"); a.set_ylabel("P(y)"); a.set_ylim(0, 0.62)
         a.text(0.97, 0.95, f"n·p = {n * p:.2f}", transform=a.transAxes, ha="right", va="top", fontsize=14, color=BLUE, fontweight="bold")
         if j == 0: a.legend(frameon=False, fontsize=12, loc="center right")
     fig.savefig(O + "glm_time_split.png", bbox_inches="tight"); plt.close(fig)
@@ -408,7 +408,7 @@ def clarke_fig(obs=D.V1_BOMBS, exp_=D.CLARKE_EXP):
     ax.bar(ks, obs, color="#e8322f", alpha=0.7, width=0.62, label="실제 구역 수")
     ax.plot(ks, exp_, "o-", color="k", lw=2, ms=7, label=f"포아송 λ = {D.V1_MEAN:.2f} 로 기대")
     for k in ks: ax.text(k, obs[k] + 6, str(obs[k]), ha="center", fontsize=14, color="#b01c1a", fontweight="bold")
-    ax.set_xticks(ks, lab); ax.set_yticks([]); ax.set_xlabel("한 구역 (0.25 km²) 에 떨어진 V-1 수 y"); ax.set_ylim(0, 255)
+    ax.set_xticks(ks, lab); ax.set_ylabel("구역 수"); ax.set_xlabel("한 구역 (0.25 km²) 에 떨어진 V-1 수 y"); ax.set_ylim(0, 255)
     ax.legend(frameon=False, fontsize=13)
     fig.tight_layout(); fig.savefig(O + "glm_clarke.png"); plt.close(fig)
 
@@ -421,7 +421,7 @@ def pois_examples_fig(sets, kmax=6):
         pm = np.array([exp(k * log(lam) - lam - lgamma(k + 1)) for k in ks])
         a.bar(ks, cnt / n, color=GREEN, alpha=0.6, width=0.7, label=f"실제 {n:,}{unit}")
         a.plot(ks, pm, "o-", color="k", lw=2, ms=6, label=f"포아송 λ = {lam:.2f}")
-        a.set_xticks(ks); a.set_xlabel(xl); a.set_title(title, fontsize=17, fontweight="bold"); a.set_yticks([])
+        a.set_xticks(ks); a.set_xlabel(xl); a.set_title(title, fontsize=17, fontweight="bold"); a.set_ylabel("비율 · P(y)")
         a.legend(frameon=False, fontsize=12, loc="upper right")
     fig.tight_layout(); fig.savefig(O + "glm_pois_examples.png"); plt.close(fig)
 
@@ -437,7 +437,7 @@ def pois_origin_fig(poker=D.POKER, kmax=6):
         a.plot(ks, po, "o-", color="k", lw=2, ms=6, label="포아송")
         pct = f"{100 * p:.1f}%" if p > 0.01 else f"{100 * p:.3f}%"
         a.set_title(f"{name}: λ = np = {lam:.2f}\n" + (f"n = {n}, p = {p:.3f}" if p > 0.01 else f"n = {n}, p = {p:.5f}"), fontsize=15, fontweight="bold")
-        a.set_xticks(ks); a.set_xlabel(f"{name} 횟수 y"); a.set_yticks([]); a.legend(frameon=False, fontsize=12)
+        a.set_xticks(ks); a.set_xlabel(f"{name} 횟수 y"); a.set_ylabel("P(y)"); a.legend(frameon=False, fontsize=12)
     fig.tight_layout(); fig.savefig(O + "glm_pois_origin.png"); plt.close(fig)
 
 
