@@ -402,6 +402,33 @@ def time_split_fig(lam=D.V1_MEAN, ns=(2, 10, 1000), kmax=5):
         if j == 0: a.legend(frameon=False, fontsize=12, loc="center right")
     fig.savefig(O + "glm_time_split.png", bbox_inches="tight"); plt.close(fig)
 
+def claims_pois_fig(x, y, dists=(50, 100, 150), scale=22.0):
+    """보험: 등급 x 마다 평균 곡선 e^z + 그 등급의 사고 횟수 분포 (누운 포아송 막대) + 80% 범위 띠."""
+    from scipy.stats import poisson
+    from sklearn.linear_model import PoissonRegressor
+    sk = PoissonRegressor(alpha=0, max_iter=3000).fit(x[:, None], y); w0, w1 = sk.intercept_, sk.coef_[0]
+    k = np.polyfit(x, y, 1); xs = np.linspace(45, 160, 300); pm = lambda v: np.exp(w0 + w1 * v)
+    fig, ax = plt.subplots(figsize=(8.5, 4.8))
+    lo, hi = poisson.ppf(0.1, pm(xs)), poisson.ppf(0.9, pm(xs))
+    ax.fill_between(xs, lo, hi, step="mid", color=BLUE, alpha=0.12, lw=0, label="80% 범위 (포아송)")
+    for x0 in dists:
+        lam = pm(x0); ks = np.arange(0, 4)
+        ax.barh(ks, poisson.pmf(ks, lam) * scale, left=x0, height=0.5, color=BLUE, alpha=0.35, zorder=2)
+        ax.plot([x0, x0], [-0.25, 3.25], color=BLUE, lw=1, zorder=3)
+        ax.text(x0 + poisson.pmf(0, lam) * scale + 1, 0, f"{100 * poisson.pmf(0, lam):.0f}%", va="center", fontsize=12, color=BLUE, fontweight="bold")
+    g = []
+    for a in range(50, 160, 10):
+        m = (x >= a) & (x < a + 10)
+        if m.sum() >= 20: g.append((a + 5, y[m].mean(), m.sum()))
+    g = np.array(g); ax.scatter(g[:, 0], g[:, 1], s=25 * np.log10(g[:, 2]) + 10, color="k", zorder=4, label="등급 10점마다 실제 평균")
+    ax.plot(xs, np.polyval(k, xs), color=GOLD, lw=2, ls="--", label="직선")
+    ax.plot(xs, pm(xs), color=BLUE, lw=3.5, label="포아송 회귀 $e^{z}$ (평균)")
+    ax.set_xlim(45, 175); ax.set_ylim(-0.4, 3.4); ax.set_yticks(range(4))
+    ax.set_xlabel("보너스-말러스 등급 x  (50 = 오래 무사고 · 100 = 처음)"); ax.set_ylabel("1년 사고 청구 횟수 y")
+    ax.legend(frameon=False, loc="upper left", fontsize=11)
+    fig.tight_layout(); fig.savefig(O + "glm_claims_pois.png"); plt.close(fig)
+
+
 def claims_groups_fig(x, y, groups=((50, 51, "등급 50"), (95, 106, "등급 95~105"), (130, 160, "등급 130~159")), kmax=3):
     """보험: 등급이 비슷한 운전자끼리 1년 사고 횟수 분포. 막대 = 실제 비율, 점 = 같은 평균의 포아송."""
     from scipy.stats import poisson
@@ -575,7 +602,7 @@ if __name__ == "__main__":
     print("dists", dists_fig(st, ch, ir))
     vl, va = D.v1_lonlat(); bd, by, _, _ = D.bomb_cells(vl, va); k = np.polyfit(bd, by, 1)
     wp = D.fit_glm(bd, by, np.exp, lr=0.05, steps=20000, shift=6, w0=np.log(by.mean()))
-    bomb_scatter_fig(bd, by); print("link", bomb_link_fig(vl, va)); dart_fig(); bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); claims_groups_fig(*D.claims()); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
+    bomb_scatter_fig(bd, by); print("link", bomb_link_fig(vl, va)); dart_fig(); bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); claims_groups_fig(*D.claims()); claims_pois_fig(*D.claims()); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
     W = D.fit_softmax(*ir); softmax_fig(*ir, W); pois_pmf_fig()
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
                        ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년")])
