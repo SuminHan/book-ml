@@ -103,6 +103,46 @@ def bomb_scatter_fig(d, y):
     fig.tight_layout(); fig.savefig(O + "glm_bomb_scatter.png"); plt.close(fig)
 
 
+def bomb_link_fig(lon, lat, picks=((2.5, 8), (6.5, 3), (11.0, 0)), z=12):
+    """왼쪽 = 지도의 1 km 칸 (색 = 폭탄 수) 중 세 칸 A · B · C 와 타워 브리지까지 선 (= x),
+    오른쪽 = 같은 289칸 산점도에서 A · B · C 가 어느 점인지."""
+    from matplotlib.patches import Polygon
+    d, y, cx, cy = D.bomb_cells(lon, lat); a0, a1 = D.TOWER_BRIDGE
+    kx, ky = 111320 * np.cos(np.radians(a1)), 110574
+    ll = lambda X, Y: (a0 + np.asarray(X, float) / kx, a1 + np.asarray(Y, float) / ky)
+    to_px = lambda X, Y: _merc(*ll(X, Y), z)
+    idx = [int(np.argmin((d - pd) ** 2 + 0.3 * (y - py) ** 2)) for pd, py in picks]
+    cols = ["#d62728", "#2E3192", "#2a9d5c"]; names = "ABC"
+    fig, ax = plt.subplots(1, 2, figsize=(13.5, 5.6), gridspec_kw={"width_ratios": [1.15, 1]})
+    a = ax[0]; lo0, la0 = ll(cx.min() - 1200, cy.min() - 1200); lo1, la1 = ll(cx.max() + 1200, cy.max() + 1200)
+    basemap(a, lo0, lo1, la0, la1, z)
+    cmap = plt.get_cmap("Greys")
+    for X, Y, v in zip(cx, cy, y):
+        px, py = to_px([X - 500, X + 500, X + 500, X - 500], [Y - 500, Y - 500, Y + 500, Y + 500])
+        a.add_patch(Polygon(np.c_[px, py], fc=cmap(0.15 + 0.6 * min(v, 8) / 8), ec="white", lw=0.4, alpha=0.6, zorder=2))
+    sx, sy = _merc(a0, a1, z); a.plot(sx, sy, "*", color="#f5b700", ms=24, mec="k", mew=1.2, zorder=7)
+    a.text(sx, sy - 40, "타워 브리지", ha="center", fontsize=13, fontweight="bold", zorder=8, bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="k", lw=1))
+    for n_, i_, c in zip(names, idx, cols):
+        X, Y = cx[i_], cy[i_]; px, py = to_px([X - 500, X + 500, X + 500, X - 500], [Y - 500, Y - 500, Y + 500, Y + 500])
+        a.add_patch(Polygon(np.c_[px, py], fc=c, ec="k", lw=1.5, alpha=0.9, zorder=5))
+        qx, qy = to_px([X], [Y]); a.plot([sx, qx[0]], [sy, qy[0]], color=c, lw=2.5, ls="--", zorder=6)
+        a.text(qx[0], qy[0] + 34, f"{n_}: {d[i_]:.1f} km, {int(y[i_])}발", ha="center", va="top", fontsize=13, color=c, fontweight="bold", zorder=8,
+               bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=c, lw=1.5))
+    a.text(0.995, 0.005, "© OpenStreetMap contributors", transform=a.transAxes, ha="right", va="bottom", fontsize=8, color="#555555", zorder=9)
+    a.set_xticks([]); a.set_yticks([]); [s_.set_visible(False) for s_ in a.spines.values()]
+    a.set_title("지도: 1 km 칸 (진할수록 폭탄 많음)", fontsize=15, fontweight="bold")
+    b = ax[1]; j = np.random.default_rng(0).uniform(-0.15, 0.15, len(y))
+    b.scatter(d, y + j, s=22, color=GRAY, alpha=0.45, edgecolors="none")
+    for n_, i_, c in zip(names, idx, cols):
+        b.scatter(d[i_], y[i_], s=200, color=c, edgecolors="k", linewidths=1.5, zorder=5)
+        b.annotate(f"{n_}", (d[i_], y[i_]), (10, 8), textcoords="offset points", fontsize=17, color=c, fontweight="bold")
+    b.set_xlim(0, 13); b.set_ylim(-0.6, 12.8); b.set_yticks(range(0, 13, 2))
+    b.set_xlabel("x = 타워 브리지까지 거리 (km)"); b.set_ylabel("y = 칸의 폭탄 수")
+    b.set_title(f"점 하나 = 칸 하나 ({len(y)}칸)", fontsize=15, fontweight="bold")
+    fig.tight_layout(); fig.savefig(O + "glm_bomb_link.png"); plt.close(fig)
+    return [(round(d[i_], 1), int(y[i_])) for i_ in idx]
+
+
 def bomb_line_fig(d, y, k, at=30):
     """폭탄 수에 직선: 런던 안에서는 맞지만 멀리 가면 음수."""
     xs = np.linspace(0, 32, 200)
@@ -114,16 +154,24 @@ def bomb_line_fig(d, y, k, at=30):
     fig.tight_layout(); fig.savefig(O + "glm_bomb_line.png"); plt.close(fig)
 
 
-def bomb_pois_fig(d, y, k, wp, marks=(2, 10, 30)):
-    """포아송 회귀 e^z: 언제나 양수, 1 km 마다 같은 배수."""
-    xs = np.linspace(0, 32, 200); pm = lambda v: np.exp(wp[0] + wp[1] * v)
-    fig, ax = plt.subplots(figsize=(8.5, 4.6)); bomb_axes(ax, d, y)
+def bomb_pois_fig(d, y, k, wp, marks=(2, 10, 30), dists=(2, 10, 20), scale=9.0):
+    """포아송 회귀 e^z: 언제나 양수, 1 km 마다 같은 배수. 파란 띠 = x 마다 포아송 λ(x) 의 80% 범위 (10~90%),
+    옆으로 누운 막대 = x = 2 · 10 · 20 km 칸의 폭탄 수 분포 P(y) (포아송)."""
+    from scipy.stats import poisson
+    xs = np.linspace(0, 32, 321); pm = lambda v: np.exp(wp[0] + wp[1] * v)
+    fig, ax = plt.subplots(figsize=(8.5, 4.8)); bomb_axes(ax, d, y)
+    lo, hi = poisson.ppf(0.1, pm(xs)), poisson.ppf(0.9, pm(xs))
+    ax.fill_between(xs, lo, hi, step="mid", color=BLUE, alpha=0.12, lw=0, label="80% 범위 (포아송)")
+    for x0 in dists:
+        lam = pm(x0); ks = np.arange(0, int(lam + 4 * lam ** 0.5) + 2)
+        ax.barh(ks, poisson.pmf(ks, lam) * scale, left=x0, height=0.6, color=BLUE, alpha=0.55, zorder=3)
+        ax.plot([x0, x0], [-0.3, ks[-1] + 0.3], color=BLUE, lw=1, zorder=3)
     ax.plot(xs, np.polyval(k, xs), color=GOLD, lw=2, ls="--", label="직선")
-    ax.plot(xs, pm(xs), color=BLUE, lw=3.5, label="포아송 회귀 $e^{z}$")
+    ax.plot(xs, pm(xs), color=BLUE, lw=3.5, label="포아송 회귀 $e^{z}$ (평균)")
     for v in marks:
         ax.plot(v, pm(v), "o", color=BLUE, ms=10, zorder=5)
-        ax.annotate(f"{v} km: {pm(v):.2f}발", (v, pm(v)), {2: (12, 8), 10: (8, -32)}.get(v, (-60, 14)), textcoords="offset points", fontsize=14, color=BLUE, fontweight="bold")
-    ax.legend(frameon=False, loc="upper right", fontsize=12)
+        ax.annotate(f"{v} km: {pm(v):.2f}발", (v, pm(v)), {2: (30, 46), 10: (40, 22)}.get(v, (-60, 14)), textcoords="offset points", fontsize=14, color=BLUE, fontweight="bold", zorder=6, bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
+    ax.legend(frameon=False, loc="upper right", fontsize=11)
     fig.tight_layout(); fig.savefig(O + "glm_bomb_pois.png"); plt.close(fig)
 
 
@@ -484,7 +532,7 @@ if __name__ == "__main__":
     print("dists", dists_fig(st, ch, ir))
     vl, va = D.v1_lonlat(); bd, by, _, _ = D.bomb_cells(vl, va); k = np.polyfit(bd, by, 1)
     wp = D.fit_glm(bd, by, np.exp, lr=0.05, steps=20000, shift=6, w0=np.log(by.mean()))
-    bomb_scatter_fig(bd, by); bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
+    bomb_scatter_fig(bd, by); print("link", bomb_link_fig(vl, va)); bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
     W = D.fit_softmax(*ir); softmax_fig(*ir, W); pois_pmf_fig()
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
                        ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년")])
