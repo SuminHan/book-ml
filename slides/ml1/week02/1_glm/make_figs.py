@@ -141,7 +141,7 @@ def bomb_map_fig(lon, lat, z=12):
     fig.tight_layout(pad=0.2); fig.savefig(O + "glm_bomb_map.png"); plt.close(fig)
 
 
-def split_dist_fig(nb=32, grids=(2, 4, 8), kmax=16):
+def split_dist_fig(nb=32, grids=(2, 4, 8), kmax=16, obs=None):
     """3쪽 칸 쪼개기의 각 경우: 칸 A 의 폭탄 수 분포. 막대 = 이항 (n = 32, p = 1/칸 수, 정확), 점 = 포아송 λ = np."""
     from math import comb, exp, factorial
     fig, ax = plt.subplots(1, len(grids), figsize=(13, 3.9), sharey=True)
@@ -151,6 +151,9 @@ def split_dist_fig(nb=32, grids=(2, 4, 8), kmax=16):
         a.bar(ks, bi, color=BLUE, alpha=0.55, width=0.7, label=f"이항 (n = {nb}, p = 1/{g * g})")
         a.plot(ks, po, "o-", color="k", lw=2, ms=6, label=f"포아송 λ = {lam:g}")
         a.set_title(f"칸 {g * g}개", fontsize=17, fontweight="bold"); a.set_xticks(ks[::2] if hi > 8 else ks)
+        if obs is not None:
+            v = obs[grids.index(g)]; a.axvline(v, color=RED, lw=2.5, ls="--", zorder=0)
+            a.text(v + 0.15, max(bi) * 0.6, f"3쪽: {v}발", color=RED, fontsize=13, fontweight="bold")
         a.set_xlabel("칸 A 의 폭탄 수 y"); a.set_yticks([]); a.legend(frameon=False, fontsize=12, loc="upper right")
     fig.tight_layout(); fig.savefig(O + "glm_split_dist.png"); plt.close(fig)
 
@@ -218,7 +221,7 @@ def pois_pmf_fig(lams=(D.V1_MEAN, 5.0, 30.0)):
 def split_cells_fig(nb=32, grids=(2, 4, 8), seed=24):
     """같은 폭탄 nb 발을 칸 4 · 16 · 64 개로 쪼갠다. 칸 A (왼쪽 아래 칸) 만 강조: 한 발이 A 에 떨어질 확률 p = 1/칸 수, λ = nb x p."""
     from matplotlib.patches import Rectangle
-    rng = np.random.default_rng(seed); P = rng.random((nb, 2))
+    rng = np.random.default_rng(seed); P = rng.random((nb, 2)); ys = []
     fig, ax = plt.subplots(1, len(grids), figsize=(13, 4.9))
     for a, g in zip(ax, grids):
         c = 1 / g
@@ -229,10 +232,11 @@ def split_cells_fig(nb=32, grids=(2, 4, 8), seed=24):
         a.scatter(P[inA, 0], P[inA, 1], marker="x", s=110, color=BLUE, lw=3, zorder=4)
         a.text(c / 2, c / 2, "A", ha="center", va="center", fontsize=22 if g < 8 else 13, color=BLUE, fontweight="bold", alpha=0.5, zorder=2)
         a.set_title(f"칸 {g * g}개:  p = 1/{g * g},  λ = {nb}/{g * g} = {nb / g ** 2:g}", fontsize=15, fontweight="bold")
-        a.set_xlabel(f"칸 A 에 떨어진 폭탄 y = {inA.sum()}", fontsize=15, color=BLUE)
+        a.set_xlabel(f"칸 A 에 떨어진 폭탄 y = {inA.sum()}", fontsize=15, color=BLUE); ys.append(int(inA.sum()))
         a.set_xlim(-0.01, 1.01); a.set_ylim(-0.01, 1.01); a.set_aspect("equal"); a.set_xticks([]); a.set_yticks([])
         for s_ in a.spines.values(): s_.set_visible(False)
     fig.tight_layout(); fig.savefig(O + "glm_split_cells.png"); plt.close(fig)
+    return ys
 
 def clarke_fig(obs=D.V1_BOMBS, exp_=D.CLARKE_EXP):
     """Clarke (1946) 표 그대로: 576 구역의 실제 구역 수 (막대) vs 포아송 λ = 537/576 으로 기대한 구역 수 (점)."""
@@ -391,10 +395,10 @@ if __name__ == "__main__":
     print("dists", dists_fig(st, ch, ir))
     vl, va = D.v1_lonlat(); bd, by, _, _ = D.bomb_cells(vl, va); k = np.polyfit(bd, by, 1)
     wp = D.fit_glm(bd, by, np.exp, lr=0.05, steps=20000, shift=6, w0=np.log(by.mean()))
-    bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); split_dist_fig()
+    bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); split_dist_fig(obs=split_cells_fig())
     W = D.fit_softmax(*ir); softmax_fig(*ir, W); pois_pmf_fig()
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
                        ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년")])
-    print("v1 map", v1_map_fig(vl, va)); print("v1 sim", v1_sim_fig()); clarke_fig(); split_cells_fig()
+    print("v1 map", v1_map_fig(vl, va)); print("v1 sim", v1_sim_fig()); clarke_fig()
     pois_origin_fig(); print("scatter", scatter_cells_fig())
     print("figs ok", wp.round(4))
