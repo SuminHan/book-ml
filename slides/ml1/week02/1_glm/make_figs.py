@@ -141,7 +141,7 @@ def bomb_map_fig(lon, lat, z=12):
     fig.tight_layout(pad=0.2); fig.savefig(O + "glm_bomb_map.png"); plt.close(fig)
 
 
-def split_dist_fig(nb=32, grids=(2, 4, 8), kmax=16, obs=None):
+def split_dist_fig(nb=32, grids=(2, 4, 8), kmax=16, obs=None, wall=True):
     """3쪽 칸 쪼개기의 각 경우: 칸 A 의 폭탄 수 분포. 막대 = 이항 (n = 32, p = 1/칸 수, 정확), 점 = 포아송 λ = np,
     회색 점선 = 같은 평균 · 분산의 가우시안, 빨강 = 가우시안이 0 벽 (y = -0.5) 너머로 넘어간 부분 → 칸이 작을수록 벽에 밀려 찌그러진다."""
     from math import comb, exp, factorial, erf, sqrt
@@ -151,12 +151,14 @@ def split_dist_fig(nb=32, grids=(2, 4, 8), kmax=16, obs=None):
         bi = [comb(nb, k) * p ** k * (1 - p) ** (nb - k) for k in ks]; po = [lam ** k * exp(-lam) / factorial(k) for k in ks]
         a.bar(ks, bi, color=BLUE, alpha=0.55, width=0.7, label="이항 (정확한 P(y))")
         a.plot(ks, po, "o-", color="k", lw=2, ms=6, label="포아송 (λ = np)")
-        left = min(-1.6, lam - 3.2 * lam ** 0.5); u = np.linspace(left, hi + 0.5, 400); gs = np.exp(-(u - lam) ** 2 / (2 * lam)) / np.sqrt(2 * np.pi * lam)
-        a.plot(u, gs, "--", color=GRAY, lw=2, label="가우시안 (평균 λ, 분산 λ)")
-        m = u <= -0.5; a.fill_between(u[m], 0, gs[m], color=RED, alpha=0.45, lw=0)
-        a.axvline(-0.5, color="#444444", lw=4, zorder=5)
-        neg = 0.5 * (1 + erf((-0.5 - lam) / sqrt(2 * lam))); top = max(max(bi), max(po), gs.max())
-        a.text(-0.35, top * 1.28, f"← 벽 너머 (음수) {100 * neg:.1f}%", fontsize=12.5, color=RED, fontweight="bold", va="center")
+        left = min(-1.6, lam - 3.2 * lam ** 0.5) if wall else -0.6; u = np.linspace(left, hi + 0.5, 400); gs = np.exp(-(u - lam) ** 2 / (2 * lam)) / np.sqrt(2 * np.pi * lam)
+        top = max(max(bi), max(po), gs.max() if wall else 0)
+        if wall:
+            a.plot(u, gs, "--", color=GRAY, lw=2, label="가우시안 (평균 λ, 분산 λ)")
+            m = u <= -0.5; a.fill_between(u[m], 0, gs[m], color=RED, alpha=0.45, lw=0)
+            a.axvline(-0.5, color="#444444", lw=4, zorder=5)
+            neg = 0.5 * (1 + erf((-0.5 - lam) / sqrt(2 * lam)))
+            a.text(-0.35, top * 1.28, f"← 벽 너머 (음수) {100 * neg:.1f}%", fontsize=12.5, color=RED, fontweight="bold", va="center")
         a.set_title(f"칸 {g * g}개:  p = 1/{g * g},  λ = {lam:g}", fontsize=16, fontweight="bold"); a.set_xticks(ks[::2] if hi > 8 else ks)
         if obs is not None:
             v = obs[grids.index(g)]; a.axvline(v, color=GOLD, lw=2, ls=":", zorder=0)
@@ -164,7 +166,7 @@ def split_dist_fig(nb=32, grids=(2, 4, 8), kmax=16, obs=None):
         a.set_xlim(left, hi + 0.6); a.set_ylim(0, top * 1.45)
         a.set_xlabel("칸 A 의 폭탄 수 y"); a.set_yticks([])
     h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=13)
-    fig.tight_layout(rect=(0, 0.08, 1, 1)); fig.savefig(O + "glm_split_dist.png"); plt.close(fig)
+    fig.tight_layout(rect=(0, 0.08, 1, 1)); fig.savefig(O + ("glm_split_wall.png" if wall else "glm_split_dist.png")); plt.close(fig)
 
 def softmax_fig(x, y, W, v=4.9, seed=1):
     """꽃잎 길이 하나로 세 종의 확률 (소프트맥스 회귀)."""
@@ -468,7 +470,7 @@ if __name__ == "__main__":
     print("dists", dists_fig(st, ch, ir))
     vl, va = D.v1_lonlat(); bd, by, _, _ = D.bomb_cells(vl, va); k = np.polyfit(bd, by, 1)
     wp = D.fit_glm(bd, by, np.exp, lr=0.05, steps=20000, shift=6, w0=np.log(by.mean()))
-    bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); split_dist_fig(obs=split_cells_fig()); print("wall", wall_push_fig()); time_split_fig()
+    bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
     W = D.fit_softmax(*ir); softmax_fig(*ir, W); pois_pmf_fig()
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
                        ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년")])
