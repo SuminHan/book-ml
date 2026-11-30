@@ -186,7 +186,8 @@ $x$ 를 고정했을 때 $y$ 의 분포 & $y \mid x \sim \mathcal{N}(w_0 + w_1 x
 평균 $\hat y$ & $w_0 + w_1 x$ & $e^{\,w_0 + w_1 x}$\\
 분산 & $\sigma^2$, \;어디서나 같다 & $\lambda$, \;\kb{평균과 같다}\\
 $y$ 의 값 & 아무 실수 (음수도) & $0, 1, 2, \dots$ 정수\\
-손실 ($-\log p$) & $\tfrac12 (y - \hat y)^2$ & $\hat y - y\log\hat y$
+$p$ $=$ 실제 $y$ 가 나올 확률 & $\frac{1}{\sqrt{2\pi}}\, e^{-(y - \hat y)^2/2}$ \;($\sigma = 1$) & $\hat y^{\,y} e^{-\hat y} / y!$\\
+손실 $-\log p$ & $\tfrac12 (y - \hat y)^2 + \text{상수}$ & $\hat y - y\log\hat y + \text{상수}$
 \end{tabular}}\\[0.8em]
 {\large 폭탄: 2 km 칸은 평균 3.9발 (많이 흔들림) \;·\; 30 km 칸은 0.51발 (거의 늘 0발)}\\[0.2em]
 {\small 실제 분산이 평균보다 훨씬 크면 포아송 가정이 깨진 것 $\to$ 음이항 등 더 넓은 분포}
@@ -296,12 +297,12 @@ $\sigma = 4.4$ 점 & $\phi = 363/500 = 0.73$ & $\lambda = 0.93$ 발 & $\phi = (0
 {\large $y$ $=$ 실제 값 \;·\; $\hat y = g(z)$ $=$ 모델의 예측 (평균) \;·\; $z = w_0 + w_1 x$}\\[0.1em]
 {\large $p$ $=$ 모델이 고른 분포에서 \kb{실제 $y$ 가 나올 확률} \;$\to$\; $p$ 가 클수록 손실 $-\log p$ 는 작다}\\[0.3em]
 \renewcommand{\arraystretch}{1.45}
-{\normalsize\begin{tabular}{l|l|c|c|c}
-분포 ($y$) & 모델 & 예측 $\hat y$ & 손실 $= -\log p$ & $\partial L/\partial z$\\ \hline
-정규 (실수) & 선형회귀 & $z$ & $\tfrac12 (y - \hat y)^2$ & \kq{$\hat y - y$}\\
-베르누이 (0 / 1) & 로지스틱 & $\sigma(z)$ & $-\big[y\log\hat y + (1-y)\log(1-\hat y)\big]$ & \kq{$\hat y - y$}\\
-포아송 (개수) & 포아송 회귀 & $e^{z}$ & $\hat y - y\log\hat y$ & \kq{$\hat y - y$}\\
-범주형 (클래스) & 소프트맥스 & $\mathrm{softmax}(z)$ & $-\sum_k y_k \log\hat y_k$ & \kq{$\hat y - y$}
+{\small\begin{tabular}{l|l|c|c|c|c}
+분포 & 모델 & 예측 $\hat y$ & $p$ & 손실 $-\log p$ & $\partial L/\partial z$\\ \hline
+정규 & 선형회귀 & $z$ & $\frac{1}{\sqrt{2\pi}} e^{-(y - \hat y)^2/2}$ & $\tfrac12 (y - \hat y)^2$ & \kq{$\hat y - y$}\\
+베르누이 & 로지스틱 & $\sigma(z)$ & $\hat y^{\,y} (1 - \hat y)^{1-y}$ & $-\big[y\log\hat y + (1-y)\log(1-\hat y)\big]$ & \kq{$\hat y - y$}\\
+포아송 & 포아송 회귀 & $e^{z}$ & $\hat y^{\,y} e^{-\hat y} / y!$ & $\hat y - y\log\hat y$ & \kq{$\hat y - y$}\\
+범주형 & 소프트맥스 & $\mathrm{softmax}(z)$ & $\prod_k \hat y_k^{\,y_k}$ & $-\sum_k y_k \log\hat y_k$ & \kq{$\hat y - y$}
 \end{tabular}}\\[0.8em]
 {\large $z$ 로 미분하면 모두 $\hat y - y$ \;$\to$\; $w_1$ 로는 $x$ 를 곱해 $\partial L / \partial w_1 = (\hat y - y)\,x$}\\[0.2em]
 {\large \kb{GLM} $=$ $y$ 의 분포 고르기 + 예측 $=$ 그 분포의 평균 + 직선 $z$}\\[0.2em]
