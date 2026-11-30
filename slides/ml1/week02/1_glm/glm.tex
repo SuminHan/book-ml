@@ -43,7 +43,7 @@
 \begin{frame}{포아송은 어디서 왔나: 드문 일을 많이 시도하면}
 \vfill
 \centering
-{\Large\[ P(y) = \underbrace{\binom{n}{y} p^{y} (1-p)^{n-y}}_{n \text{ 번 중 정확히 } y \text{ 번 (이항)}} \;\xrightarrow[\;np \,=\, \lambda\;]{\;n \to \infty,\; p \to 0\;}\; \underbrace{\frac{\lambda^{y} e^{-\lambda}}{y!}}_{\text{포아송}} \]}\vskip0.6em
+{\Large\[ P(y) = \underbrace{{}_{n}\mathrm{C}_{y}\, p^{y} (1-p)^{n-y}}_{n \text{ 번 중 정확히 } y \text{ 번 (이항)}} \;\xrightarrow[\;np \,=\, \lambda\;]{\;n \to \infty,\; p \to 0\;}\; \underbrace{\frac{\lambda^{y} e^{-\lambda}}{y!}}_{\text{포아송}} \]}\vskip0.6em
 {\large 기회는 \kb{많고} ($n$ 큼) \;·\; 한 번은 \kb{드물고} ($p$ 작음) \;$\to$\; 평균 $\lambda = np$ 하나만 남는다}\\[1.0em]
 {\small 포아송 (Poisson, 1837) 이 재판 판결 확률을 연구하다 얻은 식 \quad 보르트키에비치 (1898): \kb{작은 수의 법칙}}
 \vfill
@@ -62,7 +62,7 @@ $p$ & $1/576$ & 한 발이 \kb{이 구역}에 떨어질 확률 (제멋대로라�
 $y$ & $0, 1, 2, \dots$ & 이 구역에 떨어진 폭탄 수\\
 $\lambda = np$ & $537/576 = 0.93$ & 구역당 평균
 \end{tabular}}\\[0.8em]
-{\Large\[ P(y) = \binom{537}{y} \Big(\frac{1}{576}\Big)^{y} \Big(\frac{575}{576}\Big)^{537-y} \;\approx\; \frac{0.93^{\,y}\, e^{-0.93}}{y!} \]}\vskip0.2em
+{\Large\[ P(y) = {}_{537}\mathrm{C}_{y}\, \Big(\frac{1}{576}\Big)^{y} \Big(\frac{575}{576}\Big)^{537-y} \;\approx\; \frac{0.93^{\,y}\, e^{-0.93}}{y!} \]}\vskip0.2em
 {\large $\times$ 576구역 \;$\to$\; 0발 227 · 1발 211 · 2발 99구역 \quad (실제 229 · 211 · 93)}
 \vfill
 \note{그래서 런던 폭탄은 왜 포아송일까요? 식에 런던 숫자를 넣어 봅시다. 기회 n은 떨어진 폭탄 수 537발입니다. 폭탄이 제멋대로 떨어진다면, 한 발이 우리가 보는 이 구역에 떨어질 확률 p는 576분의 1입니다. y는 이 구역에 떨어진 폭탄 수, 0발, 1발, 2발입니다. 그러면 이 구역에 정확히 y발 떨어질 확률은 537번 중 y번 고르기, 576분의 1의 y제곱, 나머지는 다 피할 확률 576분의 575의 537 빼기 y제곱인 이항분포입니다. n은 537로 크고 p는 576분의 1로 작으니, 평균 람다 n p, 537 나누기 576, 0.93인 포아송과 거의 같습니다. 여기에 576구역을 곱하면 기대하는 구역 수가 나옵니다. 0발 227구역, 1발 211구역, 2발 99구역이고, 실제로 센 것은 229, 211, 93구역입니다. 거의 같습니다. 다음 쪽에서 포커로 이 근사를 확인하고, 뒤에서 클라크가 센 표 전체를 봅니다.}
@@ -81,10 +81,11 @@ $\lambda = np$ & $537/576 = 0.93$ & 구역당 평균
 \begin{frame}{평균 $\lambda$ 하나가 모양을 정한다}
 \vfill
 \centering
-\includegraphics[width=0.5\linewidth]{glm_pois_pmf.png}\par\vskip0em
-{\large 평균 $\lambda$ 하나가 모양을 정한다 \;·\; $\lambda$ 가 클수록 \kb{오른쪽으로, 넓게}}
+\includegraphics[width=0.9\linewidth]{glm_pois_pmf.png}\par\vskip0em
+{\large 평균 $\lambda$ 하나가 모양을 정한다 \;·\; $\lambda$ 가 클수록 \kb{오른쪽으로, 넓게}}\\[0.3em]
+{\large $\lambda$ 가 크면 \kb{가우시안} (평균 $\lambda$, 분산 $\lambda$) 과 겹친다 \;·\; 작으면 0 에 몰려 \kq{종 모양이 아니다}}
 \vfill
-\note{포아송은 평균 람다 하나만 정하면 모양이 다 정해집니다. 뒤에서 볼 런던처럼 람다가 0.93이면 0발일 확률이 가장 크고 금방 줄어듭니다. 람다가 3이면 2발, 3발 근처가 가장 흔하고, 7이면 오른쪽으로 가면서 넓게 퍼집니다. 평균이 클수록 분산도 커지는 것입니다. 그러니 x로 람다만 잘 맞히면 됩니다. 이게 뒤에서 할 포아송 회귀입니다.}
+\note{포아송은 평균 람다 하나만 정하면 모양이 다 정해집니다. 뒤에서 볼 런던처럼 람다가 0.93이면 0발일 확률이 가장 크고 오른쪽으로만 꼬리가 있습니다. 람다가 5면 5 근처가 가장 흔하고, 30이면 오른쪽으로 가면서 넓게 퍼집니다. 평균이 클수록 분산도 커집니다. 점선은 평균도 분산도 람다인 가우시안, 정규분포입니다. 람다가 30이면 포아송 막대와 거의 겹칩니다. 람다가 크면 포아송은 가우시안이 됩니다. CS2에서 포커 실험 횟수를 정할 때 이항분포를 가우시안으로 근사한 것도 평균 개수가 수백 개로 컸기 때문입니다. 하지만 람다가 0.93처럼 작으면 0에 몰리고 한쪽 꼬리라 종 모양이 아니고, 가우시안은 음수 개수에도 확률을 줍니다. 그래서 평균이 작은 개수는 포아송으로 다룹니다. 그러니 x로 람다만 잘 맞히면 됩니다. 이게 뒤에서 할 포아송 회귀입니다.}
 \end{frame}
 
 % --- 클라크 576 구역 = 포아송
@@ -427,8 +428,8 @@ GLM \quad 분포 하나 고르기 + 예측 $=$ 평균 + 매개변수 $=$ 직선 
 \vskip-1.2em
 \centering
 {\large\begin{align*}
-P(y) &= \underbrace{\textcolor{yblue}{\binom{n}{y}\, p^{y}}}_{y \text{ times}} \; \underbrace{\textcolor{ksared}{(1-p)^{n-y}}}_{\text{rest: none}} && \text{binomial}\\[0.2em]
-&= \textcolor{yblue}{\binom{n}{y} \Big(\frac{\lambda}{n}\Big)^{y}} \; \textcolor{ksared}{\Big(1-\frac{\lambda}{n}\Big)^{n-y}} && \boxed{p = \lambda / n} \;\; (np = \lambda)\\[0.2em]
+P(y) &= \underbrace{\textcolor{yblue}{{}_{n}\mathrm{C}_{y}\,\, p^{y}}}_{y \text{ times}} \; \underbrace{\textcolor{ksared}{(1-p)^{n-y}}}_{\text{rest: none}} && \text{binomial}\\[0.2em]
+&= \textcolor{yblue}{{}_{n}\mathrm{C}_{y}\, \Big(\frac{\lambda}{n}\Big)^{y}} \; \textcolor{ksared}{\Big(1-\frac{\lambda}{n}\Big)^{n-y}} && \boxed{p = \lambda / n} \;\; (np = \lambda)\\[0.2em]
 &= \textcolor{yblue}{\underbrace{\frac{n(n-1)\cdots(n-y+1)}{n^{y}}}_{\to\, 1} \cdot \frac{\lambda^{y}}{y!}} \cdot \textcolor{ksared}{\underbrace{\Big(1-\frac{\lambda}{n}\Big)^{n}}_{\to\, e^{-\lambda}} \cdot \underbrace{\Big(1-\frac{\lambda}{n}\Big)^{-y}}_{\to\, 1}} && n \to \infty\\[0.2em]
 &= \frac{\textcolor{yblue}{\lambda^{y}}\, \textcolor{ksared}{e^{-\lambda}}}{\textcolor{yblue}{y!}} && \text{Poisson}
 \end{align*}}\vskip-0.4em

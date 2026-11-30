@@ -161,15 +161,18 @@ def dists_fig(study, chess, goals, iris, line=(38.58, 5.25), chess_at=200, n_nea
     fig.tight_layout(); fig.savefig(O + "glm_dists.png"); plt.close(fig)
     return sd, ph, round(lam, 2), n
 
-def pois_pmf_fig(lams=((D.V1_MEAN, " (런던 구역당)"), (3.0, ""), (7.0, "")), kmax=14):
-    """포아송 분포 모양: 평균 λ 하나로 정해진다 (런던 구역당 0.93발 · 3 · 7)."""
+def pois_pmf_fig(lams=(D.V1_MEAN, 5.0, 30.0)):
+    """포아송 모양: 평균 λ 하나로 정해진다. λ = 0.93 (런던) · 5 · 30, 점선 = 같은 평균 · 분산 λ 의 가우시안 → λ 가 크면 겹친다."""
     from math import lgamma, exp, log
-    ks = np.arange(0, kmax + 1); cols = [GREEN, GRAY, RED]; wd = 0.27
-    fig, ax = plt.subplots(figsize=(8.5, 4.2))
-    for i, ((lam, tag), c) in enumerate(zip(lams, cols)):
+    fig, ax = plt.subplots(1, len(lams), figsize=(13, 3.8))
+    for a, lam in zip(ax, lams):
+        hi = int(lam + 4 * lam ** 0.5 + 3); lo = max(0, int(lam - 4 * lam ** 0.5)); ks = np.arange(lo, hi + 1)
         pm = [exp(k * log(lam) - lam - lgamma(k + 1)) for k in ks]
-        ax.bar(ks + (i - 1) * wd, pm, width=wd, color=c, alpha=0.85, label=f"λ = {lam:g}{tag}")
-    ax.set_xticks(ks); ax.set_xlabel("개수 y"); ax.set_ylabel("확률"); ax.legend(frameon=False, fontsize=13)
+        a.bar(ks, pm, width=0.75, color=GREEN, alpha=0.75, label="포아송")
+        u = np.linspace(lo - 1.5, hi, 300); a.plot(u, np.exp(-(u - lam) ** 2 / (2 * lam)) / np.sqrt(2 * np.pi * lam), "--", color="k", lw=2, label="가우시안 (평균 λ, 분산 λ)")
+        a.set_title(f"λ = {lam:g}" + (" (런던)" if lam == D.V1_MEAN else ""), fontsize=17, fontweight="bold")
+        a.set_yticks([]); a.set_xlabel("개수 y"); a.set_xlim(lo - 1.5, hi + 0.5)
+    ax[0].legend(frameon=False, fontsize=11, loc="upper right")
     fig.tight_layout(); fig.savefig(O + "glm_pois_pmf.png"); plt.close(fig)
 
 def clarke_fig(obs=D.V1_BOMBS, exp_=D.CLARKE_EXP):
