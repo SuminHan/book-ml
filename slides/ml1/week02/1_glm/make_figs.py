@@ -402,20 +402,21 @@ def time_split_fig(lam=D.V1_MEAN, ns=(2, 10, 1000), kmax=5):
         if j == 0: a.legend(frameon=False, fontsize=12, loc="center right")
     fig.savefig(O + "glm_time_split.png", bbox_inches="tight"); plt.close(fig)
 
-def claims_pois_fig(x, y, dists=(50, 100, 150), scale=22.0):
+def claims_pois_fig(x, y, dists=(50, 70, 90, 110, 130, 150), scale=17.0):
     """보험: 등급 x 마다 평균 곡선 e^z + 그 등급의 사고 횟수 분포 (누운 포아송 막대) + 80% 범위 띠."""
     from scipy.stats import poisson
     from sklearn.linear_model import PoissonRegressor
     sk = PoissonRegressor(alpha=0, max_iter=3000).fit(x[:, None], y); w0, w1 = sk.intercept_, sk.coef_[0]
     k = np.polyfit(x, y, 1); xs = np.linspace(45, 160, 300); pm = lambda v: np.exp(w0 + w1 * v)
     fig, ax = plt.subplots(figsize=(8.5, 4.8))
-    lo, hi = poisson.ppf(0.1, pm(xs)), poisson.ppf(0.9, pm(xs))
-    ax.fill_between(xs, lo, hi, step="mid", color=BLUE, alpha=0.12, lw=0, label="80% 범위 (포아송)")
     for x0 in dists:
         lam = pm(x0); ks = np.arange(0, 4)
-        ax.barh(ks, poisson.pmf(ks, lam) * scale, left=x0, height=0.5, color=BLUE, alpha=0.35, zorder=2)
+        ax.barh(ks, poisson.pmf(ks, lam) * scale, left=x0, height=0.45, color=BLUE, alpha=0.35, zorder=2, label="그 등급의 분포 (포아송)" if x0 == dists[0] else None)
         ax.plot([x0, x0], [-0.25, 3.25], color=BLUE, lw=1, zorder=3)
-        ax.text(x0 + poisson.pmf(0, lam) * scale + 1, 0, f"{100 * poisson.pmf(0, lam):.0f}%", va="center", fontsize=12, color=BLUE, fontweight="bold")
+        for kk in ks[1:]:
+            pk = poisson.pmf(kk, lam)
+            if pk > 0.0095: ax.text(x0 + pk * scale + 0.6, kk, f"{100 * pk:.0f}%", va="center", fontsize=10, color=BLUE)
+        ax.text(x0 + 0.5, -0.36, f"0번 {100 * poisson.pmf(0, lam):.0f}%", fontsize=10, color=BLUE, fontweight="bold")
     g = []
     for a in range(50, 160, 10):
         m = (x >= a) & (x < a + 10)
@@ -423,9 +424,9 @@ def claims_pois_fig(x, y, dists=(50, 100, 150), scale=22.0):
     g = np.array(g); ax.scatter(g[:, 0], g[:, 1], s=25 * np.log10(g[:, 2]) + 10, color="k", zorder=4, label="등급 10점마다 실제 평균")
     ax.plot(xs, np.polyval(k, xs), color=GOLD, lw=2, ls="--", label="직선")
     ax.plot(xs, pm(xs), color=BLUE, lw=3.5, label="포아송 회귀 $e^{z}$ (평균)")
-    ax.set_xlim(45, 175); ax.set_ylim(-0.4, 3.4); ax.set_yticks(range(4))
+    ax.set_xlim(45, 170); ax.set_ylim(-0.5, 3.4); ax.set_yticks(range(4))
     ax.set_xlabel("보너스-말러스 등급 x  (50 = 오래 무사고 · 100 = 처음)"); ax.set_ylabel("1년 사고 청구 횟수 y")
-    ax.legend(frameon=False, loc="upper left", fontsize=11)
+    ax.legend(frameon=False, loc="upper left", fontsize=11, ncol=2)
     fig.tight_layout(); fig.savefig(O + "glm_claims_pois.png"); plt.close(fig)
 
 
