@@ -186,7 +186,7 @@ $x$ 를 고정했을 때 $y$ 의 분포 & $y \mid x \sim \mathcal{N}(w_0 + w_1 x
 평균 $\hat y$ & $w_0 + w_1 x$ & $e^{\,w_0 + w_1 x}$\\
 분산 & $\sigma^2$, \;어디서나 같다 & $\lambda$, \;\kb{평균과 같다}\\
 $y$ 의 값 & 아무 실수 (음수도) & $0, 1, 2, \dots$ 정수\\
-손실 ($-\log p$) & 오차 제곱 & $\hat y - y\log\hat y$
+손실 ($-\log p$) & $\tfrac12 (y - \hat y)^2$ & $\hat y - y\log\hat y$
 \end{tabular}}\\[0.8em]
 {\large 폭탄: 2 km 칸은 평균 3.9발 (많이 흔들림) \;·\; 30 km 칸은 0.51발 (거의 늘 0발)}\\[0.2em]
 {\small 실제 분산이 평균보다 훨씬 크면 포아송 가정이 깨진 것 $\to$ 음이항 등 더 넓은 분포}
@@ -335,14 +335,14 @@ $\sigma = 4.4$ 점 & $\phi = 363/500 = 0.73$ & $\lambda = 0.93$ 발 & $\phi = (0
 \vfill
 \centering
 \renewcommand{\arraystretch}{1.6}
-{\large\begin{tabular}{l|c|l|l}
+{\large\begin{tabular}{l|c|c|l}
 $y$ & 출력 $g(z)$ & 손실 & PyTorch\\ \hline
-실수 & 그대로 & 오차 제곱 & \texttt{MSELoss}\\
-0 / 1 & $\sigma$ & 이진 교차 엔트로피 & \texttt{BCEWithLogitsLoss}\\
-$K$ 개 중 하나 & softmax & 교차 엔트로피 & \texttt{CrossEntropyLoss}\\
-개수 & $e^{z}$ & 포아송 & \texttt{PoissonNLLLoss}
+실수 & 그대로 & $\tfrac12 (y - \hat y)^2$ & \texttt{MSELoss}\\
+0 / 1 & $\sigma$ & $-\big[y\log\hat y + (1-y)\log(1-\hat y)\big]$ & \texttt{BCEWithLogitsLoss}\\
+$K$ 개 중 하나 & softmax & $-\sum_k y_k \log\hat y_k$ & \texttt{CrossEntropyLoss}\\
+개수 & $e^{z}$ & $\hat y - y\log\hat y$ & \texttt{PoissonNLLLoss}
 \end{tabular}}\\[1.0em]
-{\large 짝이 맞으면 기울기 $= \hat y - y$ \quad \kq{짝이 어긋나면} ($\sigma$ + 오차 제곱): $(\hat y - y)\,\hat y(1-\hat y)$}\\[0.3em]
+{\large 짝이 맞으면 기울기 $= \hat y - y$ \quad \kq{짝이 어긋나면} ($\sigma$ + $\tfrac12 (y-\hat y)^2$): $(\hat y - y)\,\hat y(1-\hat y)$}\\[0.3em]
 {\small PyTorch 의 \texttt{WithLogits} · \texttt{CrossEntropyLoss} 는 $g$ 를 손실 안에서 씌운다 $\to$ 마지막 층은 $z$ 만 낸다}
 \vfill
 \note{그래서 신경망을 만들 때 출력 함수와 손실은 짝으로 고릅니다. y가 실수면 출력은 그대로, 손실은 오차 제곱, PyTorch의 MSELoss입니다. 0과 1이면 시그모이드와 이진 교차 엔트로피, BCEWithLogitsLoss입니다. 여러 클래스면 소프트맥스와 교차 엔트로피, CrossEntropyLoss입니다. 개수면 e의 z와 포아송 손실, PoissonNLLLoss입니다. 짝이 맞으면 기울기가 와이햇 빼기 y로 깔끔합니다. 지난 시간에 본 것처럼 시그모이드에 오차 제곱을 쓰면 시그모이드의 미분 와이햇 곱하기 1 빼기 와이햇이 더 곱해져서, 크게 틀렸는데도 와이햇이 0이나 1 근처면 기울기가 거의 0이 되어 학습이 멈춥니다. 참고로 PyTorch의 WithLogits와 CrossEntropyLoss는 시그모이드나 소프트맥스를 손실 안에서 씌우기 때문에, 신경망의 마지막 층은 z만 내보내면 됩니다.}
