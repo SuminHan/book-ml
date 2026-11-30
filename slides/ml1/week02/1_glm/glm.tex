@@ -374,6 +374,41 @@ $\displaystyle \frac{dL}{dw} = (\hat y - y)\cdot x$\\[0.3em]
 \note{1번 답. z는 로그 오즈, log 0.8 나누기 0.2, log 4, 약 1.39입니다. 2번 답. 10킬로미터 멀어지면 z가 0.72 줄고, 폭탄 수는 e의 마이너스 0.72, 약 0.49배, 절반쯤이 됩니다. 1킬로미터마다 0.93배를 열 번 곱한 것과 같습니다. 3번 답. 시그모이드 z1 빼기 z0, 시그모이드 2, 약 0.88입니다. 4번 답. 와이햇 빼기 y는 3 빼기 5, 마이너스 2, 여기에 x 2를 곱해서 마이너스 4입니다. 음수니까 w1을 키워서 예측을 늘리는 쪽으로 갑니다. 포아송이어도 로지스틱회귀와 같은 계산입니다. 5번 답. 손님 수는 개수이니 포아송, 출력 함수는 e의 z, 손실은 포아송 손실, PyTorch의 PoissonNLLLoss입니다.}
 \end{frame}
 
+% --- 줄 긋기
+\begin{frame}{줄 긋기: $y$ 의 분포 $\leftrightarrow$ 예시}
+\vfill
+\centering
+\begin{tikzpicture}
+\node[anchor=west, font=\large] (e0) at (7.2,0.00) {1시간 동안 70 dB 넘는 소음 횟수};
+\fill (7.0,0.00) circle (2.5pt);
+\node[anchor=west, font=\large] (e1) at (7.2,-0.62) {고등학생 키 (cm)};
+\fill (7.0,-0.62) circle (2.5pt);
+\node[anchor=west, font=\large] (e2) at (7.2,-1.24) {이 메일이 스팸인가};
+\fill (7.0,-1.24) circle (2.5pt);
+\node[anchor=west, font=\large] (e3) at (7.2,-1.86) {손글씨 숫자 0 $\sim$ 9 중 무엇};
+\fill (7.0,-1.86) circle (2.5pt);
+\node[anchor=west, font=\large] (e4) at (7.2,-2.48) {하루 동안 편의점에 온 손님 수};
+\fill (7.0,-2.48) circle (2.5pt);
+\node[anchor=west, font=\large] (e5) at (7.2,-3.10) {내일 낮 최고 기온 ($^\circ$C)};
+\fill (7.0,-3.10) circle (2.5pt);
+\node[anchor=west, font=\large] (e6) at (7.2,-3.72) {사진 속 동물: 고양이 · 개 · 새};
+\fill (7.0,-3.72) circle (2.5pt);
+\node[anchor=west, font=\large] (e7) at (7.2,-4.34) {시험 합격 / 불합격};
+\fill (7.0,-4.34) circle (2.5pt);
+\node[anchor=east, font=\large, draw, rounded corners=3pt, minimum width=5.2cm, minimum height=0.8cm] (d0) at (4.6,-0.31) {정규 (가우시안) \;$\to$\; 선형회귀};
+\fill (4.8,-0.31) circle (2.5pt);
+\node[anchor=east, font=\large, draw, rounded corners=3pt, minimum width=5.2cm, minimum height=0.8cm] (d1) at (4.6,-1.55) {베르누이 (0 / 1) \;$\to$\; 로지스틱};
+\fill (4.8,-1.55) circle (2.5pt);
+\node[anchor=east, font=\large, draw, rounded corners=3pt, minimum width=5.2cm, minimum height=0.8cm] (d2) at (4.6,-2.79) {포아송 (개수) \;$\to$\; 포아송 회귀};
+\fill (4.8,-2.79) circle (2.5pt);
+\node[anchor=east, font=\large, draw, rounded corners=3pt, minimum width=5.2cm, minimum height=0.8cm] (d3) at (4.6,-4.03) {범주형 (클래스) \;$\to$\; 소프트맥스};
+\fill (4.8,-4.03) circle (2.5pt);
+\end{tikzpicture}\\[0.6em]
+{\large 예시마다 $y$ 가 \kb{실수}인지 · \kb{0 / 1} 인지 · \kb{개수}인지 · \kb{여러 클래스 중 하나}인지}
+\vfill
+\note{왼쪽의 네 분포와 오른쪽 예시를 줄로 이어 봅시다. 예시마다 맞히려는 y가 아무 실수인지, 0 아니면 1인지, 0, 1, 2로 세는 개수인지, 여러 클래스 중 하나인지만 보면 됩니다. 답입니다. 정규분포, 선형회귀는 고등학생 키와 내일 낮 최고 기온입니다. 둘 다 아무 실수 값입니다. 베르누이, 로지스틱회귀는 스팸인가와 시험 합격 불합격입니다. 둘 다 예 아니면 아니오입니다. 포아송, 포아송 회귀는 1시간 동안 70데시벨 넘는 소음 횟수와 하루 동안 편의점에 온 손님 수입니다. 둘 다 세는 개수입니다. 데시벨 값 자체는 실수지만, 넘은 횟수는 개수라는 점에 주의합니다. 범주형, 소프트맥스는 손글씨 숫자 0에서 9 중 무엇인지와 사진 속 동물이 고양이, 개, 새 중 무엇인지입니다. 손글씨 숫자는 숫자처럼 보여도 크기를 비교하는 값이 아니라 열 개 클래스 중 하나입니다.}
+\end{frame}
+
 \section{정리}
 % --- 정리
 \begin{frame}{정리}
