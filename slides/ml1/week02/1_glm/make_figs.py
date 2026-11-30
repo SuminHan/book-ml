@@ -199,6 +199,31 @@ def bomb_pois_fig(d, y, k, wp, marks=(2, 10, 30), dists=(2, 10, 20), scale=9.0):
     fig.tight_layout(); fig.savefig(O + "glm_bomb_pois.png"); plt.close(fig)
 
 
+def bomb_gd_fig(d, y, lr=0.01, steps=20000, shift=0.0, marks=(0, 10, 50, 200, 1000, 20000)):
+    """경사하강법으로 포아송 회귀 학습: 왼쪽 = 걸음마다 곡선 e^(w0 + w1 x), 오른쪽 = 평균 손실 (ŷ − y log ŷ) 이 줄어드는 모습."""
+    from scipy.special import gammaln
+    u = d - shift; A = np.c_[np.ones_like(u), u]; w = np.array([np.log(y.mean()), 0.0]); W, L = {}, []; c0 = np.mean(gammaln(y + 1))
+    for t in range(steps + 1):
+        yh = np.exp(A @ w); L.append(np.mean(yh - y * np.log(yh)) + c0)
+        if t in marks: W[t] = (w[0] - w[1] * shift, w[1])
+        w -= lr * A.T @ (yh - y) / len(y)
+    fig, ax = plt.subplots(1, 2, figsize=(13, 4.6), gridspec_kw={"width_ratios": [1.3, 1]})
+    a = ax[0]; j = np.random.default_rng(0).uniform(-0.15, 0.15, len(y))
+    a.scatter(d, y + j, s=12, color=GRAY, alpha=0.35, edgecolors="none")
+    g = D.band_means(d, y); a.scatter(g[:, 0], g[:, 1], s=45, color="k", zorder=4, label="거리 1 km 마다 칸당 평균")
+    xs = np.linspace(0, 13, 100); cmap = plt.get_cmap("Blues")
+    for n_, t in enumerate(marks):
+        w0, w1 = W[t]; c = cmap(0.3 + 0.7 * n_ / (len(marks) - 1))
+        a.plot(xs, np.exp(w0 + w1 * xs), color=c, lw=2.5 if t == marks[-1] else 1.8, label=f"{t:,}걸음: $w_1$ = {w1:+.3f}")
+    a.set_xlim(0, 13); a.set_ylim(-0.4, 9); a.set_xlabel("타워 브리지까지 거리 x (km)"); a.set_ylabel("칸의 폭탄 수 y")
+    a.legend(frameon=False, fontsize=10.5, loc="upper right"); a.set_title("걸음마다 곡선 $e^{w_0 + w_1 x}$", fontsize=15, fontweight="bold")
+    b = ax[1]; b.plot(np.arange(1, steps + 2), L, color=BLUE, lw=2.5); b.set_xscale("log")
+    for t in marks[1:]: b.plot(t + 1, L[t], "o", color=RED, ms=6)
+    b.set_xlabel("걸음 수 (로그 눈금)"); b.set_ylabel("평균 손실  $-\\log P(y)$"); b.set_title("손실이 줄어든다", fontsize=15, fontweight="bold")
+    fig.tight_layout(); fig.savefig(O + "glm_bomb_gd.png"); plt.close(fig)
+    return {t: (round(W[t][0], 3), round(W[t][1], 4), round(L[t], 4)) for t in marks}
+
+
 def bomb_map_fig(lon, lat, z=12):
     """1 km 칸 (낙하 지점 볼록 껍질 안) 을 폭탄 수로 칠하고, 조준점 타워 브리지 (별) 와 5 · 10 km 원."""
     from matplotlib.patches import Polygon
@@ -423,7 +448,7 @@ def goals_pois2_fig(x, y, dists=(-400, -200, 0, 200, 400), scale=300.0):
     ax.plot(xs, pm(xs), color=BLUE, lw=3.5, label="포아송 회귀 $e^{z}$ (평균)")
     ax.axhline(0, color="k", lw=0.6)
     ax.set_xlim(-620, 620); ax.set_ylim(-0.9, 6.6); ax.set_yticks(range(7))
-    ax.set_xlabel("경기 전 실력 차 x (Elo, 내 팀 − 상대)"); ax.set_ylabel("한 경기에 넣은 골 y")
+    ax.set_xlabel("경기 전 실력 차 x (Elo, 내 팀 − 상대)"); ax.set_ylabel("내 팀이 넣은 골 y")
     ax.legend(frameon=False, loc="upper left", fontsize=11, ncol=2)
     fig.tight_layout(); fig.savefig(O + "glm_goals_pois2.png"); plt.close(fig)
 
@@ -439,7 +464,7 @@ def goals_groups_fig(x, y, groups=((-500, -300, "약팀 (−500 ~ −300)"), (-5
         a.bar(ks, c, color=GREEN, alpha=0.6, width=0.65, label=f"실제 {m.sum()}경기-팀")
         a.plot(ks, po, "o-", color="k", lw=2, ms=7, label="포아송 (같은 평균)")
         a.set_title(f"{name}\n평균 {lam:.2f}골 · 분산 {v.var():.2f}", fontsize=14, fontweight="bold")
-        a.set_xticks(ks, [str(k) for k in ks[:-1]] + [f"{kmax}+"]); a.set_xlabel("한 경기 골 y"); a.set_ylabel("P(y)")
+        a.set_xticks(ks, [str(k) for k in ks[:-1]] + [f"{kmax}+"]); a.set_xlabel("내 팀이 넣은 골 y"); a.set_ylabel("P(y)")
         a.legend(frameon=False, fontsize=11, loc="upper right")
     fig.tight_layout(); fig.savefig(O + "glm_goals_groups.png"); plt.close(fig)
 
@@ -645,7 +670,7 @@ if __name__ == "__main__":
     print("dists", dists_fig(st, ch, ir))
     vl, va = D.v1_lonlat(); bd, by, _, _ = D.bomb_cells(vl, va); k = np.polyfit(bd, by, 1)
     wp = D.fit_glm(bd, by, np.exp, lr=0.05, steps=20000, shift=6, w0=np.log(by.mean()))
-    bomb_scatter_fig(bd, by); print("link", bomb_link_fig(vl, va)); dart_fig(); bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); claims_groups_fig(*D.claims()); claims_pois_fig(*D.claims()); goals_pois2_fig(*D.goals()); goals_groups_fig(*D.goals()); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
+    bomb_scatter_fig(bd, by); print("gd", bomb_gd_fig(bd, by)); print("link", bomb_link_fig(vl, va)); dart_fig(); bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); claims_groups_fig(*D.claims()); claims_pois_fig(*D.claims()); goals_pois2_fig(*D.goals()); goals_groups_fig(*D.goals()); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
     W = D.fit_softmax(*ir); softmax_fig(*ir, W); pois_pmf_fig()
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
                        ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년")])
