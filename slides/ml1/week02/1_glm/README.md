@@ -9,4 +9,6 @@
 - 숫자: `data.py` (assert), 그림: `make_figs.py`. 데이터: 체스 (로지스틱 덱과 같은 파일), 월드컵 본선 1930~2026 1068경기 팀별 골 2136줄 (martj42/international_results, CC0, Elo 는 prep_worldcup.py 가 계산), 붓꽃 (sklearn).
 - 2026-11-30: 대포 시뮬레이션 뺌 (교과서 근거 없음, 그림은 _이전/cannon/). 포아송 분포 = 런던 V-1 Clarke (1946) 576구역 537발 한 벌로 통일
   (원 논문 ref/clarke1946_poisson_flying_bombs.pdf, Feller 1권 VI.7 에도 실림), 포아송 회귀 = 보험 freMTPL2. 지도 (Shaw 2025) 는 그림으로만.
+- 2026-11-30 (2): 보험 (freMTPL2) 뺌, 포아송 회귀도 런던 폭탄으로: Shaw (2025) 낙하 지점 812발을 1 km 칸 289개 (낙하 지점 볼록 껍질 안),
+  x = 타워 브리지 (조준점) 까지 거리, λ = e^(1.51 − 0.072x), 1 km 마다 x0.93, 직선은 20.5 km 부터 음수. 옛 그림 _이전/insurance/, prep_insurance.py · data/insurance_claims.csv 는 남겨 둠.
 - 아직 없음: 실습 노트북 (lab/).

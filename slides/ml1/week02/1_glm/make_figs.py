@@ -80,39 +80,79 @@ def goals_pois_fig(x, y, k, wp, marks=(-300, 0, 300)):
     fig.tight_layout(); fig.savefig(O + "glm_goals_pois.png"); plt.close(fig)
 
 
-def claims_axes(ax, x, y):
-    """검은 점 = 등급 10점 구간마다 실제 평균 청구 (점 크기 = 계약 수, 로그)."""
-    g = D.claim_means(x, y)
-    ax.scatter(g[:, 0], g[:, 1], s=25 * np.log10(g[:, 2]) + 10, color="k", zorder=4, label="실제 평균 청구 (점 크기 = 계약 수)")
-    ax.set_xlabel("보너스-말러스 등급 x   (50 = 오래 무사고 · 100 = 처음 · 높을수록 사고 이력)")
-    ax.set_ylabel("1년 사고 청구 횟수"); ax.set_xlim(45, 155); ax.set_ylim(0, 1.0)
+def bomb_axes(ax, d, y, xmax=32):
+    """검은 점 = 거리 1 km 마다 칸당 평균 폭탄 (점 크기 = 칸 수). 회색 = 런던 밖 (데이터 없음)."""
+    g = D.band_means(d, y)
+    ax.scatter(g[:, 0], g[:, 1], s=12 * g[:, 2] + 10, color="k", zorder=4, label="실제: 칸당 평균 (점 크기 = 칸 수)")
+    ax.axvspan(d.max(), xmax, color=GRAY, alpha=0.12, zorder=0); ax.text(d.max() + 0.6, 5.3, "런던 밖 (데이터 없음)", fontsize=12, color=GRAY)
+    ax.axhline(0, color="k", lw=0.8); ax.set_xlim(0, xmax); ax.set_ylim(-2.4, 6)
+    ax.set_xlabel("타워 브리지까지 거리 x (km)"); ax.set_ylabel("1 km 칸의 폭탄 수")
 
 
-def claims_line_fig(x, y, k, at=145):
-    """개수에 직선: 등급이 높은 쪽에서 실제 평균은 위로 휘는데 직선은 못 따라간다."""
-    xs = np.linspace(45, 155, 200)
-    fig, ax = plt.subplots(figsize=(8.5, 4.6))
-    claims_axes(ax, x, y); ax.plot(xs, np.polyval(k, xs), color=GOLD, lw=3, label="직선")
-    m = (x >= at - 5) & (x < at + 5); real, line = y[m].mean(), np.polyval(k, at)
-    ax.annotate("", (at, line), (at, real), arrowprops=dict(arrowstyle="<->", color=RED, lw=2))
-    ax.text(at - 4, real + 0.08, f"등급 {at - 5}~{at + 4}: 실제 {real:.2f}번 · 직선 {line:.2f}번", fontsize=14, color=RED, fontweight="bold", ha="right")
-    ax.legend(frameon=False, loc="upper left", fontsize=12)
-    fig.tight_layout(); fig.savefig(O + "glm_claims_line.png"); plt.close(fig)
+def bomb_line_fig(d, y, k, at=30):
+    """폭탄 수에 직선: 런던 안에서는 맞지만 멀리 가면 음수."""
+    xs = np.linspace(0, 32, 200)
+    fig, ax = plt.subplots(figsize=(8.5, 4.6)); bomb_axes(ax, d, y)
+    ax.plot(xs, np.polyval(k, xs), color=GOLD, lw=3, label="직선")
+    v = np.polyval(k, at); ax.plot(at, v, "o", color=RED, ms=11, zorder=5)
+    ax.annotate(f"{at} km: {v:.2f}발?", (at, v), (-150, -6), textcoords="offset points", fontsize=15, color=RED, fontweight="bold")
+    ax.legend(frameon=False, loc="upper right", fontsize=12)
+    fig.tight_layout(); fig.savefig(O + "glm_bomb_line.png"); plt.close(fig)
 
 
-def claims_pois_fig(x, y, k, wp, marks=(50, 100, 150)):
-    """포아송 회귀 e^z: 언제나 양수, 등급 10점마다 같은 배수."""
-    xs = np.linspace(45, 155, 200); pm = lambda v: np.exp(wp[0] + wp[1] * v)
-    fig, ax = plt.subplots(figsize=(8.5, 4.6))
-    claims_axes(ax, x, y)
+def bomb_pois_fig(d, y, k, wp, marks=(2, 10, 30)):
+    """포아송 회귀 e^z: 언제나 양수, 1 km 마다 같은 배수."""
+    xs = np.linspace(0, 32, 200); pm = lambda v: np.exp(wp[0] + wp[1] * v)
+    fig, ax = plt.subplots(figsize=(8.5, 4.6)); bomb_axes(ax, d, y)
     ax.plot(xs, np.polyval(k, xs), color=GOLD, lw=2, ls="--", label="직선")
     ax.plot(xs, pm(xs), color=BLUE, lw=3.5, label="포아송 회귀 $e^{z}$")
     for v in marks:
         ax.plot(v, pm(v), "o", color=BLUE, ms=10, zorder=5)
-        ax.annotate(f"{v}: {pm(v):.2f}번", (v, pm(v)), (-70, 14) if v == 150 else ((10, -26) if v == 100 else (6, 14)), textcoords="offset points", fontsize=14, color=BLUE, fontweight="bold")
-    ax.text(62, 0.55, f"등급 10점 오를 때마다 ×{np.exp(10 * wp[1]):.2f}", fontsize=14, color=BLUE, fontweight="bold")
-    ax.legend(frameon=False, loc="upper left", fontsize=12)
-    fig.tight_layout(); fig.savefig(O + "glm_claims_pois.png"); plt.close(fig)
+        ax.annotate(f"{v} km: {pm(v):.2f}발", (v, pm(v)), {2: (12, 8), 10: (8, -32)}.get(v, (-60, 14)), textcoords="offset points", fontsize=14, color=BLUE, fontweight="bold")
+    ax.legend(frameon=False, loc="upper right", fontsize=12)
+    fig.tight_layout(); fig.savefig(O + "glm_bomb_pois.png"); plt.close(fig)
+
+
+def bomb_map_fig(lon, lat, z=12):
+    """1 km 칸 (낙하 지점 볼록 껍질 안) 을 폭탄 수로 칠하고, 조준점 타워 브리지 (별) 와 5 · 10 km 원."""
+    from matplotlib.patches import Polygon
+    d, y, cx, cy = D.bomb_cells(lon, lat); a0, a1 = D.TOWER_BRIDGE
+    kx, ky = 111320 * np.cos(np.radians(a1)), 110574
+    ll = lambda X, Y: (a0 + np.asarray(X, float) / kx, a1 + np.asarray(Y, float) / ky)
+    to_px = lambda X, Y: _merc(*ll(X, Y), z)
+    fig, ax = plt.subplots(figsize=(8.6, 6.4)); fig.patch.set_facecolor("white")
+    lo0, la0 = ll(cx.min() - 1500, cy.min() - 1500); lo1, la1 = ll(cx.max() + 1500, cy.max() + 1500)
+    basemap(ax, lo0, lo1, la0, la1, z)
+    cmap = plt.get_cmap("Reds"); vmax = 8
+    for X, Y, v in zip(cx, cy, y):
+        px, py = to_px([X - 500, X + 500, X + 500, X - 500], [Y - 500, Y - 500, Y + 500, Y + 500])
+        ax.add_patch(Polygon(np.c_[px, py], fc=cmap(min(v, vmax) / vmax), ec="white", lw=0.4, alpha=0.75, zorder=2))
+    t = np.linspace(0, 2 * np.pi, 200)
+    for r in (5000, 10000):
+        px, py = to_px(r * np.cos(t), r * np.sin(t)); ax.plot(px, py, color=BLUE, lw=1.5, ls="--", zorder=3)
+        qx, qy = to_px([r * 0.7071], [-r * 0.7071]); ax.text(qx[0], qy[0], f"{r // 1000} km", color=BLUE, fontsize=15, fontweight="bold", ha="left", va="top", zorder=5,
+                                                             bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.8))
+    sx, sy = _merc(a0, a1, z); ax.plot(sx, sy, "*", color="#f5b700", ms=26, mec="k", mew=1.2, zorder=6)
+    ax.annotate("타워 브리지 (조준점)", (sx, sy), (sx + 60, sy - 110), fontsize=16, fontweight="bold", color="k", zorder=7,
+                bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="k", lw=1.5), arrowprops=dict(arrowstyle="-|>", color="k", lw=2))
+    ax.text(0.995, 0.005, "© OpenStreetMap contributors", transform=ax.transAxes, ha="right", va="bottom", fontsize=8, color="#555555", zorder=8)
+    ax.set_xticks([]); ax.set_yticks([])
+    for s_ in ax.spines.values(): s_.set_visible(False)
+    fig.tight_layout(pad=0.2); fig.savefig(O + "glm_bomb_map.png"); plt.close(fig)
+
+
+def split_dist_fig(nb=32, grids=(2, 4, 8), kmax=16):
+    """3쪽 칸 쪼개기의 각 경우: 칸 A 의 폭탄 수 분포. 막대 = 이항 (n = 32, p = 1/칸 수, 정확), 점 = 포아송 λ = np."""
+    from math import comb, exp, factorial
+    fig, ax = plt.subplots(1, len(grids), figsize=(13, 3.9), sharey=True)
+    for a, g in zip(ax, grids):
+        p = 1 / (g * g); lam = nb * p; hi = min(kmax, int(lam + 4 * lam ** 0.5 + 2)); ks = np.arange(hi + 1)
+        bi = [comb(nb, k) * p ** k * (1 - p) ** (nb - k) for k in ks]; po = [lam ** k * exp(-lam) / factorial(k) for k in ks]
+        a.bar(ks, bi, color=BLUE, alpha=0.55, width=0.7, label=f"이항 (n = {nb}, p = 1/{g * g})")
+        a.plot(ks, po, "o-", color="k", lw=2, ms=6, label=f"포아송 λ = {lam:g}")
+        a.set_title(f"칸 {g * g}개", fontsize=17, fontweight="bold"); a.set_xticks(ks[::2] if hi > 8 else ks)
+        a.set_xlabel("칸 A 의 폭탄 수 y"); a.set_yticks([]); a.legend(frameon=False, fontsize=12, loc="upper right")
+    fig.tight_layout(); fig.savefig(O + "glm_split_dist.png"); plt.close(fig)
 
 def softmax_fig(x, y, W, v=4.9, seed=1):
     """꽃잎 길이 하나로 세 종의 확률 (소프트맥스 회귀)."""
@@ -129,7 +169,7 @@ def softmax_fig(x, y, W, v=4.9, seed=1):
     fig.tight_layout(); fig.savefig(O + "glm_softmax.png"); plt.close(fig)
 
 
-def dists_fig(study, chess, goals, iris, line=(38.58, 5.25), chess_at=200, n_near=500, even=50, iris_at=4.9):
+def dists_fig(study, chess, iris, line=(38.58, 5.25), chess_at=200, n_near=500, iris_at=4.9):
     """2쪽 데이터 네 개에 분포 맞추기 (glm_types 와 같은 순서). 막대 = 실제 데이터, 검은 선/점 = 같은 평균의 분포."""
     from math import lgamma, exp, log
     fig, ax = plt.subplots(1, 4, figsize=(13, 3.9))
@@ -144,12 +184,12 @@ def dists_fig(study, chess, goals, iris, line=(38.58, 5.25), chess_at=200, n_nea
     for k, v in enumerate([1 - ph, ph]): a.text(k, v + 0.02, f"{int(round(v * n_near))}판", ha="center", fontsize=13)
     a.set_xticks([0, 1], ["흑 승 0", "백 승 1"]); a.set_ylim(0, 1)
     a.set_xlabel(f"+{chess_at}점 근처 {n_near}판"); a.set_title("체스 → 베르누이", fontsize=17, fontweight="bold")
-    # 보험: 등급 50 (오래 무사고) 계약의 1년 청구 횟수 ~ 포아송 (같은 평균)
-    x, y = goals; v = y[x == 50].astype(int); lam = v.mean(); ks = np.arange(0, 4)
-    cnt = np.bincount(v, minlength=len(ks))[:len(ks)]; pois = np.array([exp(k * log(lam) - lam - lgamma(k + 1)) for k in ks])
-    a = ax[2]; a.bar(ks, cnt / len(v), color=GREEN, alpha=0.6, width=0.7, label=f"{len(v):,}계약")
+    # 폭탄: Clarke 576 구역의 폭탄 수 ~ 포아송 (같은 평균)
+    cnt = np.array(D.V1_BOMBS); ks = np.arange(len(cnt)); lam = D.V1_MEAN
+    pois = np.array([exp(k * log(lam) - lam - lgamma(k + 1)) for k in ks])
+    a = ax[2]; a.bar(ks, cnt / cnt.sum(), color=GREEN, alpha=0.6, width=0.7, label=f"{cnt.sum()}구역")
     a.plot(ks, pois, "o-", color="k", lw=2, ms=6, label="포아송")
-    a.set_xticks(ks); a.set_xlabel("1년 청구 횟수 (등급 50)"); a.set_title("보험 → 포아송", fontsize=17, fontweight="bold")
+    a.set_xticks(ks, [str(k) for k in ks[:-1]] + [f"{ks[-1]}+"]); a.set_xlabel("구역의 V-1 수 (Clarke)"); a.set_title("폭탄 → 포아송", fontsize=17, fontweight="bold")
     a.legend(frameon=False, fontsize=11, loc="upper right")
     # 붓꽃: 꽃잎 길이 근처 ~ 범주형
     x, y = iris; m = np.abs(x - iris_at) <= 0.1 + 1e-9; n = np.bincount(y[m], minlength=3)
@@ -159,7 +199,7 @@ def dists_fig(study, chess, goals, iris, line=(38.58, 5.25), chess_at=200, n_nea
     a.set_xlabel(f"꽃잎 {iris_at - 0.1:.1f}~{iris_at + 0.1:.1f} cm ({n.sum()}송이)"); a.set_title("붓꽃 → 범주형", fontsize=17, fontweight="bold")
     for a in ax: a.set_yticks([])
     fig.tight_layout(); fig.savefig(O + "glm_dists.png"); plt.close(fig)
-    return sd, ph, round(lam, 2), n
+    return sd, ph, lam, n
 
 def pois_pmf_fig(lams=(D.V1_MEAN, 5.0, 30.0)):
     """포아송 모양: 평균 λ 하나로 정해진다. λ = 0.93 (런던) · 5 · 30, 점선 = 같은 평균 · 분산 λ 의 가우시안 → λ 가 크면 겹친다."""
@@ -208,7 +248,7 @@ def clarke_fig(obs=D.V1_BOMBS, exp_=D.CLARKE_EXP):
 def pois_examples_fig(sets, kmax=6):
     """개수 데이터 여러 개: 막대 = 실제 비율, 검은 점 = 같은 평균의 포아송. sets = [(제목, x 라벨, 개수 배열, 평균, 단위)]."""
     from math import lgamma, exp, log
-    fig, ax = plt.subplots(1, len(sets), figsize=(13, 3.9))
+    fig, ax = plt.subplots(1, len(sets), figsize=(4.6 * len(sets), 3.9))
     for a, (title, xl, cnt, lam, unit) in zip(ax, sets):
         cnt = np.asarray(cnt); ks = np.arange(len(cnt)); n = cnt.sum()
         pm = np.array([exp(k * log(lam) - lam - lgamma(k + 1)) for k in ks])
@@ -347,14 +387,14 @@ def v1_sim_fig(obs=D.V1_BOMBS, cells=D.V1_N, k=D.V1_TOTAL, reps=10000):
     return lo, hi, round(r, 3), np.percentile(R, [2.5, 97.5]).round(3)
 
 if __name__ == "__main__":
-    st, ch, ir = D.study(), D.chess(), D.iris(); cx, cy = D.claims()
-    print("dists", dists_fig(st, ch, (cx, cy), ir))
-    k = np.polyfit(cx, cy, 1); claims_line_fig(cx, cy, k)
-    wp = D.fit_glm(cx, cy, np.exp, lr=0.5, steps=20000, scale=10, shift=50, w0=np.log(cy.mean())); claims_pois_fig(cx, cy, k, wp)
+    st, ch, ir = D.study(), D.chess(), D.iris()
+    print("dists", dists_fig(st, ch, ir))
+    vl, va = D.v1_lonlat(); bd, by, _, _ = D.bomb_cells(vl, va); k = np.polyfit(bd, by, 1)
+    wp = D.fit_glm(bd, by, np.exp, lr=0.05, steps=20000, shift=6, w0=np.log(by.mean()))
+    bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); split_dist_fig()
     W = D.fit_softmax(*ir); softmax_fig(*ir, W); pois_pmf_fig()
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
-                       ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년"),
-                       ("자동차 보험: 1년 사고 청구", "한 운전자의 1년 청구 횟수", D.CLAIMS_COUNTS, D.CLAIMS_MEAN, "계약")])
-    vl, va = D.v1_lonlat(); print("v1 map", v1_map_fig(vl, va)); print("v1 sim", v1_sim_fig()); clarke_fig(); split_cells_fig()
+                       ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년")])
+    print("v1 map", v1_map_fig(vl, va)); print("v1 sim", v1_sim_fig()); clarke_fig(); split_cells_fig()
     pois_origin_fig(); print("scatter", scatter_cells_fig())
-    print("figs ok", wp.round(5))
+    print("figs ok", wp.round(4))

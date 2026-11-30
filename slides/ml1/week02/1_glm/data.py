@@ -6,11 +6,9 @@
   x = 경기 전 Elo 차이 (내 팀 − 상대, 홈 +100 포함). data/worldcup_goals.csv 는 prep_worldcup.py 가 만든다
 - 말 발길질: Bortkiewicz (1898) 프로이센 기병 10개 부대 x 20년 = 200 부대-년, 한 해 말에 차여 죽은 병사 수
 - V-1 폭탄: Clarke (1946) 런던 남부 144 km² 를 576 구역 (0.25 km²) 으로, 구역마다 떨어진 폭탄 수 (537발). 원 논문 ref/clarke1946_poisson_flying_bombs.pdf
-- 자동차 보험: freMTPL2freq (프랑스 자동차 책임보험, OpenML 41214) 중 1년을 꼬박 채운 169,349 계약.
-  y = 1년 사고 청구 횟수, x = 보너스-말러스 등급 (처음 100, 무사고 1년마다 x0.95 · 최저 50, 사고 1번마다 x1.25).
-  data/insurance_claims.csv 는 prep_insurance.py 가 만든다
 - V-1 실제 낙하 지점: Shaw, L. (2025) "V1 and V2 impact sites in London" (Zenodo 14883986, CC BY 4.0), 런던 시의회 (LCC) 구역 887발,
-  LCC Bomb Damage Maps 에서 손으로 옮긴 좌표 (영국 격자 easting/northing, m). data/v1_impacts_lcc.csv — 지도 그림에만 쓴다 (숫자는 Clarke 576 구역 하나로)
+  LCC Bomb Damage Maps 에서 손으로 옮긴 좌표 (영국 격자 easting/northing, m). data/v1_impacts_lcc.csv
+  포아송 분포 숫자는 Clarke 576 구역, 포아송 회귀는 이 낙하 지점 (1 km 칸, x = 타워 브리지까지 거리)
 - 붓꽃: Fisher (1936) iris 150송이 (sklearn.datasets.load_iris), 꽃잎 길이 하나로 세 종
 """
 import os
@@ -35,20 +33,6 @@ def chess():
 def goals():
     d = pd.read_csv(os.path.join(HERE, "data", "worldcup_goals.csv"))
     return d.elo_diff.values.astype(float), d.goals.values.astype(float)
-
-
-def claims():
-    d = pd.read_csv(os.path.join(HERE, "data", "insurance_claims.csv"))
-    return d.bonus_malus.values.astype(float), d.claims.values.astype(float)
-
-
-def claim_means(x, y, lo=50, hi=150, step=10):
-    """등급 10점 구간마다 [가운데, 실제 평균 청구, 계약 수]."""
-    out = []
-    for a in range(lo, hi, step):
-        m = (x >= a) & (x < a + step)
-        if m.sum(): out.append((a + step / 2 if a > lo else lo, y[m].mean(), m.sum()))
-    return np.array(out)
 
 
 def v1():
@@ -80,6 +64,32 @@ def v1_sim(k, cells, reps=10000, seed=0):
     """k 발을 cells 칸에 제멋대로 (칸마다 같은 확률) 떨어뜨리기를 reps 번: 칸별 개수 표 (reps x 6, 5+ 합침)."""
     rng = np.random.default_rng(seed)
     return np.array([np.bincount(np.minimum(np.bincount(rng.integers(0, cells, k), minlength=cells), 5), minlength=6) for _ in range(reps)])
+
+
+TOWER_BRIDGE = (-0.0754, 51.5055)        # V-1 조준점으로 알려진 곳 (경도, 위도)
+
+
+def bomb_cells(lon, lat, cell=1000, aim=TOWER_BRIDGE):
+    """포아송 회귀용: 낙하 지점 887발을 1 km 칸으로. LCC 경계 대신 낙하 지점의 볼록 껍질 안에 네 꼭짓점이 다 들어가는 칸만.
+    돌려주는 것: x = 칸 가운데에서 조준점까지 거리 (km), y = 칸의 폭탄 수, 칸 가운데 (경도, 위도 계산용 m 좌표)."""
+    from scipy.spatial import Delaunay, ConvexHull
+    x, y = v1_xy(lon, lat, aim); P = np.c_[x, y]; hull = Delaunay(P[ConvexHull(P).vertices])
+    xs = np.arange(np.floor(x.min() / cell) * cell, x.max() + cell, cell); ys = np.arange(np.floor(y.min() / cell) * cell, y.max() + cell, cell)
+    H = np.histogram2d(x, y, bins=[xs, ys])[0]
+    CX, CY = np.meshgrid((xs[:-1] + xs[1:]) / 2, (ys[:-1] + ys[1:]) / 2, indexing="ij"); ins = np.ones_like(H, bool)
+    for dx in (-cell / 2, cell / 2):
+        for dy in (-cell / 2, cell / 2):
+            ins &= hull.find_simplex(np.c_[(CX + dx).ravel(), (CY + dy).ravel()]).reshape(H.shape) >= 0
+    return np.hypot(CX, CY)[ins] / 1000, H[ins], CX[ins], CY[ins]
+
+
+def band_means(d, y, step=1.0):
+    """거리 step km 마다: (가운데 거리, 칸당 평균 폭탄, 칸 수)."""
+    out = []
+    for a in np.arange(0, d.max() + step, step):
+        m = (d >= a) & (d < a + step)
+        if m.sum(): out.append((a + step / 2, y[m].mean(), m.sum()))
+    return np.array(out)
 
 
 def iris():
@@ -142,17 +152,16 @@ POKER_LAM = 1.27                        # 세 경우 모두 판 수 x 확률 = 1
 POKER_P = (42.26, 2.11, 0.144)          # 한 판에 나올 확률 (%)
 POKER_GAP = (0.089, 0.004, 0.000)       # 이항 vs 포아송 확률 차이의 최댓값
 V1_BINOM = (227, 212, 99, 31, 7)        # 537발이 각자 1/576 확률로 한 구역에: 이항으로 기대한 구역 수 (0~4발)
-CLAIMS_N = 169349                      # 1년 꼬박 채운 계약
-CLAIMS_MEAN, CLAIMS_VAR = 0.070, 0.072  # 1년 사고 청구: 평균 · 분산 (거의 같다 → 포아송)
-CLAIMS_COUNTS = (158087, 10723, 521, 18)   # 0 · 1 · 2 · 3번 이상
-CLAIMS_LINE = (-0.097, 0.00306)         # 직선: 청구 = -0.097 + 0.00306 x
-CLAIMS_POIS = (-4.137, 0.0260)          # 포아송: 청구 = e^(-4.137 + 0.0260 x)
-CLAIMS_RATIO10 = 1.30                   # 등급 10점 오를 때마다 x1.30
-CLAIMS_P = {50: 0.059, 100: 0.216, 150: 0.793}   # 포아송 예측
-CLAIMS_L = {50: 0.056, 100: 0.209, 150: 0.362}   # 직선 예측
-CLAIMS_BIN140 = (50, 0.72)              # 등급 140~149: 계약 수, 실제 평균 청구
-CLAIMS_BM50 = (123281, 0.056, 0.058)    # 등급 50 (오래 무사고): 계약 수, 평균, 분산 (분포 그림)
-CLAIMS_G1 = -0.035                      # 첫 걸음: 평균((yhat - y) x), x 는 10점 단위
+BOMB_CELLS, BOMB_TOTAL, BOMB_MEAN = 289, 812, 2.81   # 1 km 칸 수, 그 안의 폭탄 수, 칸당 평균
+BOMB_BANDS = {0: 3.42, 2: 3.90, 4: 2.92, 6: 2.84, 8: 2.48, 10: 1.83}   # 거리 2 km 구간마다 칸당 평균 (0~2, 2~4, …)
+BOMB_LINE = (4.204, -0.205)              # 직선: λ = 4.204 - 0.205 x (x = km)
+BOMB_ZERO = 20.5                         # 직선이 0 이 되는 거리 (km)
+BOMB_POIS = (1.506, -0.0723)             # 포아송 회귀: λ = e^(1.506 - 0.0723 x)
+BOMB_RATIO = 0.93                        # 1 km 멀어질 때마다 x0.93
+BOMB_P = {2: 3.90, 10: 2.19, 30: 0.51}   # 포아송 예측
+BOMB_L = {2: 3.79, 10: 2.16, 30: -1.94}  # 직선 예측
+BOMB_W0 = 1.03                           # 시작: w0 = log 2.81
+BOMB_G1 = 1.53                           # 첫 걸음: 평균((yhat - y) x), x 는 km
 CLARKE_EXP = (226.74, 211.39, 98.54, 30.62, 7.14, 1.57)   # Clarke (1946) 표: 포아송으로 기대한 구역 수 (0,1,2,3,4,5+)
 CLARKE_CHI2 = (1.17, 0.88)              # Clarke: 카이제곱, 자유도 4 의 p
 V1_VAR, V1_RATIO = 0.97, 1.04           # 576 구역 개수의 분산 (5+ 구역 = 7발), 분산 / 평균
@@ -171,22 +180,18 @@ if __name__ == "__main__":
     assert np.allclose(w, CHESS_W, atol=5e-3) and abs(w[1] - CHESS_W[1]) < 5e-5
     assert round(w[0] + 200 * w[1], 2) == CHESS_Z200 and round(sig(w[0] + 200 * w[1]), 2) == CHESS_P200
 
-    x, y = claims(); k = np.polyfit(x, y, 1)
-    c = np.bincount(np.minimum(y.astype(int), 3))
-    print("claims", len(x), y.mean().round(4), y.var().round(4), c, "line", k[::-1].round(5))
-    assert len(x) == CLAIMS_N and (round(y.mean(), 3), round(y.var(), 3)) == (CLAIMS_MEAN, CLAIMS_VAR) and tuple(c) == CLAIMS_COUNTS
-    assert np.allclose(k[::-1], CLAIMS_LINE, atol=[5e-4, 5e-6])
-    wp = fit_glm(x, y, np.exp, lr=0.5, steps=20000, scale=10, shift=50, w0=np.log(y.mean()))
-    pm = lambda v: np.exp(wp[0] + wp[1] * v)
+    vl, va = v1_lonlat(); d, y, _, _ = bomb_cells(vl, va); k = np.polyfit(d, y, 1)
+    print("bombs", len(d), y.sum(), y.mean().round(3), "line", k[::-1].round(4))
+    assert (len(d), int(y.sum()), round(y.mean(), 2)) == (BOMB_CELLS, BOMB_TOTAL, BOMB_MEAN)
+    assert all(round(y[(d >= a) & (d < a + 2)].mean(), 2) == v for a, v in BOMB_BANDS.items())
+    assert tuple(k[::-1].round(3)) == BOMB_LINE and round(-k[1] / k[0], 1) == BOMB_ZERO
+    wb = fit_glm(d, y, np.exp, lr=0.05, steps=20000, shift=6, w0=np.log(y.mean()))
     from sklearn.linear_model import PoissonRegressor
-    sk = PoissonRegressor(alpha=0, max_iter=3000).fit(x[:, None], y)
-    print("poisson", wp.round(5), "sk", round(sk.intercept_, 5), sk.coef_.round(5), {v: round(pm(v), 3) for v in CLAIMS_P})
-    assert abs(sk.intercept_ - wp[0]) < 1e-3 and abs(sk.coef_[0] - wp[1]) < 1e-5
-    assert np.allclose(wp, CLAIMS_POIS, atol=[5e-4, 5e-5]) and round(np.exp(10 * wp[1]), 2) == CLAIMS_RATIO10
-    assert all(round(pm(v), 3) == p for v, p in CLAIMS_P.items()) and all(round(np.polyval(k, v), 3) == p for v, p in CLAIMS_L.items())
-    m = (x >= 140) & (x < 150); assert (m.sum(), round(y[m].mean(), 2)) == CLAIMS_BIN140
-    m = x == 50; assert (m.sum(), round(y[m].mean(), 3), round(y[m].var(), 3)) == CLAIMS_BM50
-    assert round(np.mean((y.mean() - y) * x / 10), 3) == CLAIMS_G1
+    sk = PoissonRegressor(alpha=0).fit(d[:, None], y); print("bomb poisson", wb.round(4), round(sk.intercept_, 4), sk.coef_.round(4))
+    assert abs(sk.intercept_ - wb[0]) < 1e-3 and abs(sk.coef_[0] - wb[1]) < 1e-4
+    assert (round(wb[0], 3), round(wb[1], 4)) == BOMB_POIS and round(np.exp(wb[1]), 2) == BOMB_RATIO
+    assert all(abs(np.exp(wb[0] + wb[1] * v) - p) < 0.006 for v, p in BOMB_P.items()) and all(abs(np.polyval(k, v) - p) < 0.006 for v, p in BOMB_L.items())
+    assert round(np.log(y.mean()), 2) == BOMB_W0 and round(np.mean((y.mean() - y) * d), 2) == BOMB_G1
 
     x, y = goals(); k = np.polyfit(x, y, 1)
     assert len(x) == GOALS_N
