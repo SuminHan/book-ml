@@ -259,6 +259,27 @@ $y$ 의 값 & 아무 실수 (음수도) & $0, 1, 2, \dots$ 정수\\
 \note{보험 데이터도 정말 포아송인지 봅시다. 등급이 비슷한 운전자끼리 모아서 1년 사고 횟수가 어떻게 흩어지는지 그렸습니다. 막대는 실제 비율, 검은 점은 같은 평균의 포아송입니다. 등급 50인 12만 3천 계약은 94.6퍼센트가 0번, 5.2퍼센트가 1번으로, 평균 0.06, 분산 0.06입니다. 등급 95에서 105는 평균 0.18, 분산 0.18, 0번 84퍼센트, 1번 14퍼센트입니다. 등급 130에서 159는 94계약뿐이지만 평균 0.65로, 0번 50퍼센트, 1번 35퍼센트, 2번 15퍼센트입니다. 셋 다 막대와 점이 겹치고 평균과 분산이 거의 같습니다. 등급이 같으면 사고 횟수는 포아송으로 흩어지고, 등급이 오를수록 그 평균이 커집니다. 등급 x를 넣으면 이 평균 람다 x를 내는 식을 찾는 것이 앞 쪽의 포아송 회귀입니다.}
 \end{frame}
 
+% --- 다른 예: 월드컵 골
+\begin{frame}{다른 예: 월드컵 골 수는 실력 차만큼 곱해서 는다}
+\vfill
+\centering\includegraphics[width=0.54\linewidth]{glm_goals_pois2.png}\par\vskip0.2em
+{\large $y \mid x \sim \mathrm{Poisson}\big(e^{\,0.289 + 0.00195\,x}\big)$ \quad Elo $-400$: 0.61골 \;·\; 0: 1.34골 \;·\; $+400$: \kb{2.92골}}\\[0.2em]
+{\large Elo 100 앞설 때마다 \kb{$\times 1.22$} \;|\; 0골일 확률 54\% $\to$ 5\% \;|\; 같은 $e^{z}$}\\[0.1em]
+{\small $x$ $=$ 경기 전 Elo 차이 (내 팀 $-$ 상대, 홈 $+100$) \;·\; 월드컵 본선 1930 $\sim$ 2026, 1,068경기}
+\vfill
+\note{같은 포아송 회귀를 월드컵에 써 봅시다. 1930년부터 2026년까지 월드컵 본선 1,068경기에서, 한 팀이 한 경기에 넣은 골을 셌습니다. x는 경기 전 두 팀의 실력 차, Elo 점수 차이입니다. 내 팀이 앞서면 양수, 뒤지면 음수입니다. 검은 점은 Elo 100점 구간마다 실제 평균 골입니다. 포아송 회귀로 학습하면 골 수는 e의 0.289 더하기 0.00195 곱하기 x입니다. 400점 뒤진 약팀은 평균 0.61골, 비슷하면 1.34골, 400점 앞선 강팀은 2.92골이고, 100점 앞설 때마다 1.22배씩 곱해서 늡니다. 옆으로 누운 막대는 그 실력 차일 때 골 수의 분포, 평균이 곡선 값인 포아송입니다. 약팀은 0골이 54퍼센트로 가장 흔하고, 강팀은 0골이 5퍼센트뿐이고 2골, 3골이 흔하며 5골, 6골까지 퍼집니다. 평균이 커질수록 분포가 위로 퍼지는 모습이 잘 보입니다.}
+\end{frame}
+
+% --- 월드컵: 같은 실력 차끼리 포아송
+\begin{frame}{월드컵도 실력 차가 비슷한 경기끼리 모으면 포아송}
+\vfill
+\centering\includegraphics[width=0.92\linewidth]{glm_goals_groups.png}\par\vskip0.3em
+{\large 막대 (실제) 와 점 (같은 평균의 포아송) 이 겹친다 \;·\; 약팀은 0골에, 강팀은 2 $\sim$ 3골에 몰린다}\\[0.2em]
+{\large 실력 차가 커질수록 평균이 오른쪽으로 \;$\to$\; 그 평균 $\lambda(x)$ 를 맞히는 것이 \kb{포아송 회귀}}
+\vfill
+\note{월드컵도 정말 포아송인지 봅시다. 실력 차가 비슷한 경기끼리 모아서 한 경기 골 수가 어떻게 흩어지는지 그렸습니다. 막대는 실제 비율, 검은 점은 같은 평균의 포아송입니다. 300점에서 500점 뒤진 약팀 82경기는 평균 0.70골, 분산 0.68이고, 절반이 0골입니다. 실력이 비슷한 458경기는 평균 1.30골, 분산 1.66이고, 1골이 가장 흔합니다. 300점에서 500점 앞선 강팀 83경기는 평균 2.28골, 분산 2.75이고, 2골이 가장 흔합니다. 막대와 점이 대체로 겹칩니다. 분산이 평균보다 조금 큰 것은 같은 실력 차 안에도 경기마다 다른 사정이 있어서입니다. 실력 차가 커질수록 분포가 오른쪽으로 옮겨 가고, 그 평균 람다 x를 맞히는 것이 포아송 회귀입니다.}
+\end{frame}
+
 \section{GLM}
 % --- 분포 네 개
 \begin{frame}{데이터마다 맞는 분포가 있다}
@@ -467,6 +488,7 @@ GLM \quad 분포 하나 고르기 + 예측 $=$ 평균 + 매개변수 $=$ 직선 
 \item Ng, A. (2018). Lecture 4: Perceptron \& Generalized Linear Model, CS229 Autumn 2018. \paperlink{https://www.youtube.com/watch?v=iZTeva0WSTQ}
 \item McCullagh, P., \& Nelder, J. A. (1989). \textit{Generalized Linear Models} (2nd ed.). Chapman \& Hall.
 \item Dutang, C., \& Charpentier, A. CASdatasets: freMTPL2freq (프랑스 자동차 책임보험), OpenML 41214. \paperlink{https://www.openml.org/d/41214}
+\item martj42. International football results from 1872 (CC0), Kaggle / GitHub. 월드컵 본선만, Elo 는 직접 계산.
 \item Clarke, R. D. (1946). An application of the Poisson distribution. \textit{Journal of the Institute of Actuaries}, 72(3), 481. \quad Bortkiewicz, L. (1898). \textit{Das Gesetz der kleinen Zahlen}.
 \item Feller, W. (1968). \textit{An Introduction to Probability Theory and Its Applications}, Vol. 1 (3rd ed.), VI.7. Wiley.
 \item Shaw, L. (2025). V1 and V2 impact sites in London (CC BY 4.0), Zenodo. \paperlink{https://zenodo.org/records/14883986} \quad Shaw, L. P., \& Shaw, L. F. (2019). The flying bomb and the actuary. \textit{Significance}, 16(5).
