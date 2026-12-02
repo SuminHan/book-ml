@@ -511,6 +511,24 @@ def claims_groups_fig(x, y, groups=((50, 51, "등급 50"), (95, 106, "등급 95~
     fig.tight_layout(); fig.savefig(O + "glm_claims_groups.png"); plt.close(fig)
 
 
+def laplace_fig():
+    """정규 vs 라플라스: 왼쪽 = 분포 모양 (분산 1 로 맞춤), 오른쪽 = −log p = 손실 (상수 빼고): 오차 제곱 vs 절댓값 오차."""
+    u = np.linspace(-4, 4, 400); b = 1 / np.sqrt(2)
+    fig, ax = plt.subplots(1, 2, figsize=(12.5, 4.2))
+    a = ax[0]
+    a.plot(u, np.exp(-u ** 2 / 2) / np.sqrt(2 * np.pi), color=BLUE, lw=3, label="정규: $e^{-(y-\\mu)^2/2\\sigma^2}$ (둥근 종)")
+    a.plot(u, np.exp(-np.abs(u) / b) / (2 * b), color=RED, lw=3, label="라플라스: $e^{-|y-\\mu|/b}$ (뾰족한 텐트)")
+    sc = 0.7; a.plot(u, 1 / (np.pi * sc * (1 + (u / sc) ** 2)), color=GREEN, lw=3, ls="--", label="t ($\\nu = 1$): 꼬리가 아주 두꺼움")
+    a.set_xlabel("y − μ"); a.set_ylabel("p(y)"); a.set_title("분포 모양", fontsize=15, fontweight="bold"); a.legend(frameon=False, fontsize=11)
+    a = ax[1]
+    a.plot(u, u ** 2 / 2, color=BLUE, lw=3, label="정규: $\\frac{1}{2}(y-\\hat{y})^2$ (오차 제곱)")
+    a.plot(u, np.abs(u), color=RED, lw=3, label="라플라스: $|y-\\hat{y}|$ (절댓값 오차)")
+    a.plot(u, np.log(1 + u ** 2), color=GREEN, lw=3, ls="--", label="t: $\\log(1 + (y-\\hat{y})^2)$ (거의 안 커짐)")
+    a.annotate("크게 틀린 값 (튀는 값):\n제곱은 훨씬 큰 벌", (3.4, 3.4 ** 2 / 2), (0.3, 4.6), fontsize=12, color=BLUE, arrowprops=dict(arrowstyle="->", color=BLUE))
+    a.set_ylim(0, 8); a.set_xlabel("오차 $y-\\hat{y}$"); a.set_ylabel("손실"); a.set_title("손실 = −log p (상수 뺌)", fontsize=15, fontweight="bold"); a.legend(frameon=False, fontsize=11, loc="upper center")
+    fig.tight_layout(); fig.savefig(O + "glm_laplace.png"); plt.close(fig)
+
+
 def clarke_fig(obs=D.V1_BOMBS, exp_=D.CLARKE_EXP):
     """Clarke (1946) 표 그대로: 576 구역의 실제 구역 수 (막대) vs 포아송 λ = 537/576 으로 기대한 구역 수 (점)."""
     ks = np.arange(len(obs)); lab = [str(k) for k in ks[:-1]] + [f"{ks[-1]}+"]
@@ -668,7 +686,7 @@ if __name__ == "__main__":
     print("dists", dists_fig(st, ch, ir))
     vl, va = D.v1_lonlat(); bd, by, _, _ = D.bomb_cells(vl, va); k = np.polyfit(bd, by, 1)
     wp = D.fit_glm(bd, by, np.exp, lr=0.05, steps=20000, shift=6, w0=np.log(by.mean()))
-    bomb_scatter_fig(bd, by); print("gd", bomb_gd_fig(bd, by)); print("link", bomb_link_fig(vl, va)); dart_fig(); bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); claims_groups_fig(*D.claims()); claims_pois_fig(*D.claims()); goals_pois2_fig(*D.goals()); goals_groups_fig(*D.goals()); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
+    bomb_scatter_fig(bd, by); print("gd", bomb_gd_fig(bd, by)); print("link", bomb_link_fig(vl, va)); dart_fig(); bomb_line_fig(bd, by, k); bomb_pois_fig(bd, by, k, wp); bomb_map_fig(vl, va); laplace_fig(); claims_groups_fig(*D.claims()); claims_pois_fig(*D.claims()); goals_pois2_fig(*D.goals()); goals_groups_fig(*D.goals()); obs = split_cells_fig(); split_dist_fig(obs=obs, wall=False); split_dist_fig(obs=obs); print("wall", wall_push_fig()); time_split_fig()
     W = D.fit_softmax(*ir); softmax_fig(*ir, W); pois_pmf_fig()
     pois_examples_fig([("런던: 구역에 떨어진 폭탄", "0.25 km² 구역의 V-1 수", D.V1_BOMBS, D.V1_MEAN, "구역"),
                        ("기병대: 말에 차여 숨진 병사", "한 부대 · 한 해의 사망자", D.HORSE_KICKS, D.HORSE_MEAN, "부대-년")])
