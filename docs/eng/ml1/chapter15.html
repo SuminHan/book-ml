@@ -1,0 +1,526 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Latent-Variable Generative Models: EM/GMM to VAE, GAN, Diffusion - Machine Learning 1/2 (English)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="KSA Machine Learning 1/2 Textbook — English Edition">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/custom-e394b678.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-1f5dea89.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-5338eca1.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Machine Learning 1/2 (English)</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/SuminHan/book-ml" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-15-latent-variable-generative-models-from-emgmm-to-vae-gan-and-diffusion"><a class="header" href="#chapter-15-latent-variable-generative-models-from-emgmm-to-vae-gan-and-diffusion">Chapter 15. Latent-Variable Generative Models: From EM/GMM to VAE, GAN, and Diffusion</a></h1>
+<p><a href="https://colab.research.google.com/github/SuminHan/book-ml/blob/main/notebooks/ml1/chapter15_vae_elbo.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab: VAE"></a>
+<a href="https://colab.research.google.com/github/SuminHan/book-ml/blob/main/notebooks/ml1/chapter15_gan.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab: GAN"></a></p>
+<p>In 1977, statisticians Arthur Dempster, Nan Laird, and Donald Rubin
+published “Maximum Likelihood from Incomplete Data via the EM Algorithm,”
+showing that several seemingly unrelated statistical problems actually
+share one common structure: <strong>when part of the information is unobserved
+(a latent variable), repeatedly approximate the calculation that would
+have been easy if you’d known it.</strong> This chapter starts from their <strong>EM</strong>
+(Expectation-Maximization) algorithm, extends the exact same question
+(“how does an unobserved latent variable generate the data?”) to neural
+networks with VAE, and closes with GAN and Diffusion, which reach the same
+goal through two completely different principles (adversarial training,
+gradual noise removal) — four faces of generative modeling in one chapter.</p>
+<h2 id="151-chicken-or-egg-the-latent-variable-problem"><a class="header" href="#151-chicken-or-egg-the-latent-variable-problem">15.1 Chicken or Egg: The Latent Variable Problem</a></h2>
+<p>Chapter 14’s k-means assigned each point to <strong>exactly one</strong> cluster (a
+hard assignment). But real data often has fuzzy cluster boundaries — it’s
+often more natural to say a point belongs 60% to cluster A and 40% to
+cluster B. A <strong>Gaussian Mixture Model</strong> (GMM) represents each cluster as a
+normal distribution (the same assumption as Chapter 3’s GDA), and
+represents which cluster each point came from as a <strong>probability</strong>.</p>
+<p>Here’s the catch — the variable \(z\) representing which cluster each
+point truly came from is <strong>never observed</strong> in the data (a latent
+variable):</p>
+<ul>
+<li>If we <strong>knew</strong> each point’s true \(z\) (its cluster), estimating each
+cluster’s mean and variance would be easy (exactly like Chapter 3’s GDA
+— just compute the mean/variance of the points belonging to that
+cluster).</li>
+<li>If we <strong>knew</strong> each cluster’s mean and variance, computing the
+probability of each point’s cluster membership (\(z\)’s posterior)
+would also be easy (Bayes’ rule).</li>
+</ul>
+<p>The problem is that we know <strong>neither</strong>. It’s a chicken-and-egg loop. EM
+breaks this loop with iteration: fix one (at some arbitrary starting
+value), compute the other, use that to refix the first, and repeat until
+the values stop changing.</p>
+<h2 id="152-the-em-algorithm-e-step-and-m-step"><a class="header" href="#152-the-em-algorithm-e-step-and-m-step">15.2 The EM Algorithm: E-Step and M-Step</a></h2>
+<p><strong>E-step (Expectation)</strong>: assuming the current cluster parameters (means
+\(\mu_k\), variances \(\sigma_k^2\), mixture weights \(\pi_k\)) are
+correct, compute each data point \(x_i\)’s posterior probability of
+belonging to cluster \(k\) (the <strong>responsibility</strong>) \(\gamma_{ik}\)
+via Bayes’ rule:</p>
+<p>\[\gamma_{ik} = P(z_i{=}k \mid x_i) = \frac{\pi_k , \mathcal{N}(x_i;
+\mu_k,\sigma_k^2)}{\sum_{j} \pi_j , \mathcal{N}(x_i;\mu_j,\sigma_j^2)}\]</p>
+<p><strong>M-step (Maximization)</strong>: using the responsibilities just computed as
+weights, re-estimate each cluster’s parameters — the higher a point’s
+responsibility for cluster \(k\), the more it contributes to estimating
+\(\mu_k, \sigma_k^2\):</p>
+<p>\[\mu_k = \frac{\sum_i \gamma_{ik} x_i}{\sum_i \gamma_{ik}}, \qquad
+\sigma_k^2 = \frac{\sum_i \gamma_{ik}(x_i-\mu_k)^2}{\sum_i \gamma_{ik}},
+\qquad \pi_k = \frac{\sum_i \gamma_{ik}}{m}\]</p>
+<pre><code class="language-python">import math
+
+def gaussian_pdf(x, mu, sigma):
+    return (1 / (sigma * math.sqrt(2 * math.pi))) * math.exp(-((x - mu) ** 2) / (2 * sigma ** 2))
+
+def em_step(data, means, sigmas, weights):
+    K, n = len(means), len(data)
+    # E-step: compute responsibilities
+    resp = []
+    for x in data:
+        probs = [weights[k] * gaussian_pdf(x, means[k], sigmas[k]) for k in range(K)]
+        total = sum(probs)
+        resp.append([p / total for p in probs])
+    # M-step: re-estimate parameters as responsibility-weighted averages
+    Nk = [sum(resp[i][k] for i in range(n)) for k in range(K)]
+    new_means = [sum(resp[i][k] * data[i] for i in range(n)) / Nk[k] for k in range(K)]
+    new_sigmas = [math.sqrt(sum(resp[i][k] * (data[i] - new_means[k]) ** 2
+                                  for i in range(n)) / Nk[k]) for k in range(K)]
+    new_weights = [Nk[k] / n for k in range(K)]
+    return new_means, new_sigmas, new_weights
+</code></pre>
+<p>Alternating between the E-step and M-step, the two clusters’ means,
+variances, and weights converge toward their true values. Placed side by
+side with k-means, the structures are identical — in fact, k-means can be
+viewed as the special case of GMM where every cluster’s variance is fixed
+to be very small (so the responsibilities effectively collapse to 0 or 1).</p>
+<h2 id="153-from-em-to-vae-making-the-latent-variable-continuous-with-a-neural-network"><a class="header" href="#153-from-em-to-vae-making-the-latent-variable-continuous-with-a-neural-network">15.3 From EM to VAE: Making the Latent Variable Continuous, With a Neural Network</a></h2>
+<p>GMM is the simplest case, where the latent variable \(z\) (which
+cluster) is finite and discrete. The <strong>VAE</strong> (Variational Autoencoder,
+2013, by Diederik Kingma and Max Welling) that we cover from here asks
+exactly the same question — “how does an unobserved latent variable
+generate the data?” — but makes \(z\) a <strong>continuous</strong> vector instead of
+a finite cluster number, and approximates the E-step/M-step’s explicit
+iteration with a <strong>neural network</strong> instead.</p>
+<p>A regular autoencoder’s latent space comes with no guarantee about “which
+values reconstruct into plausible data” — the training data can occupy a
+sparse or irregular region of latent space, and sampling randomly from the
+empty space in between gives no idea what will come out. VAE’s solution is
+to force the encoder to output a <strong>probability distribution</strong> (usually the
+mean and variance of a Gaussian) instead of a single point \(z\). An
+additional constraint pushes that distribution to be close to a standard
+normal distribution (mean 0, variance 1) — this makes the entire latent
+space smooth and densely filled, so sampling from any point is likely to
+produce plausible data.</p>
+<p><strong>Structure</strong>: the encoder \(q_\phi(z|x)\) takes input \(x\) and
+outputs a probability distribution over \(z\) (mean and variance), a
+\(z\) is drawn from that distribution, and the decoder
+\(p_\theta(x|z)\) reconstructs (or generates) \(x\) from \(z\).</p>
+<p>VAE is the first of “the ways to build a generative model” — the
+<strong>likelihood-based</strong> approach: train the model to directly maximize (or
+maximize an approximation of) the probability (likelihood) \(P(x)\) that
+it generates the training data. The problem is that
+\(p_\theta(x) = \int p_\theta(x|z)p(z),dz\) is an integral over every
+possible \(z\), which is generally intractable to compute.</p>
+<h2 id="154-elbo-working-around-it-with-a-computable-lower-bound"><a class="header" href="#154-elbo-working-around-it-with-a-computable-lower-bound">15.4 ELBO: Working Around It With a Computable Lower Bound</a></h2>
+<p>Instead of \(\log p_\theta(x)\), which can’t be computed directly, the
+following can be shown to hold:</p>
+<p>\[\log p_\theta(x) \ge \mathbb{E}_{z \sim q_\phi(z|x)}[\log p_\theta(x|z)] -
+D_{KL}\big(q_\phi(z|x) ,|, p(z)\big)\]</p>
+<p>The right-hand side is called the <strong>ELBO</strong> (Evidence Lower BOund). What
+its two terms mean:</p>
+<ul>
+<li>The first term \(\mathbb{E}[\log p_\theta(x|z)]\): the
+<strong>reconstruction term</strong> — how well the decoder reconstructs the
+original \(x\) from the encoder’s \(z\) (essentially the same as an
+ordinary autoencoder’s reconstruction error).</li>
+<li>The second term \(D_{KL}(q_\phi(z|x)|p(z))\): the <strong>regularization
+term</strong> — how far the encoder’s distribution \(q_\phi(z|x)\) strays
+from the target prior \(p(z)\) (usually a standard normal
+distribution), measured by KL divergence — the same concept Chapter
+2.6 introduced via Shannon’s information theory. This term is exactly
+what makes the latent space smooth.</li>
+</ul>
+<p>Since \(\log p_\theta(x) \ge \text{ELBO}\), <strong>maximizing the ELBO also
+raises the actual likelihood’s lower bound</strong> — swapping a goal we can’t
+compute directly for a computable surrogate goal.</p>
+<pre><code class="language-python">def vae_loss(x, x_reconstructed, mu, log_var):
+    # reconstruction loss (approximated here with MSE)
+    recon_loss = sum((x[i] - x_reconstructed[i]) ** 2 for i in range(len(x)))
+    # KL divergence: closed-form formula between Gaussian q(mu, sigma^2) and standard normal N(0,1)
+    kl_loss = -0.5 * sum(1 + log_var[i] - mu[i]**2 - math.exp(log_var[i])
+                          for i in range(len(mu)))
+    return recon_loss + kl_loss  # maximizing ELBO = minimizing this loss (negative ELBO)
+</code></pre>
+<p><strong>The reparameterization trick (for reference)</strong>: sampling \(z\) directly
+from a probability distribution is a non-differentiable operation, so
+backpropagation can’t flow back through it to the encoder. VAE works
+around this by rewriting the sampling as \(z = \mu + \sigma \odot
+\epsilon\) (treating \(\epsilon \sim \mathcal{N}(0,1)\) as a constant
+that pulls the randomness outside).</p>
+<h2 id="155-gan-the-generator-discriminator-min-max-game"><a class="header" href="#155-gan-the-generator-discriminator-min-max-game">15.5 GAN: The Generator-Discriminator Min-Max Game</a></h2>
+<p>In 2014, Ian Goodfellow, then a graduate student, has said in several
+later interviews that he came up with an idea during a bar argument with
+friends: instead of training a model to produce realistic fake images
+directly, <strong>what if two neural networks competed against each other?</strong> Set
+one up as a forger creating fakes (the Generator) and the other as an
+appraiser distinguishing real from fake (the Discriminator), and have the
+forger try to fool the appraiser while the appraiser tries to catch the
+forger. Unlike VAE, which had a clear objective function (“maximize the
+likelihood”), GAN has no such single objective — instead, two networks are
+trained simultaneously with different, even <strong>opposing</strong>, goals.</p>
+<ul>
+<li><strong>Generator</strong> \(G\): takes random noise \(z \sim p(z)\) and produces
+a fake sample \(G(z)\).</li>
+<li><strong>Discriminator</strong> \(D\): takes data as input and outputs the
+probability \(D(x) \in [0,1]\) that it’s real (exactly the same form
+as Chapter 2’s logistic regression).</li>
+</ul>
+<p>Objective function (min-max game):</p>
+<p>\[\min_G \max_D V(D,G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] +
+\mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]\]</p>
+<pre><code class="language-python">def discriminator_loss(D_real, D_fake):
+    return -(math.log(D_real) + math.log(1 - D_fake))  # loss the discriminator minimizes
+
+def generator_loss(D_fake):
+    return -math.log(D_fake)  # loss the generator minimizes (pushes D_fake toward 1)
+</code></pre>
+<p><strong>Why we need to discuss “equilibrium”</strong>: since two networks train
+simultaneously with opposing goals, we first have to redefine what
+“training is done” even means. In game theory, the stable state of a
+situation like this (each player choosing their best strategy given the
+other’s) is called a <strong>Nash equilibrium</strong> — a state where neither side can
+improve by changing their own strategy alone. Theoretically, this game’s
+Nash equilibrium is proven to be the point where \(D(x) = 0.5\) (the
+discriminator cannot tell real from fake at all) and the distribution
+\(G\) produces exactly matches the real data distribution.</p>
+<p>Unlike the theory, actual GAN training is often unstable — a common
+problem is <strong>mode collapse</strong>, where the generator crowds around just a few
+patterns that fool the discriminator and loses diversity. VAE tends to be
+theoretically stable but produces somewhat blurry results, while GAN
+produces sharp results but is finicky to train.</p>
+<h2 id="156-diffusion-gradually-reversing-noise"><a class="header" href="#156-diffusion-gradually-reversing-noise">15.6 Diffusion: Gradually Reversing Noise</a></h2>
+<p><strong>Diffusion models</strong> are a third, completely different approach.
+<strong>Forward process</strong>: add tiny amounts of noise to a real image \(x_0\),
+repeated \(T\) times, until \(x_T\) becomes pure random noise (this
+process is a fixed procedure, not something that’s trained). <strong>Reverse
+process</strong>: a neural network is trained to predict “what the noise looked
+like one step earlier” — once trained, a new image is created by starting
+from pure noise \(x_T\) and repeating this reverse step \(T\) times.</p>
+<p>Unlike GAN, which tries to turn noise into an image “all at once,”
+Diffusion breaks that hard problem into \(T\) tiny steps — each step is
+the much easier problem of “removing just a tiny bit of noise,” so
+training is far more stable overall. The tradeoff is that generating a
+single image requires \(T\) repeated steps, making it slower than GAN.
+The most widely used image generation models today (Stable Diffusion and
+similar) use this principle.</p>
+<h2 id="157-comparing-the-four-principles"><a class="header" href="#157-comparing-the-four-principles">15.7 Comparing the Four Principles</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>EM/GMM</th><th>VAE (likelihood-based)</th><th>GAN (adversarial)</th><th>Diffusion (score-based)</th></tr>
+</thead>
+<tbody>
+<tr><td>Latent variable</td><td>Discrete (cluster number)</td><td>Continuous vector</td><td>None (transforms noise directly)</td><td>Continuous (noise steps)</td></tr>
+<tr><td>Training method</td><td>Alternating E-step/M-step</td><td>Maximize ELBO (backprop)</td><td>Equilibrium of a min-max game</td><td>Minimize noise-prediction error at each step</td></tr>
+<tr><td>Training stability</td><td>Stable</td><td>Relatively stable</td><td>Prone to instability</td><td>Stable</td></tr>
+<tr><td>Generation speed</td><td>—</td><td>Fast (one shot)</td><td>Fast (one shot)</td><td>Slow (requires iteration)</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>If we had learned only one of these principles, it would be easy to
+misunderstand what “generative model” means narrowly. Only by seeing all
+four side by side does it become clear how many different ways the
+question “how does unobserved structure produce new data” can be solved.</strong></p>
+<hr>
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<p><strong>1. (Coding)</strong> Complete <code>em_step</code> above and <code>kl_divergence_gaussian</code> (the
+KL divergence between Gaussian \(\mathcal{N}(\mu, \sigma^2)\) and the
+standard normal) below (key lines left blank):</p>
+<pre><code class="language-python">def em_step(data, means, sigmas, weights):
+    # ADD ADDITIONAL CODE HERE!!
+    return new_means, new_sigmas, new_weights
+
+data = [1.0, 1.5, 0.8, 9.2, 10.1, 9.8]
+means, sigmas, weights = [2.0, 8.0], [1.0, 1.0], [0.5, 0.5]
+for _ in range(20):
+    means, sigmas, weights = em_step(data, means, sigmas, weights)
+print(means)  # converges to roughly [1.1, 9.7]
+
+def kl_divergence_gaussian(mu, log_var):
+    # log_var = log(sigma^2), D_KL = -0.5*(1 + log_var - mu^2 - exp(log_var))
+    # ADD ADDITIONAL CODE HERE!!
+
+print(kl_divergence_gaussian(mu=0.0, log_var=0.0))  # 0.0
+print(kl_divergence_gaussian(mu=2.0, log_var=0.0))  # 2.0
+</code></pre>
+<p><strong>2. (Coding)</strong> Complete <code>discriminator_loss</code> and <code>generator_loss</code> above
+(key lines left blank):</p>
+<pre><code class="language-python">def discriminator_loss(D_real, D_fake):
+    # ADD ADDITIONAL CODE HERE!!
+
+def generator_loss(D_fake):
+    # ADD ADDITIONAL CODE HERE!!
+
+print(discriminator_loss(D_real=0.9, D_fake=0.1))
+print(generator_loss(D_fake=0.9))
+</code></pre>
+<p><strong>3. (Conceptual)</strong> Explain why GMM becomes equivalent to k-means if each
+cluster’s variance is fixed to a very small value and never learned, and
+compare, in two or three sentences, the generation-quality vs.
+training-stability tradeoff between VAE (likelihood-based) and GAN
+(adversarial).</p>
+<p><strong>4. (Hand derivation, Tier B — hints provided)</strong> With 3 data points
+\(x_1=1, x_2=9, x_3=10\), 2 clusters, and current parameters
+\(\mu_1=0, \sigma_1=1, \mu_2=9, \sigma_2=1, \pi_1=\pi_2=0.5\),
+hand-compute the responsibilities \(\gamma_{1,1}\) and \(\gamma_{1,2}\)
+for \(x_1\).</p>
+<p><strong>Hint</strong>: compute the normal density \(\mathcal{N}(x;\mu,\sigma^2) =
+\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}\) at \(x_1=1\) for
+each cluster and substitute into the responsibility formula. Note that
+since \(\pi_1=\pi_2\), the \(\pi\) terms actually cancel out.</p>
+<p><strong>5. (Hand derivation, Tier C — fallback prepared)</strong> Starting from
+\(\log p_\theta(x) = \log \int p_\theta(x,z),dz\), use Jensen’s
+inequality (\(\log \mathbb{E}[X] \ge \mathbb{E}[\log X]\)) to derive
+Section 15.4’s ELBO inequality.</p>
+<p><strong>Fill-in-the-blank fallback version</strong> (if free derivation is too
+difficult):</p>
+<pre><code>Step 1: log p(x) = log integral[ q(z|x) * (p(x,z) / q(z|x)) dz ]
+                  = log E_q[ ______________ ]
+
+Step 2: apply Jensen's inequality (log is concave):
+  log E_q[ p(x,z)/q(z|x) ] &gt;= E_q[ log(______________) ]
+
+Step 3: decomposing p(x,z) = p(x|z) * p(z):
+  = E_q[ log p(x|z) ] + E_q[ ______________ ]
+
+Step 4: E_q[ log p(z) - log q(z|x) ] = -D_KL(q(z|x) || p(z))
+
+Conclusion: log p(x) &gt;= E_q[log p(x|z)] - D_KL(q(z|x) || p(z))   [ELBO]
+</code></pre>
+<p><strong>Confirm correctness</strong>: explain in one sentence why Step 2 is an
+inequality rather than an equality (hint: when does Jensen’s inequality
+become an equality? When \(X\) is constant).</p>
+
+                    <p class="notice" style="margin:2.5rem auto 1rem;padding:0 1rem;max-width:60rem;font-size:.85rem;color:#777;text-align:center">© 2026 한수민. 개인 학습용으로 자유롭게 볼 수 있습니다. 수업이나 연수에 쓰거나 수정, 재배포하려면 먼저 연락해 주세요. 연락처: <a href="mailto:suminhan@ksa.kaist.ac.kr">suminhan@ksa.kaist.ac.kr</a></p></main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../ml1/chapter14.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../ml1/chapter16.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../ml1/chapter14.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../ml1/chapter16.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../theme/lang-switch-a3581242.js"></script>
+        <script src="../theme/mathjax-v3-f54fc4b8.js"></script>
+        <script src="../theme/image-captions-e6cdeb6e.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

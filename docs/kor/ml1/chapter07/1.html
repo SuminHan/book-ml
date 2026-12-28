@@ -1,0 +1,771 @@
+<!DOCTYPE HTML>
+<html lang="ko" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>결정 트리: 구조, 지니불순도, 정보이득 - Machine Learning 1/2 (한국어)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="KSA Machine Learning 1/2 교재 — 한국어판">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../theme/custom-8b36c093.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-f1c8bfb1.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-27b50e49.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Machine Learning 1/2 (한국어)</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/SuminHan/book-ml" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="71-결정-트리-구조-지니불순도-정보이득"><a class="header" href="#71-결정-트리-구조-지니불순도-정보이득">7.1 결정 트리: 구조, 지니불순도, 정보이득</a></h1>
+<p><a href="https://colab.research.google.com/github/SuminHan/book-ml/blob/main/notebooks/ml1/chapter07_1_decision_tree.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab: 결정 트리"></a></p>
+<p>“동물인가요? 네 다리로 걷나요? 야옹 소리를 내나요?” — 스무고개(20 Questions)
+게임은 예/아니오 질문을 잘 골라 20번 안에 답을 좁혀내는 게임이다. <strong>결정
+트리</strong>(Decision Tree)는 이 게임을 <strong>알고리즘</strong>으로 그대로 옮긴 것이다:
+“좋은 질문“을 고르는 기준(지니불순도 감소량, 정보이득)만 수학으로 정의하면,
+컴퓨터가 스스로 가장 잘 좁히는 질문을 찾고, 그 질문을 나무 형태로 쌓아
+분류기를 만든다. 이 절에서는 (1) 트리의 <strong>구조</strong>와 예측이 어떻게 이루어
+지는지, (2) “잘 나누는 질문“을 재는 <strong>지니불순도</strong>와 <strong>정보이득</strong>의 정의와
+“왜” 그 수식인지, (3) 손으로 두 가지 분기를 비교해 “좋은 질문“을 직접 고르는
+연산, (4) 실제로 트리를 자를 때 언제 멈추느냐(과적합과 U자 곡선)까지 다룬다.
+7.2절에서 이 <strong>트리 하나</strong>를 여러 개 합쳐 <strong>숲</strong>(랜덤 포레스트)<sup class="footnote-reference" id="fr-randomforest-1"><a href="#footnote-randomforest">1</a></sup>으로 키우고,
+7.3절에서 <strong>순차적으로</strong> 합쳐 <strong>GBDT</strong><sup class="footnote-reference" id="fr-gbdt-1"><a href="#footnote-gbdt">2</a></sup>로 키우는 것이므로, 이번 절의 “트리
+하나를 잘 나누는 원리“가 이 장의 전부에서 재사용된다.</p>
+<h3 id="결정-트리의-구조"><a class="header" href="#결정-트리의-구조">결정 트리의 구조</a></h3>
+<p>결정 트리는 이진나무다. 각 <strong>내부 노드</strong>(internal node)는 하나의 질문(예:
+“\(x_2 &gt; 5\)?”)이고, 각 <strong>리프</strong>(leaf, 잎) 노드는 <strong>예측값</strong>(분류에서는
+클래스, 회귀에서는 숫자)이다. 예측할 때는 루트(root, 맨 위)에서 시작해
+질문에 답하며 아래로 내려가, 리프에 닿으면 그 리프의 값을 답으로 내놓는다.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../../images/ch07_1_decision_tree_structure.svg" alt="6개 예시(x = 1~6, 라벨 A,A,A,B,B,B)로 자란 결정 트리 — 내부 노드는 질문, 리프는 예측"><span class="img-wrapper"><img src="../../images/ch07_1_decision_tree_structure.svg" alt="6개 예시(x = 1~6, 라벨 A,A,A,B,B,B)로 자란 결정 트리 — 내부 노드는 질문, 리프는 예측"></span></label></p>
+<p>위의 그림은 이 절 뒤에서 “손으로” 자를 예시(특징 \(x=[1,2,3,4,5,6]\),
+라벨 \([A,A,A,B,B,B]\))를 그대로 트리로 그린 것이다. 루트 노드는
+“\(x \le 3\)?“이라는 질문을 던진다. <strong>네</strong>(1, 2, 3)면 왼쪽 리프에 가서
+<strong>클래스 A</strong>를, <strong>아니오</strong>(4, 5, 6)면 오른쪽 리프에 가서 <strong>클래스 B</strong>를
+예측한다. 두 리프 모두 “순수하다”(한 클래스만 포함, \(G=0\)) — 이 트리는
+이 6개 예시를 <strong>하나의 질문만으로</strong> 완벽하게 분류한다.</p>
+<p>“예측“을 구체적으로 따라가보자. 새 샘플이 들어오면: (1) 루트에서
+“\(x \le 3\)?“을 평가한다. (2) 예/아니오에 따라 왼쪽 또는 오른쪽 자식
+노드로 이동한다. (3) 그 자식도 내부 노드면 다시 질문을, 리프면 그 값을
+돌려 예측을 끝낸다. 즉 예측은 <strong>루트에서 리프까지 하나의 경로를 따라서
+내려가는 것</strong>뿐이다 — 이 경로 자체가 “왜 이렇게 예측했는가“의 설명이 된다.
+대출 심사 모델에서 “이 신청자가 거절된 이유“를 물으면, “소득 &lt; 3000만원 →
+연령 &gt; 45세 → 거절“이라는 경로를 <strong>그대로 읽어</strong>주면 된다. 이 “경로 = 설명”
+특성이 결정 트리를 <strong>설명가능성</strong>(interpretability)이 높은 모델로 만들며,
+이 장(7.3절의 SHAP<sup class="footnote-reference" id="fr-shap-1"><a href="#footnote-shap">3</a></sup>)에서 그 대가를 다시 논한다.</p>
+<p><strong>왜 질문이 “축에 평행“한가?</strong> 결정 트리의 질문은 언제나 하나의 특징
+하나만 쓴다: “\(x_j &gt; t\)?“의 형태. 여러 특징을 섞은 “\(x_1 + x_2 &gt;
+5\)?” 같은 대각선 경계는 <strong>한 번에</strong> 만들 수 없다. 그래서 트리의 결정
+경계는 축에 평행한 직선 조각이 이어진 <strong>계단</strong>으로밖에 나오지 않는다 —
+7.2절에서 “트리 하나는 계단, 숲은 부드러운 곡선“을 볼 때 이 계단이
+재등장한다. 이 제약은 결정 트리의 강점(가독성, 스케일 불변)이면서 동시에
+약점(대각선 경계에 서툴다)이다.</p>
+<h3 id="역사-스무고개에서-cart까지"><a class="header" href="#역사-스무고개에서-cart까지">역사: 스무고개에서 CART까지</a></h3>
+<p>“질문을 잘 골라 답을 좁혀간다“는 아이디어는 통계학과 인공지능이 겹치는
+장소에서, 1960~80년대에 여러 이름으로 태어났다.</p>
+<ul>
+<li><strong>1960년대, CHAID(Chid)</strong>: 마케팅 연구에서 고객 세그먼트를 “질문으로
+쪼개는” 분할 알고리즘이 실무에 먼저 쓰였다.</li>
+<li><strong>1975년, TDIDT(Theory and Practice of Relational Learning)</strong>:
+Chris Quinlan이 “연관 규칙/분류 문제를 예·아니오 질문의 트리로 푼다“는
+틀을 정식화했다.</li>
+<li><strong>1986년, ID3(Quinlan)</strong>: Quinlan이 “어떤 속성(attribute)으로 나누면
+정보를 가장 많이 얻는가“를 <strong>정보이득</strong>( Shannon entropy 기반)으로 재서
+가장 큰 것부터 나누는 <strong>탐욕스러운(greedy) 알고리즘</strong>으로 결정 트리를
+자동 학습시켰다. “정보이득이 가장 큰 질문을 먼저“라는 7.1절의 규칙이
+바로 여기서 온 것이다.</li>
+<li><strong>1984년, CART(Classification and Regression Trees)</strong>: Breiman,
+Friedman, Olshen, Stone의 고전. CART가 (1) 회귀 문제를 같은 트리 틀로
+확장하고, (2) 분기 기준을 <strong>지니불순도</strong>(분류)와 <strong>제곱오차 감소</strong>(회귀)
+라는 지금 우리가 쓰는 지표로 표준화했다. scikit-learn의
+<code>DecisionTreeClassifier</code>가 CART 계열이다.<sup class="footnote-reference" id="fr-sklearn-1"><a href="#footnote-sklearn">4</a></sup></li>
+</ul>
+<p>“스무고개 → CART“로 이어지는 이 흐름의 핵심은 하나다: <strong>사람이 “잘
+좁히는 질문“을 직감으로 고르는 것을, “지니불순도/엔트로피 감소량“이라는
+숫자로 바꿔서 컴퓨터가 매 단계에서 가장 큰 것을 고르게 한 것.</strong> 그 “숫자“가
+이 절의 나머지 전부다.</p>
+<h3 id="가장-잘-나누는-질문이란-지니불순도"><a class="header" href="#가장-잘-나누는-질문이란-지니불순도">“가장 잘 나누는 질문“이란: 지니불순도</a></h3>
+<p>스무고개를 잘하는 사람은 아무 질문이나 던지지 않는다 — “생물인가요?“처럼
+답이 반반으로 갈릴 만한 질문을 먼저 던져야 <strong>정보를 가장 많이</strong> 얻는다.
+그런데 “이 질문이 정보를 많이 얻는다“를 <strong>숫자로</strong> 어떻게 재는가? 먼저
+“노드가 얼마나 섞여 있는가”(불순도)를 재고, “나누기 전 불순도 − 나눈 뒤
+불순도“가 클수록 좋은 질문이라고 정의한다. <strong>지니불순도</strong>(Gini Impurity)는
+노드 안의 데이터가 얼마나 “섞여” 있는지를 재는 지표다. 클래스가 \(K\)개이고,
+클래스 \(k\)의 비율이 \(p_k\)일 때:</p>
+<p>\[G = 1 - \sum_{k=1}^K p_k^2\]</p>
+<p>노드 안이 한 클래스로만 순수하면(\(p_k=1\), 나머지 0) \(G=0\) — 가장 좋은
+상태다. 클래스가 반반이면(\(K=2\), \(p_1=p_2=0.5\)) \(G = 1 - 0.25 -
+0.25 = 0.5\) — 이진 분류에서 가장 나쁜 상태(최댓값)다.</p>
+<p><strong>왜 이 수식인가 — 두 가지 해석이 있다.</strong></p>
+<ol>
+<li><strong>“잘못 고를 확률” 해석.</strong> 노드에서 항목을 <strong>무작위로 두 개</strong> 뽑을 때,
+두 개가 <strong>다른 클래스</strong>일 확률이 정확히 \(G\)다. 클래스 1의 항목이
+\(p\)개 비율이면, “1번이 클래스1이고 2번이 클래스아님 + 1번이 클래스아님이고
+2번이 클래스1” = \(2p(1-p)\)(이진), 즉 \(1-p^2-(1-p)^2 = 2p(1-p)\).
+순수한 노드(\(p=1\))는 “다를 확률 0” → \(G=0\), 반반(\(p=0.5\))은
+“다를 확률 0.5“로 최대. 즉 <strong>지니불순도는 “이 노드의 예측이 틀릴
+확률“이다.</strong></li>
+<li><strong>“스무고개 정보” 해석.</strong> 질문이 “이 항목이 클래스1인가?“일 때, 답이
+<strong>반반으로 갈릴수록</strong> 그 질문이 주는 정보가 가장 크다(앞 절의 스무고개
+직관). \(G=2p(1-p)\)는 정확히 \(p=0.5\)에서 최대가 되는 포물선이다.</li>
+</ol>
+<p>두 해석이 같은 수식으로 만나는 것이 이 지표의 아름다움이다. 이진(\(K=2\))
+에서는 \(G = 2p(1-p)\)로 단순해지는데, 아래 그래프가 그 모양을 보여준다.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../../images/ch07_1_gini_entropy_curves.svg" alt="이진 분류 노드의 지니불순도 G=1-p^2-(1-p)^2 와 엔트로피 H=-(p log2 p + (1-p) log2(1-p))를 클래스 비율 p(0~1)의 함수로 그린 곡선 — 둘 다 p=0.5에서 최대(0.5 / 1.0비트), p=0,1에서 0. 엔트로피가 더 “점프“하고 지니가 더 매끄럽다"><span class="img-wrapper"><img src="../../images/ch07_1_gini_entropy_curves.svg" alt="이진 분류 노드의 지니불순도 G=1-p^2-(1-p)^2 와 엔트로피 H=-(p log2 p + (1-p) log2(1-p))를 클래스 비율 p(0~1)의 함수로 그린 곡선 — 둘 다 p=0.5에서 최대(0.5 / 1.0비트), p=0,1에서 0. 엔트로피가 더 “점프“하고 지니가 더 매끄럽다"></span></label></p>
+<p>이 그래프에서 두 가지가 보인다. <strong>둘 다</strong> \(p=0.5\)(반반)에서 최대,
+\(p=0\) 또는 \(p=1\)(순수)에서 0이다 — “잘 나누는 질문“을 고르려는
+목적에 둘 다 충분하다. 차이가 있는 것은 <strong>곡선의 모양</strong>이다. 지니불순도
+\(2p(1-p)\)는 포물선이라 매끄럽지만, 엔트로피는 \(p=0.5\) 근처가 더
+<strong>완만</strong>(평탄)하다 — 반반 근처에서는 “조금 더 순수해져도” 지니는 꽤 줄지만
+엔트로피는 거의 안 줄어든다. 이 차이는 “지니와 엔트로피가 거의 같은 분기를
+골라도, 가끔은 다른 분기를 골라낼 수 있다“는 FAQ의 근거가 되지만, 실무에서는
+거의 항상 같은 트리를 만든다.</p>
+<h3 id="정보이득-information-gain"><a class="header" href="#정보이득-information-gain">정보이득 (Information Gain)</a></h3>
+<p>먼저 <strong>엔트로피</strong>(entropy, Chapter 2.3에서 섀넌의 정보이론으로 이미 도입했다)를
+정의한다:</p>
+<p>\[H = -\sum_{k=1}^K p_k \log_2 p_k\]</p>
+<p>지니불순도와 마찬가지로 순수할수록 작다(0), 섞여 있을수록 크다. 어떤 질문으로
+노드를 왼쪽(\(L\))과 오른쪽(\(R\))으로 나눴을 때, <strong>정보이득</strong>은 “나누기
+전 엔트로피 — 나눈 뒤 엔트로피(가중평균)“이다:</p>
+<p>\[\text{IG} = H(\text{parent}) - \left(\frac{|L|}{|L|+|R|}H(L) +
+\frac{|R|}{|L|+|R|}H(R)\right)\]</p>
+<p>정보이득이 클수록 그 질문이 데이터를 잘 나눴다는 뜻이다. 결정 트리를 만들 때는
+각 단계에서 <strong>정보이득(또는 지니불순도 감소량)이 가장 큰 질문</strong>을 고른다 —
+이게 스무고개에서 “가장 잘 좁히는 질문을 먼저 물어라“에 해당하는 알고리즘이다.</p>
+<p><strong>왜 자식 노드의 불순도를 “크기로 가중“하는가?</strong> 위 식에서
+\(\frac{|L|}{|L|+|R|}\)라는 가중치가 있다. 자식 중 하나가 1개 샘플,
+다른 하나가 99개 샘플이라면, 1개짜리 순수 노드의 “G=0“을 무겁게 세면
+불공정하다 — 99개짜리 노드가 여전히 얼마나 섞여 있는지가 더 중요하기
+때문이다. 그래서 <strong>각 자식의 불순도를 그 노드의 샘플 수 비율로 곱해
+평균</strong>한다. “가중평균“이 들어가는 이유의 전부다.</p>
+<p><strong>왜 \(\log_2\)인가(엔트로피).</strong> 엔트로피의 단위는 <strong>비트</strong>(bit)다.
+“이 항목의 클래스를 알려려면 예·아니오 질문을 <strong>평균 몇 개</strong> 해야 하는가”
+라는 물건의 답이 바로 \(H\)다. 반반(\(p=0.5\))이면 1비트(질문 1번이면
+알림), 한쪽으로 쏠려있으면(\(p\approx1\)) 거의 0비트(아예 안 물어봐도
+알림). \(\log_2\)를 쓰면 이 “비트 수” 해석이 정확히 성립한다. (다른 밑을
+쓰면 단위가 니트(nat) 등으로 바뀌지만, <strong>분기 비교의 순서</strong>는 변하지 않는다 —
+밑에 관계없이 같은 질문이 “더 좋은 질문“으로 순위가 정렬된다.)</p>
+<pre><code class="language-python">import math
+
+def gini(labels):
+    n = len(labels)
+    if n == 0:
+        return 0
+    counts = {}
+    for l in labels:
+        counts[l] = counts.get(l, 0) + 1
+    return 1 - sum((c / n) ** 2 for c in counts.values())
+
+def entropy(labels):
+    n = len(labels)
+    if n == 0:
+        return 0
+    counts = {}
+    for l in labels:
+        counts[l] = counts.get(l, 0) + 1
+    return -sum((c / n) * math.log2(c / n) for c in counts.values())
+
+def information_gain(parent_labels, left_labels, right_labels):
+    n = len(parent_labels)
+    weighted_child = (len(left_labels) / n) * entropy(left_labels) + \
+                      (len(right_labels) / n) * entropy(right_labels)
+    return entropy(parent_labels) - weighted_child
+</code></pre>
+<p><code>gini</code>는 “잘못 고를 확률” 해석(\(1 - \sum p_k^2\))을, <code>entropy</code>는
+“비트 수” 해석(\(-\sum p_k\log_2 p_k\))을 그대로 구현한 것이다.
+<code>information_gain</code>은 위 \(\text{IG}\) 식 — 부모 엔트로피에서 자식
+엔트로피의 <strong>크기 가중평균</strong>을 뺀 값 — 을 계산한다.</p>
+<h3 id="손으로-한-번-두-가지-분기를-비교해서-잘-나누는-질문-직접-골라보기"><a class="header" href="#손으로-한-번-두-가지-분기를-비교해서-잘-나누는-질문-직접-골라보기">손으로 한 번: 두 가지 분기를 비교해서 “잘 나누는 질문” 직접 골라보기</a></h3>
+<p>샘플 6개가 특징 \(x=[1,2,3,4,5,6]\)과 라벨 \([A,A,A,B,B,B]\)로 주어졌다고
+하자. 전체(부모 노드)의 지니불순도는 \(A, B\)가 정확히 반반이므로:</p>
+<p>\[G_{\text{parent}} = 1 - 0.5^2 - 0.5^2 = 0.5\]</p>
+<p><strong>분기 후보 1</strong>(\(x \le 3\) vs \(x&gt;3\)): 왼쪽은 \([A,A,A]\)(순수,
+\(G_L=0\)), 오른쪽은 \([B,B,B]\)(순수, \(G_R=0\))로 완벽하게
+갈린다. 가중평균 불순도는 \(\frac{3}{6}\times0 + \frac{3}{6}\times0 = 0\)이고,
+정보이득(지니 감소량)은:</p>
+<p>\[\text{Gain} = G_{\text{parent}} - 0 = 0.5\]</p>
+<p><strong>분기 후보 2</strong>(\(x \le 1\) vs \(x&gt;1\)): 왼쪽은 \([A]\) 1개뿐(순수,
+\(G_L=0\)), 오른쪽은 \([A,A,B,B,B]\) 5개(\(A\) 2개, \(B\) 3개
+섞임, \(G_R = 1-0.4^2-0.6^2=0.48\))다. 가중평균 불순도는
+\(\frac{1}{6}\times0 + \frac{5}{6}\times0.48 \approx 0.4\)이고:</p>
+<p>\[\text{Gain} = 0.5 - 0.4 = 0.1\]</p>
+<p>같은 데이터인데 <strong>어디서 자르느냐에 따라 정보이득이 0.5배나 차이난다</strong>
+(0.5 대 0.1) — 분기 후보 1이 훨씬 더 “좋은 질문“이라는 뜻이다. 엔트로피
+기준으로 같은 비교를 해도 같은 결론이 나온다: 부모 엔트로피는
+\(H_{\text{parent}}=1\)(비트)이고, 분기 후보 1은 정보이득
+\(1.0\)(완벽하게 나눔), 분기 후보 2는 정보이득 \(\approx0.191\)에
+그친다. <code>best_split</code> 함수가 모든 가능한 threshold를 하나씩 시도해서
+정보이득이 가장 큰 것을 고르는 이유가 바로 이것이다 — 나쁜 질문(후보 2)과
+좋은 질문(후보 1)을 정보이득이라는 하나의 숫자로 비교할 수 있게 해준다.</p>
+<p>이 수치를 코드로 바로 확인하자(실습 노트북 2번 셀과 동일):</p>
+<pre><code class="language-python">X = [1, 2, 3, 4, 5, 6]
+y = ["A", "A", "A", "B", "B", "B"]
+print("parent  Gini=%.3f  Entropy=%.3f" % (gini(y), entropy(y)))
+for t in (1, 3):
+    L = [y[i] for i in range(6) if X[i] &lt;= t]
+    R = [y[i] for i in range(6) if X[i] &gt; t]
+    wG = (len(L)/6)*gini(L) + (len(R)/6)*gini(R)
+    wH = (len(L)/6)*entropy(L) + (len(R)/6)*entropy(R)
+    print(f"t={t}: L={L} R={R}")
+    print(f"      weighted Gini={wG:.3f} -&gt; Gini gain={gini(y)-wG:.3f} | "
+          f"weighted Entropy={wH:.3f} -&gt; Ent gain={entropy(y)-wH:.3f}")
+</code></pre>
+<pre><code>parent  Gini=0.500  Entropy=1.000
+t=1: L=['A'] R=['A', 'A', 'B', 'B', 'B']
+      weighted Gini=0.400 -&gt; Gini gain=0.100 | weighted Entropy=0.809 -&gt; Ent gain=0.191
+t=3: L=['A', 'A', 'A'] R=['B', 'B', 'B']
+      weighted Gini=0.000 -&gt; Gini gain=0.500 | weighted Entropy=0.000 -&gt; Ent gain=1.000
+</code></pre>
+<p>손 계산과 코드가 <strong>정확히</strong> 일치한다. 그리고 이 “모든 threshold를 하나씩
+시도해 최대 IG를 고른다“는 탐색을 <strong>모든 특징</strong>에 걸쳐 반복하는 것이
+실제 <code>DecisionTreeClassifier.fit</code>의 각 노드에서 일어나는 일이다. 특징이
+연속값(예: 유방암의 <code>worst concave points</code>)이면, “가능한 threshold“는
+인접한 두 값의 <strong>중간</strong>만 후보면 충분하다(인접 값 사이에서 자르는 것과
+같으니까) — 그래서 \(n\)개 고유값이 있는 특징당 후보가 \(n-1\)개일
+뿐이다.</p>
+<h3 id="실습-sklearn으로-실제-트리를-배우고-읽기"><a class="header" href="#실습-sklearn으로-실제-트리를-배우고-읽기">실습: sklearn으로 실제 트리를 배우고, “읽기”</a></h3>
+<p>7.2절이 “숲“을 만든다면, 이번 절은 <strong>트리 하나</strong>를 실제로 배우고,
+그가 어떤 질문을 던지는지 <strong>읽어</strong>본다. 유방암 진단 데이터셋(양성/악성,
+30개 특징)<sup class="footnote-reference" id="fr-breast_cancer-1"><a href="#footnote-breast_cancer">5</a></sup>을 train/test 7:3으로 나누고, <strong>깊이 3</strong>짜리 트리를 학습시킨다:</p>
+<pre><code class="language-python">from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+data = load_breast_cancer()
+X_train, X_test, y_train, y_test = train_test_split(
+    data.data, data.target, test_size=0.3, random_state=0)
+
+tree = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X_train, y_train)
+print(export_text(tree, feature_names=list(data.feature_names), max_depth=2))
+print("train acc:", round(tree.score(X_train, y_train), 3))
+print("test acc: ", round(tree.score(X_test, y_test), 3))
+</code></pre>
+<pre><code>|--- worst concave points &lt;= 0.14
+|   |--- worst area &lt;= 952.90
+|   |   |--- area error &lt;= 35.26
+|   |   |   |--- class: 1
+|   |   |--- area error &gt;  35.26
+|   |   |   |--- class: 1
+|   |--- worst area &gt;  952.90
+|   |   |--- mean symmetry &lt;= 0.15
+|   |   |   |--- class: 1
+|   |   |--- mean symmetry &gt;  0.15
+|   |   |   |--- class: 0
+|--- worst concave points &gt;  0.14
+|   |--- area error &lt;= 13.93
+|   |   |--- class: 1
+|   |--- area error &gt;  13.93
+|   |   |--- worst perimeter &lt;= 79.13
+|   |   |   |--- class: 1
+|   |   |--- worst perimeter &gt;  79.13
+|   |   |   |--- class: 0
+</code></pre>
+<pre><code>train acc: 0.967
+test acc:  0.947
+</code></pre>
+<p><code>export_text</code>가 “알고리즘이 스스로 골라낸 질문“을 그대로 보여준다. 루트가
+<code>worst concave points</code>(가장 오목한 부분의 정도)를 쓰는 것 — <strong>정보이득이
+가장 큰 질문을 알고리즘이 자동으로 찾아 루트에 놓은 것</strong>이다. 그리고 이
+트리 하나는 사람이 <strong>그대로 읽을 수 있다</strong>: “worst concave points가 0.14
+이하면(악성 쪽), worst area로 한 번 더 나누고…” — Chapter 7 서두의
+“대출 거절 사유를 경로를 읽어서“라는 설명가능성이 여기 실재한다.</p>
+<p><strong>예측 경로를 직접 추적해보자.</strong> 테스트 샘플 하나를 골라, 어느 리프로
+내려가는지 <code>decision_path</code>로 확인하면:</p>
+<pre><code class="language-python">X_one = X_test[:1]
+path = tree.decision_path(X_one)
+print("경로를 지난 노드(노드번호):", path.indices)
+pred = tree.predict(X_one)
+print("예측 클래스:", pred[0], "(1=악성, 0=양성)")
+</code></pre>
+<p><code>path.indices</code>는 루트부터 리프까지 <strong>지나간 노드들의 번호</strong> 배열이다 —
+이 경로가 곧 “이 환자가 악성으로 예측된 이유“다. 7.3절의 SHAP이
+“수백 개의 트리“의 경로를 합성해서 설명을 만들어야 하는 것과 비교하면,
+<strong>트리 하나</strong>의 설명은 이 <code>decision_path</code> 한 줄이면 끝난다는 점이
+이번 절의 메시지다.</p>
+<p><strong>특징 중요도.</strong> <code>feature_importances_</code>는 “각 특징이 분기에 쓰일 때마다
+줄인 지니불순도“를 트리 전체에 걸쳐 누적한 값이다(앞의 \(\text{Gain}\)
+을 노드마다 합산한 것):</p>
+<pre><code class="language-python">import numpy as np
+imp = tree.feature_importances_
+idx = np.argsort(imp)[::-1][:3]
+for i in idx:
+    print(data.feature_names[i], round(imp[i], 3))
+</code></pre>
+<pre><code>worst concave points 0.817
+worst area 0.098
+area error 0.054
+</code></pre>
+<p>“worst concave points“가 압도적으로 높다 — 이 특징이 노드를 <strong>순수하게
+나누는 데 가장 크게 기여</strong>했다(루트 질문이 이것인 것과 일치). 다만 이
+중요도는 “이 트리 전체“에 대한 설명이지 “한 환자의 예측“에 대한
+설명은 아니다(7.3절의 SHAP이 그 격차를 메운다).</p>
+<h3 id="결정-경계를-눈으로-계단이-생기는-이유"><a class="header" href="#결정-경계를-눈으로-계단이-생기는-이유">결정 경계를 눈으로: “계단“이 생기는 이유</a></h3>
+<p>30개 특징은 2D로 그릴 수 없으니, 2개 특징의 작은 데이터(두 덩어리,
+오버랩이 좀 있는 400개 샘플)에서 <strong>깊이 3</strong> 트리와 <strong>완전(깊이
+제한 없음)</strong> 트리의 결정 경계를 그리면:</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../../images/ch07_1_boundary_staircase.svg" alt="2개 특징 두 덩어리 데이터에서 깊이 3 트리(왼쪽)와 깊이 제한 없음 트리(오른쪽)의 결정 경계 — 둘 다 축에 평행한 직선 조각이 이어진 계단형. 오른쪽(완전)은 학습 데이터를 100% 맞히되(과적합) 경계가 학습 점 사이로 파고들어 복잡해진다"><span class="img-wrapper"><img src="../../images/ch07_1_boundary_staircase.svg" alt="2개 특징 두 덩어리 데이터에서 깊이 3 트리(왼쪽)와 깊이 제한 없음 트리(오른쪽)의 결정 경계 — 둘 다 축에 평행한 직선 조각이 이어진 계단형. 오른쪽(완전)은 학습 데이터를 100% 맞히되(과적합) 경계가 학습 점 사이로 파고들어 복잡해진다"></span></label></p>
+<p>두 그림이 보여줄 핵심은 <strong>둘 다 계단</strong>이라는 점이다. 결정 트리의
+질문이 “\(x_j &gt; t\)?”(축에 평행)뿐이라, 결정 경계는 <strong>필연적으로</strong>
+축에 평행한 직선 조각으로 이어진다 — 대각선 한 줄도 못 그린다. 왼쪽
+(깊이 3)은 8개 리프로 비교적 단순한 계단을, 오른쪽(완전)은 학습 데이터를
+100% 맞히기 위해 <strong>학습 점 사이로 파고드는 복잡한 계단</strong>을 만든다.
+이 “계단으로 파고드는” 깊이가 바로 과적합이다 — 7.2절에서 랜덤 포레스트가
+이 계단 100개를 <strong>다수결</strong>로 평균해서 “부드러운 곡선“을 만든다는 것과
+정반대인 장면이다.</p>
+<p>이 데이터(두 덩어리 중심 \((0,0)\),\((3,3)\), 오버랩 std=2.0)에서
+숫자로 보면:</p>
+<pre><code>깊이 3:  train=0.846  test=0.792  (리프 8개)
+완전:    train=1.000  test=0.733  (리프 59개)
+</code></pre>
+<p>완전 트리가 학습 데이터는 <strong>100%</strong> 맞히지만(깊이 3의 84.6%보다 훨씬
+높은 train), 정작 새 데이터(test)에서는 <strong>0.792에서 0.733으로 오히려
+떨어진다</strong>. “학습 데이터를 더 잘 맞히는 모델이 더 좋은 모델“이라는
+직관이 여기서 처음 깨진다 — 다음 섹션의 U자 곡선이 이 현상을
+깊이(d)의 함수로 본격적으로 보여준다.</p>
+<h3 id="언제-나누기를-멈추는가"><a class="header" href="#언제-나누기를-멈추는가">언제 나누기를 멈추는가</a></h3>
+<p>트리를 끝까지 키우면 모든 리프가 완벽히 순수해질 때까지 나눈다 — 학습 데이터는
+100% 맞히지만, 새 데이터에는 취약한(과적합) 트리가 된다. 실무에서는 최대
+깊이(max depth), 리프의 최소 샘플 수 같은 <strong>정지 조건</strong>(stopping criteria)으로
+트리 크기를 제한하거나, 트리를 다 키운 뒤 불필요한 가지를 잘라내는
+<strong>가지치기</strong>(pruning)를 한다 — Chapter 6의 정규화와 같은 목적(모델을 덜
+유연하게 만들어 분산을 줄인다)을 트리 구조에 맞게 적용한 것이다.</p>
+<p>정지 조건은 대략 세 가지다. (1) <code>max_depth</code>: 트리의 높이 상한. (2)
+<code>min_samples_leaf</code>: <strong>리프에 들어갈 최소 샘플 수</strong> — 샘플이 2개뿐인
+리프는 “무엇이든 1:1로 예측하는” 노이즈 외우기이므로 금지. (3)
+<code>min_samples_split</code>: <strong>분기할 수 있는 최소 샘플 수</strong>. 이 셋은 모두
+“더는 나누지 마“라는 같은 신호의 다른 표현이며, Chapter 6의
+정규화강도 \(\lambda\)에 대응한다 — <strong>트리에서 “정규화“란 트리를
+작게(간단하게) 유지하는 것</strong>이다.</p>
+<h3 id="실습-깊이를-늘리면--u자-곡선"><a class="header" href="#실습-깊이를-늘리면--u자-곡선">실습: 깊이를 늘리면 — U자 곡선</a></h3>
+<p>“언제 멈추느냐“를 <strong>숫자로</strong> 보자. 같은 유방암 데이터에서 <code>max_depth</code>를
+1에서 12(그리고 제한 없음 <code>None</code>)까지 늘리며, 각각의 <strong>train 정확도</strong>와
+<strong>test 정확도</strong>를 재면:</p>
+<pre><code class="language-python">depths = [1, 2, 3, 4, 5, 6, 8, 12, None]
+train_acc, test_acc = [], []
+for d in depths:
+    m = DecisionTreeClassifier(max_depth=d, random_state=0).fit(X_train, y_train)
+    train_acc.append(m.score(X_train, y_train))
+    test_acc.append(m.score(X_test, y_test))
+    print(f"max_depth={str(d):&gt;4}: train={train_acc[-1]:.3f} test={test_acc[-1]:.3f} "
+          f"leaves={m.get_n_leaves()}")
+</code></pre>
+<pre><code>max_depth=   1: train=0.930 test=0.895 leaves=2
+max_depth=   2: train=0.960 test=0.947 leaves=4
+max_depth=   3: train=0.967 test=0.947 leaves=7
+max_depth=   4: train=0.977 test=0.947 leaves=10
+max_depth=   5: train=0.987 test=0.936 leaves=14
+max_depth=   6: train=0.997 test=0.947 leaves=18
+max_depth=   8: train=1.000 test=0.912 leaves=19
+max_depth=  12: train=1.000 test=0.912 leaves=19
+max_depth=None: train=1.000 test=0.912 leaves=19
+</code></pre>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../../images/ch07_1_depth_ucurve.svg" alt="유방암 데이터에서 max_depth(1→12, None)를 늘리며 train/test 정확도를 그린 U자 곡선 — train은 1.0까지 단조 증가, test는 depth 2~6에서 0.947로 정점을 찍은 뒤 depth 8에서 0.912로 떨어져 U자. 회색 점선이 test 최저점(최적 깊이) 위치"><span class="img-wrapper"><img src="../../images/ch07_1_depth_ucurve.svg" alt="유방암 데이터에서 max_depth(1→12, None)를 늘리며 train/test 정확도를 그린 U자 곡선 — train은 1.0까지 단조 증가, test는 depth 2~6에서 0.947로 정점을 찍은 뒤 depth 8에서 0.912로 떨어져 U자. 회색 점선이 test 최저점(최적 깊이) 위치"></span></label></p>
+<p>이 곡선이 <strong>편향-분산 트레이드오프</strong>(Chapter 4.1/1.1)의 교과서적
+모습이다.</p>
+<ul>
+<li><strong>왼쪽(깊이 1~2, “너무 얕은”)</strong>: train도 test도 낮다. 모델이 데이터의
+구조를 충분히 못 배운 <strong>편향(bias)</strong> 영역. 깊이 1(스텀, 2개 리프)은
+0.895로 test 최저점 근처 — “질문 1개“로는 부족하다.</li>
+<li><strong>가운데(깊이 2~6, “적당히”)</strong>: test가 <strong>0.947</strong>으로 정점. train은
+0.960→0.997로 서서히 오르고, test는 0.947 부근에서 <strong>평탄하게</strong>
+머문다. 이 “test가 더 이상 안 좋아지는” 구간이 <strong>최적 깊이</strong>다.</li>
+<li><strong>오른쪽(깊이 8~None, “너무 깊은”)</strong>: train은 <strong>1.000</strong>(학습 데이터를
+100% 외움)까지 단조로 오르는 반면, test는 <strong>0.912로 다시 떨어진다</strong> —
+<strong>분산(variance)</strong> 영역. 노이즈까지 외우느라 새 데이터에 흔들린다.</li>
+</ul>
+<p>test 곡선이 <strong>일단 올랐다가 다시 떨어지는 U자</strong> — 이 “정점을 지나
+떨어지는” 모양이 과적합의 정석이다. 최적 깊이는 <strong>test 정확도의 정점
+(depth 2~6, 0.947</strong>)이며, depth 8 이후는 “train이 1.0이지만 test가
+나빠진” <strong>불필요한 깊이</strong>다. 실무에서는 이 U자 곡선을 <strong>검증셋</strong>(또는
+7.2절의 OOB)으로 그려, test가 정점을 찍는 깊이를 골라야 한다 — “train이
+1.0인 가장 깊은 트리“를 고르면 U자의 <strong>오른쪽 끝</strong>(0.912)에 떨어져
+최적(0.947)보다 3.5%p 나빠진다.</p>
+<h3 id="자주-하는-실수-max_depth를-제한-없이-그대로-두기"><a class="header" href="#자주-하는-실수-max_depth를-제한-없이-그대로-두기">자주 하는 실수: <code>max_depth</code>를 제한 없이 그대로 두기</a></h3>
+<p>7.2절에서 다룰 유방암 진단 데이터셋으로 이 문제를 직접 확인해보자.
+<code>DecisionTreeClassifier</code>를 깊이 제한 없이(<code>max_depth=None</code>) 학습시킨
+것과, 깊이 3으로 제한해서 학습시킨 것을 비교하면:</p>
+<pre><code class="language-python">for depth in [None, 3]:
+    tree = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)
+    print(f"max_depth={depth}: train={tree.score(X_train, y_train):.3f} test={tree.score(X_test, y_test):.3f}")
+</code></pre>
+<pre><code>max_depth=None: train=1.000  test=0.912
+max_depth=3:    train=0.967  test=0.947
+</code></pre>
+<p>깊이 제한이 없는 트리는 학습 데이터를 <strong>완벽히</strong>(100%) 외워버렸지만,
+정작 새 데이터(test)에서는 오히려 깊이 3짜리 트리보다 <strong>더 나쁜</strong>
+성능을 낸다(91.2% vs 94.7%). “학습 데이터를 더 정확히 맞히는 트리가 더
+좋은 트리“라는 직관은 여기서 완전히 틀린다 — 이건 Chapter 4.1의
+편향-분산 트레이드오프가 트리 모델에서 그대로 재현된 것이다: 깊이 제한이
+없으면 분산이 극단적으로 커지고(노이즈 하나까지 다 기억하려 든다), 적당한
+깊이 제한은 약간의 편향을 감수하는 대신 분산을 크게 줄여 새 데이터에
+더 안정적으로 일반화한다. <code>max_depth</code>, <code>min_samples_leaf</code> 같은 정지
+조건은 선택 사항이 아니라, 트리 모델을 쓸 때 항상 검증셋으로 튜닝해야
+하는 필수 하이퍼파라미터로 취급해야 한다.</p>
+<h3 id="자주-하는-실수-정보이득--0이면-무조건-나누기"><a class="header" href="#자주-하는-실수-정보이득--0이면-무조건-나누기">자주 하는 실수: “정보이득 &gt; 0“이면 무조건 나누기</a></h3>
+<p>탐욕스러운 분기의 함정이 하나 더 있다. “IG가 양수(불순도가 줄었어)이면
+나누자“는 규칙은, <strong>리프가 너무 작아진 노드</strong>에서 문제를 만든다. 리프에
+5개 샘플만 있는데 그중 4개가 A, 1개가 B인 노드를 “그 1개 B를 떼어내자”
+라고 나눈다면 IG는 양수다(0.32 → 0). 그런데 <strong>샘플 1개짜리 리프를 만든
+것</strong>은 그 1개 샘플의 <strong>라벨링 노이즈</strong>를 그대로 외운 것이다. 새 데이터가
+와서 그 위치의 “진짜” 클래스가 A라면 틀린다.</p>
+<p>이 실수를 막는 것이 <code>min_samples_leaf</code>(리프 최소 샘플 수)와
+<code>min_samples_split</code>(분기 최소 샘플 수)이다. 앞 절의 정지 조건과 같은
+기계장치지만, 목적은 미세하게 다르다: <code>max_depth</code>는 트리의 <strong>높이</strong>를,
+<code>min_samples_*</code>는 <strong>리프의 크기</strong>를 막는다. 실무에서는 <code>max_depth</code>만
+걸어도 상당한 효과가 있지만, 데이터가 <strong>클래스 불균형</strong>(예: 99:1)이거나
+<strong>고차원</strong>(특징이 수백 개)이면 <code>min_samples_leaf</code>까지 함께 두는 것이
+안정적이다. “IG가 양수면 나눠도 된다“가 아니라, “IG가 <strong>충분히</strong> 양수
+이고, 나눈 리프가 <strong>충분히 크고</strong>“일 때만 나누는 것 — 이것이 CART의
+탐욕스러운 분기가 가진 현실적 한계다.</p>
+<h3 id="자주-묻는-질문"><a class="header" href="#자주-묻는-질문">자주 묻는 질문</a></h3>
+<p><strong>Q. 지니불순도와 엔트로피 중 뭘 써야 하나요?</strong> 실전에서는 거의 차이가
+없다 — 둘 다 “순수할수록 작고 섞일수록 크다“는 같은 목적을 다른
+수식으로 표현한 것이라, 대부분의 데이터에서 거의 같은 분기를 고른다.
+지니불순도는 로그 계산이 없어 계산이 약간 더 빠르다는 실전적인 이유로
+scikit-learn을 포함한 많은 라이브러리의 기본값으로 쓰인다.</p>
+<p><strong>Q. 결정 트리는 특징 스케일링이 필요 없다는데 왜인가요?</strong> kNN(Chapter
+4)이나 SVM(Chapter 5)은 거리를 직접 계산하기 때문에 스케일에 민감했지만,
+결정 트리는 “이 특징이 \(t\)보다 큰가 작은가“라는 <strong>순서(비교)</strong>
+정보만 쓴다 — 특징을 2배로 늘리거나 단위를 바꿔도(예: 미터를
+센티미터로) 각 데이터가 threshold보다 큰지 작은지의 순서 관계는 전혀
+바뀌지 않는다. 그래서 정규화나 표준화 없이 원본 값을 그대로 써도 트리
+분기 결과는 동일하다 — 트리 기반 모델의 실전적인 장점 중 하나다.</p>
+<p><strong>Q. 연속 특징(예: <code>worst concave points</code>)도 “예/아니오 질문“으로
+나누나요?</strong> 그렇다. 결정 트리는 모든 특징을 “예/아니오“로만 본다 —
+이산 특징이든 연속 특징이든, 각 분기에서 “이 특징의 값이 \(t\)보다
+큰가?“라는 <strong>한 값 threshold</strong>를 골라 양분한다. 연속 특징의 경우,
+인접한 두 고유값의 <strong>중간</strong>만 후보 threshold로 쓰면 된다(인접 값 사이
+모든 위치에서 자르는 것은 같은 분기이므로). 그래서 \(n\)개 고유값이
+있는 특징당 후보가 \(n-1\)개일 뿐 — 실습의 <code>worst concave points &lt;=  0.14</code>처럼 <strong>특정 cutoff 값</strong>이 자동으로 골라진다. 이 “연속 값을 cutoff로
+이산화“하는 동작 덕분에 스케일링이 불필요하다(FAQ 2번).</p>
+<p><strong>Q. 결정 트리는 회귀에도 쓰이나요?</strong> 쓰인다. CART는 본래 <strong>Classification
+and Regression</strong> Trees — 분류와 회귀를 <strong>같은</strong> 트리 틀로 다룬다.
+차이는 리프의 “예측값“과 분기 기준뿐이다. 분류는 리프가 <strong>다수 클래스</strong>
+(또는 클래스 비율), 분기 기준이 <strong>지니불순도/엔트로피 감소</strong>인 반면,
+회귀는 리프가 그 안 샘플 <strong>라벨의 평균</strong>, 분기 기준이 <strong>제곱오차 감소</strong>
+(나누기 전 SSE − 나눈 뒤 SSE)다. 7.3절의 GBDT가 “잔차를 쫓는” 회귀
+GBDT(<code>GradientBoostingRegressor</code>)를 다룰 때 이 “리프=평균, 분기= SSE
+감소” 규칙이 바로 재등장한다.</p>
+<p><strong>Q. “탐욕스러운(greedy)” 분기가 “최적 트리“를 보장하나요?</strong> 보장하지
+않는다. 매 단계에서 <strong>그 순간</strong> IG가 가장 큰 질문만 고르는 탐욕은,
+<strong>전체 트리</strong>의 총 IG를 최대화하는 <strong>전역 최적</strong>을 보장하지 않는다
+(다른 질문을 먼저 고르면 두 단계 뒤 더 좋은 트리가 될 수도 있다). 그런데
+전역 최적을 찾는 것은 <strong>지수 시간</strong>(모든 트리 구조를 탐색해야 하므로)이
+걸려 실무적으로 불가능하다. 그래서 CART는 “충분히 좋고, 빠르다“는
+탐욕스러운 근사를 쓴다 — 이 “탐욕 근사“가 랜덤 포레스트(7.2절, 여러
+탐욕 트리를 평균)와 GBDT(7.3절, 탐욕 트리를 순차 보정)로 넘어가는
+동기이기도 하다.<sup class="footnote-reference" id="fr-cs229-1"><a href="#footnote-cs229">6</a></sup></p>
+<h3 id="확인-문제"><a class="header" href="#확인-문제">확인 문제</a></h3>
+<p><strong>1. (개념)</strong> 결정 트리의 결정 경계가 “축에 평행한 직선 조각이 이어진
+계단“으로밖에 나올 수 없는 이유를, 질문의 형태(”\(x_j &gt; t\)?“ 하나만
+쓴다)와 연결해 설명하라. 그리고 7.2절에서 “트리가 하나면 계단, 숲이면
+부드러운 곡선“이 된다는 것과 어떻게 이어지는지 한 문장으로 덧붙이라.</p>
+<p><strong>2. (계산)</strong> 이진 분류 노드에서 클래스 1의 비율이 \(p\)일 때,
+(1) 지니불순도 \(G=2p(1-p)\)가 \(p=0.5\)에서 최댓값 0.5를
+구하는지, (2) 엔트로피 \(H=-(p\log_2 p+(1-p)\log_2(1-p))\)가
+\(p=0.9\)에서 약 0.469비트가 되는지 각각 확인하라. (힌트:
+\(\log_2 0.9 \approx -0.152\).)</p>
+<p><strong>3. (개념)</strong> <code>max_depth=None</code>(제한 없음) 트리가 train 1.000 /
+test 0.912를, <code>max_depth=3</code>이 train 0.967 / test 0.947을 낸다.
+“train이 1.000인 트리가 더 좋은데 왜 test는 낮나?“를 편향-분산
+트레이드오프(Chapter 4.1)의 언어로 설명하라.</p>
+<hr>
+<h2 id="연습문제"><a class="header" href="#연습문제">연습문제</a></h2>
+<p><strong>1. (코딩)</strong> 앞 실습의 <code>gini</code>, <code>entropy</code>를 이용해, <code>best_split</code>을
+완성하라. 모든 특징, 모든 threshold 후보를 탐색해 <strong>정보이득(지니
+감소량)이 가장 큰</strong> 분기를 반환한다.</p>
+<pre><code class="language-python">def best_split(X, y, feature_idx):
+    # X: n x d list, y: n개 라벨, feature_idx: 분기할 특징의 인덱스
+    best_threshold, best_gain = None, -1
+    parent_gini = gini(y)
+    for threshold in sorted(set(row[feature_idx] for row in X)):
+        left_y  = [y[i] for i in range(len(X)) if X[i][feature_idx] &lt;= threshold]
+        right_y = [y[i] for i in range(len(X)) if X[i][feature_idx] &gt; threshold]
+        if not left_y or not right_y:
+            continue
+        # ADD ADDITIONAL CODE HERE!!
+        # 가중평균 지니불순도를 구하고, gain = parent_gini - 가중평균
+        # gain이 best_gain보다 크면 best_threshold, best_gain 갱신
+    return best_threshold, best_gain
+
+X = [[2.0],[3.0],[4.0],[7.0],[8.0],[9.0]]
+y = ["A","A","A","B","B","B"]
+print(best_split(X, y, 0))   # (4.0, 0.5) -- x&lt;=4 로 완벽하게 나뉨
+</code></pre>
+<p><strong>2. (코딩)</strong> 앞 실습의 U자 곡선을, 이번엔 <strong>회귀</strong> 버전으로 다시
+그려보라. 1차원 신호 \(y = \sin(1.5 x) + \text{잡음}\)(\(x\in[0,
+10]\), 학습 200개/검증 100개)에 <code>DecisionTreeRegressor</code>의
+<code>max_depth</code>를 1→20까지 늘리며 train/valid <strong>MSE</strong>를 추적하고,
+<strong>valid MSE가 최저인 깊이</strong>를 찾아 프린트하라. (힌트: 회귀 트리의
+“정보이득“은 제곱오차 감소 — sklearn의 <code>criterion='squared_error'</code>가
+그것이다.) U자가 분류보다 더 빨리 “오른쪽 끝”(과적합)에 도달하는지
+눈으로 비교하라.</p>
+<p><strong>3. (개념 서술)</strong> “탐욕스러운 분기“는 <strong>전역 최적 트리</strong>를 보장하지
+않는다고 배웠다. (1) “그 순간 IG가 가장 큰” 질문을 고르는 것이 왜
+“전체 트리의 총 IG 최대“를 보장하지 못하는지 한 가지 반례를
+나열하고, (2) 그럼에도 CART가 탐욕스러운 근사를 쓰는 <strong>실무적
+이유</strong>(계산 복잡도)를 설명하라.</p>
+<p><strong>4. (손유도, Tier A — 자유 유도)</strong> 8개 샘플이 있다: 클래스
+<code>[A,A,A,A,B,B,B,B]</code>, 특징 \(x=[1,2,3,4,5,6,7,8]\).</p>
+<p>(1) 전체(8개)의 지니불순도를 손으로 계산하라.
+(2) \(x\le 4\) 분기(좌: <code>[A,A,A,A]</code>, 우: <code>[B,B,B,B]</code>)의
+정보이득(지니 감소량)을 계산하라.
+(3) \(x\le 2\) 분기(좌: <code>[A,A]</code>, 우: <code>[A,A,B,B,B,B]</code>)의
+정보이득을 계산하라.
+(4) 어느 쪽이 더 좋은 분기인지, 이유와 함께 답하라.</p>
+<p><strong>5. (손유도, Tier C — 폴백 준비 대상)</strong> 이진 노드가 클래스 비율
+\(p:1-p\)(\(p=0.1\))라고 할 때, 아래 빈칸을 채워 “잘못 고를
+확률” 해석과 “비트 수” 해석이 각각 같은 \(G\)와 \(H\)를 주는지
+확인하라:</p>
+<pre><code>p = 0.1
+
+지니불순도(잘못 고를 확률): G = 1 - p^2 - (1-p)^2 = 1 - __^2 - __^2 = ______
+엔트로피(비트 수):           H = -[p log2 p + (1-p) log2(1-p)]
+                           = -[0.1 * log2(0.1) + 0.9 * log2(0.9)]
+                           = -[0.1 * ____ + 0.9 * ____] = ______
+(힌트: log2(0.1) ≈ -3.322,  log2(0.9) ≈ -0.152)
+</code></pre>
+<p>(정답을 미리 말해주지 않지만, 문제 2의 <code>p=0.9</code> 케이스와 <strong>대칭</strong>이므로
+같은 수치가 나와야 한다.)</p>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-randomforest">
+<p>Breiman, L. (2001). “Random Forests.” <em>Machine Learning</em> 45(1), 5–32. — 랜덤 포레스트의 원 논문. 배깅 + 특징 무작위화(각 분기에서 무작위 특징 하위집합)의 조합을 제안했다. <a href="#fr-randomforest-1">↩</a></p>
+</li>
+<li id="footnote-gbdt">
+<p>Friedman, J. (2001). “Greedy Function Approximation: A Gradient Boosting Machine.” Annals of Statistics 29(5), 1189–1232. — 그래디언트 부스팅(GBDT)의 원 논문. <a href="#fr-gbdt-1">↩</a></p>
+</li>
+<li id="footnote-shap">
+<p>Lundberg, S. M., Lee, S.-I. (2017). “A Unified Approach to Interpreting Model Predictions.” NeurIPS (NIPS) 2017. arXiv:1705.07874. — SHAP(Shapley Additive exPlanations)의 원 논문. <a href="#fr-shap-1">↩</a></p>
+</li>
+<li id="footnote-sklearn">
+<p>Pedregosa, F. et al. (2011). “Scikit-learn: Machine Learning in Python.” Journal of Machine Learning Research 12(2011) 2825–2830. arXiv:1201.0490. — 이 장 실습에서 쓰는 <code>DecisionTreeClassifier</code>, <code>export_text</code>, <code>load_breast_cancer</code> 등 트리 관련 API를 제공하는 scikit-learn 라이브러리의 원 논문. <a href="#fr-sklearn-1">↩</a></p>
+</li>
+<li id="footnote-breast_cancer">
+<p>scikit-learn <code>load_breast_cancer</code> 데이터셋 — 위스콘신 진단 유방암(Wisconsin Diagnostic Breast Cancer, WDBC)의 고전 데이터로, 유방 종양 세포 핵의 30개 수치 특징과 양성/악성 이분 라벨 569개. <a href="#fr-breast_cancer-1">↩</a></p>
+</li>
+<li id="footnote-cs229">
+<p>더 깊이 보려면: Stanford CS229: Machine Learning, Lecture Notes. https://cs229.stanford.edu/main_notes.pdf — 이 절의 결정 트리(지니불순도, 정보이득, 탐욕스러운 분기, 가지치기)는 CS229 강의 노트의 Decision Trees 단원과 겹친다. <a href="#fr-cs229-1">↩</a></p>
+</li>
+</ol>
+
+                    <p class="notice" style="margin:2.5rem auto 1rem;padding:0 1rem;max-width:60rem;font-size:.85rem;color:#777;text-align:center">© 2026 한수민. 개인 학습용으로 자유롭게 볼 수 있습니다. 수업이나 연수에 쓰거나 수정, 재배포하려면 먼저 연락해 주세요. 연락처: <a href="mailto:suminhan@ksa.kaist.ac.kr">suminhan@ksa.kaist.ac.kr</a></p></main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../ml1/chapter07.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../ml1/chapter07/2.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../ml1/chapter07.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../ml1/chapter07/2.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../../theme/lang-switch-4a10d7d3.js"></script>
+        <script src="../../theme/mathjax-v3-c5c63ed7.js"></script>
+        <script src="../../theme/image-captions-f878391c.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

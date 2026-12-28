@@ -1,0 +1,490 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>CNN Basics &amp; Applications - Machine Learning 1/2 (English)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="KSA Machine Learning 1/2 Textbook — English Edition">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/custom-e394b678.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-1f5dea89.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-5338eca1.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Machine Learning 1/2 (English)</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/SuminHan/book-ml" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-10-cnn-basics--applications"><a class="header" href="#chapter-10-cnn-basics--applications">Chapter 10. CNN Basics &amp; Applications</a></h1>
+<p>In 1959, neurophysiologists David Hubel and Torsten Wiesel ran an experiment
+where they implanted electrodes in a cat’s visual cortex and showed it
+various visual stimuli. They found that certain neurons respond not to the
+<strong>whole</strong> screen, but only to a specific line orientation within a tiny
+region (a receptive field) — meaning the brain doesn’t look at an image as
+a whole, but stacks layers of neurons that each detect small local
+patterns, combining them into increasingly complex patterns (lines →
+edges → shapes → objects). This discovery, via Kunihiko Fukushima’s
+Neocognitron in the 1980s, became the direct inspiration for what is now
+the <strong>Convolutional Neural Network (CNN)</strong>. This chapter covers the
+convolution operation itself (the first half) together with how it gets
+reused and extended in practice (the second half).</p>
+<h2 id="101-why-you-shouldnt-feed-images-to-an-mlp"><a class="header" href="#101-why-you-shouldnt-feed-images-to-an-mlp">10.1 Why You Shouldn’t Feed Images to an MLP</a></h2>
+<p>To feed an image into the Multi-Layer Perceptron (MLP) from Chapter 9, you’d
+have to flatten every pixel into one long vector. A 200×200 grayscale image
+alone gives 40,000 inputs, and if the first hidden layer has 1000 neurons,
+that’s already 40 million weights just for that connection — and this
+approach doesn’t exploit the fact that “a cat is still a cat whether it’s
+in the top-left or bottom-right of the photo” at all. Shift a single pixel
+and the whole thing is treated as a completely different input.</p>
+<h2 id="102-convolution-reusing-a-small-filter-across-the-whole-image"><a class="header" href="#102-convolution-reusing-a-small-filter-across-the-whole-image">10.2 Convolution: Reusing a Small Filter Across the Whole Image</a></h2>
+<p>CNN’s core idea is the same thing Hubel and Wiesel discovered: instead of
+looking at the <strong>entire</strong> image at once, slide a small filter (e.g. 3×3)
+across the whole image, reusing it <strong>identically</strong> everywhere. A \(k
+\times k\) filter (kernel) slides over the input, and at each position
+computes the sum of elementwise products with the overlapping region:</p>
+<pre><code class="language-python">def conv2d(image, kernel):
+    img_h, img_w = len(image), len(image[0])
+    k = len(kernel)
+    out_h, out_w = img_h - k + 1, img_w - k + 1
+    output = [[0.0] * out_w for _ in range(out_h)]
+    for i in range(out_h):
+        for j in range(out_w):
+            total = 0.0
+            for di in range(k):
+                for dj in range(k):
+                    total += image[i+di][j+dj] * kernel[di][dj]
+            output[i][j] = total
+    return output
+</code></pre>
+<p>Each filter is <strong>trained</strong> to respond strongly to a particular pattern
+(vertical lines, edges, etc.) — the filter’s values themselves are the
+parameters being learned. An “edge-detecting filter” needs to detect edges
+the same way no matter where it is in the image, so there’s no need to
+learn separate weights for each position — this reuse (<strong>parameter
+sharing</strong>) is why CNNs can handle much larger images with far fewer
+parameters than an MLP.</p>
+<h2 id="103-the-output-size-formula"><a class="header" href="#103-the-output-size-formula">10.3 The Output Size Formula</a></h2>
+<p>For an input of size \(n \times n\), filter size \(k \times k\),
+padding \(p\) (the number of zero pixels added around the input’s edge),
+and stride \(s\) (how many cells the filter moves each step), the output
+size is:</p>
+<p>\[n_{\text{out}} = \left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1\]</p>
+<p>Example: with \(n=28, k=3, p=0, s=1\), \(n_{\text{out}} = 28-3+1 = 26\).
+Without padding, the image shrinks a little every time a filter passes
+over it — setting \(p = (k-1)/2\) (<strong>“same” padding</strong>) keeps the output
+the same size as the input.</p>
+<h2 id="104-counting-parameters-and-computation"><a class="header" href="#104-counting-parameters-and-computation">10.4 Counting Parameters and Computation</a></h2>
+<p>For a convolutional layer with \(C_{\text{in}}\) input channels,
+\(C_{\text{out}}\) output channels (i.e., filters), and filter size
+\(k \times k\), the number of parameters (including bias) is:</p>
+<p>\[\text{params} = (k \times k \times C_{\text{in}} + 1) \times C_{\text{out}}\]</p>
+<p>Comparing this to a fully-connected layer of the same size makes the
+efficiency of CNNs obvious. Example: for a 32×32×3 image, a convolutional
+layer with a 3×3 filter and 16 output channels uses only
+\((3 \times 3 \times 3 + 1) \times 16 = 448\) parameters. Connecting the
+same input to a fully-connected layer (assuming 32×32×16 output neurons
+too) would need millions.</p>
+<p><strong>Computation (FLOPs) is a different question from parameter count</strong>:
+parameter count measures “how many numbers do we need to store,” while the
+actual computational cost (speed) is measured by “how many
+multiply-accumulate operations happen.” Computing one output position, one
+channel, takes \(k \times k \times C_{\text{in}}\) multiplications, and
+this repeats for every output position (\(n_{\text{out}} \times
+n_{\text{out}}\) of them) and every filter (\(C_{\text{out}}\) of them):</p>
+<p>\[\text{FLOPs} \approx n_{\text{out}}^2 \times C_{\text{out}} \times (k
+\times k \times C_{\text{in}})\]</p>
+<p>This looks almost identical to the parameter-count formula, but <strong>it has an
+extra factor of \(n_{\text{out}}^2\) that the parameter count doesn’t</strong> —
+the same filter (the same parameters) gets reused at every output position,
+which is why parameters stay few, but the actual computation repeats once
+per position.</p>
+<p>Example: apply a single 3×3 filter (\(C_{\text{out}}=1\), no padding,
+stride 1) to a 224×224 grayscale image (\(C_{\text{in}}=1\)). Then
+\(n_{\text{out}}=224-3+1=222\), and:</p>
+<p>\[\text{FLOPs} = 222^2 \times 1 \times (3\times3\times1) = 49{,}284
+\times 9 = 443{,}556\]</p>
+<p>About 440,000 multiply-accumulate operations. Real CNNs use dozens to
+hundreds of filters, not just one — bump the same input up to 64 filters
+(\(C_{\text{out}}=64\)) and computation scales up by exactly 64×, to about
+28.39 million. <strong>Adding more kernels (filters) scales parameter count and
+computation in exact proportion.</strong> Real CNNs stack dozens to hundreds of
+such convolutional layers, which is why total computation is tracked just
+as closely as parameter count when designing a model.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../images/ch09_cnn_structure.svg" alt="How spatial size (width×height) shrinks and channel count (depth) grows across convolutions — visualizing the exact network from Section 10.4’s exercise (32×32×3 → Conv5×5,6 → Pool2×2 → Conv5×5,16)"><span class="img-wrapper"><img src="../images/ch09_cnn_structure.svg" alt="How spatial size (width×height) shrinks and channel count (depth) grows across convolutions — visualizing the exact network from Section 10.4’s exercise (32×32×3 → Conv5×5,6 → Pool2×2 → Conv5×5,16)"></span></label></p>
+<h2 id="105-pooling"><a class="header" href="#105-pooling">10.5 Pooling</a></h2>
+<p>After convolution, a pooling layer usually reduces the spatial size.
+<strong>Max pooling</strong> keeps only the maximum value from each \(2\times2\)
+region — if a feature shifts by a pixel or two, the same maximum is likely
+to still be picked, creating features that are insensitive to small shifts
+(translation-invariant). Pooling has no trainable parameters — it’s a pure
+downsampling operation.</p>
+<h2 id="106-the-typical-cnn-structure"><a class="header" href="#106-the-typical-cnn-structure">10.6 The Typical CNN Structure</a></h2>
+<p>Stack <code>[convolution → activation (ReLU) → pooling]</code> several times, shrinking
+spatial size while growing the number of channels (features), then finish
+with one or two fully-connected layers to produce the classification
+output. Shallow layers learn to detect low-level patterns like lines and
+edges, while deeper layers learn increasingly high-level patterns like
+eyes, noses, and wheels — the same hierarchical structure, from simple
+cells to complex cells, that Hubel and Wiesel observed.</p>
+<h2 id="107-transfer-learning-not-starting-from-scratch"><a class="header" href="#107-transfer-learning-not-starting-from-scratch">10.7 Transfer Learning: Not Starting From Scratch</a></h2>
+<p>From here on, we cover how the convolutional structure above gets reused
+and extended in practice. The early layers of a CNN pretrained on a large
+dataset like ImageNet (millions of images) have learned to detect very
+general patterns — lines, edges, textures — closer to “the ability to see
+an image” than “the ability to tell cats apart.” <strong>Transfer learning</strong>
+reuses these pretrained early layers as-is, and only retrains the last few
+layers (or just the final classification layer) for the new problem:</p>
+<ul>
+<li><strong>Feature extraction</strong>: freeze all the pretrained layers’ weights, and
+train only the final classification layer. Especially useful when data is
+scarce — there are far fewer new parameters to learn.</li>
+<li><strong>Fine-tuning</strong>: use the pretrained weights only as a starting point, and
+continue training the whole network (or the later layers) at a low
+learning rate. Tends to outperform feature extraction once you have a
+reasonable amount of new data.</li>
+</ul>
+<p><strong>Why this works</strong>: Chapter 6 taught us that regularization “reduces
+variance by making the model less flexible.” Transfer learning has a
+similar effect — instead of starting from a random initialization, you
+start from an already-validated good starting point, so you can train
+without overfitting even on much less data.</p>
+<h2 id="108-beyond-classification-detection-and-segmentation"><a class="header" href="#108-beyond-classification-detection-and-segmentation">10.8 Beyond Classification: Detection and Segmentation</a></h2>
+<p>So far our CNNs have only answered “what class is the entire image” —
+classification. Real problems often demand a more fine-grained answer:</p>
+<ul>
+<li><strong>Object Detection</strong>: “where are the objects in this image, and what are
+they” — predicting each object’s location as a bounding box along with
+its class.</li>
+<li><strong>Semantic Segmentation</strong>: “what class does each pixel belong to” —
+producing output the same size as the input image, with a class label
+attached to every pixel (used in self-driving cars to tell “this pixel is
+road/pedestrian/vehicle,” for example).</li>
+</ul>
+<p>Both problems still use Section 10.2’s convolution and 10.5’s pooling as
+their basic ingredients, but add structure to change the shape of the
+output (e.g., in segmentation, layers that expand the spatial size back to
+the original resolution) — the detailed architecture is beyond this
+semester’s scope, but the underlying principle — “attach a different output
+head on top of the features convolution extracts, and you can change the
+problem” — is worth remembering.</p>
+<h2 id="109-resnet-and-skip-connections-stacking-deeper"><a class="header" href="#109-resnet-and-skip-connections-stacking-deeper">10.9 ResNet and Skip Connections: Stacking Deeper</a></h2>
+<p>In 2015, Kaiming He and colleagues at Microsoft noticed something odd —
+stacking a CNN deeper was supposed to keep improving performance, but past
+a certain point, it got <strong>worse</strong> instead. This wasn’t ordinary overfitting
+(even training performance got worse) — adding more layers meant the
+gradient couldn’t fully get through, so the deep layers effectively stopped
+learning (Chapter 9’s vanishing gradient problem, resurfacing in CNNs).
+Their solution, <strong>ResNet</strong> (Residual Network), was remarkably simple, and
+it became a basic ingredient in nearly every large CNN and Transformer
+architecture used today.</p>
+<p>The <strong>skip connection</strong> (or residual connection) cuts a shortcut through
+that chain of multiplication — instead of a block’s output being just
+\(F(x)\), it’s defined as the input added back in: \(y = F(x) + x\):</p>
+<pre><code class="language-python">def residual_block(x, F):
+    # F: a function made of a few convolutional layers (e.g., Conv-ReLU-Conv)
+    return [F(x)[i] + x[i] for i in range(len(x))]  # F(x) + x
+</code></pre>
+<p><strong>Why this keeps the gradient alive</strong> (intuition): differentiating
+\(y=F(x)+x\) with respect to \(x\) gives \(\frac{\partial y}{\partial
+x} = \frac{\partial F}{\partial x} + 1\). Even if
+\(\frac{\partial F}{\partial x}\) shrinks toward zero (vanishing
+gradient) in Chapter 9’s chain of products \(\prod_l \sigma’(z_l) \cdot
+W_l\), <strong>the added “+1” term guarantees a path along which the gradient
+stays at least 1</strong> as it passes through — a shortcut that skips over the
+input and flows straight to later layers unchanged. This idea is what
+made it possible to train CNNs over 100 layers deep, and it shows up
+(in a different form) in the Transformer architecture we’ll cover in
+Chapter 12.</p>
+<p><strong>A CNN implements a single insight — that an image’s local patterns can be
+reused regardless of position — through a single operation: convolution.
+Transfer learning, detection, segmentation, and ResNet all solve different
+problems, but they’re all built on top of that ingredient, answering “how
+do we reuse, recombine, or stabilize it?”</strong></p>
+<hr>
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<p><strong>1. (Coding)</strong> Complete <code>conv2d</code> above and the following <code>max_pool</code> (key
+lines left blank):</p>
+<pre><code class="language-python">def max_pool(feature_map, pool_size):
+    # ADD ADDITIONAL CODE HERE!!
+
+fm = [[1,3,2,4],
+      [5,6,7,8],
+      [9,1,2,3],
+      [4,5,6,7]]
+print(max_pool(fm, 2))  # [[6,8],[9,7]]
+</code></pre>
+<p><strong>2. (Coding)</strong> Complete <code>residual_block</code> above, and
+<code>transfer_learning_predict</code>, which mimics “a frozen feature extractor plus
+a newly-trained classification layer” (key lines left blank):</p>
+<pre><code class="language-python">def residual_block(x, F):
+    # ADD ADDITIONAL CODE HERE!!
+    # compute F(x), then add it elementwise to x and return
+
+def transfer_learning_predict(x, frozen_features_fn, new_w, new_b):
+    # ADD ADDITIONAL CODE HERE!!
+    # extract features via frozen_features_fn(x) (no weight updates),
+    # then compute new_w . features + new_b as the new classification result
+
+features_fn = lambda x: [x[0]+x[1], x[0]-x[1]]  # a fixed (pretrained) feature extractor
+print(transfer_learning_predict([3, 1], features_fn, new_w=[2, 1], new_b=0.5))
+# features = [4, 2], prediction = 2*4 + 1*2 + 0.5 = 10.5
+</code></pre>
+<p><strong>3. (Conceptual)</strong> (a) Holding the input size and filter size fixed,
+explain using the output-size formula how the output size and computation
+(FLOPs) change if you increase the stride \(s\) from 1 to 2. (b) When
+the new problem’s data is very scarce versus fairly plentiful (though not
+as much as the pretraining data), explain with reasons which of feature
+extraction or fine-tuning would be the better choice in each case.</p>
+<p><strong>4. (Hand derivation, Tier A — free derivation)</strong> For an input of size
+\(n \times n\), filter size \(k \times k\), padding \(p\), and stride
+\(s\), derive the output size formula</p>
+<p>\[n_{\text{out}} = \left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1\]</p>
+<p>by directly counting the number of positions a filter can occupy on the
+image. (Hint: after padding, the effective input size is \(n+2p\). Count
+how many hops of size \(s\) are needed for the filter to move from one
+end to the other.)</p>
+<p>Then compute the output size, parameter count, and computation (FLOPs) at
+each layer of the following CNN — input: 32×32×3, Layer 1: 5×5 filter, 6
+output channels, padding 0, stride 1. Layer 2 (pooling): 2×2 max pooling
+(no parameters or FLOPs to compute). Layer 3: 5×5 filter, 16 output
+channels, padding 0, stride 1.</p>
+<p><strong>5. (Hand derivation, Tier B — hints provided)</strong> For a neural network made
+of \(L\) residual blocks stacked with skip connections, show that the
+gradient of the final output \(x_L\) with respect to the first block’s
+input \(x_0\), \(\frac{\partial x_L}{\partial x_0}\), contains “a term
+that’s at least 1.”</p>
+<p><strong>Hint</strong>: let each block be \(x_{l} = F_l(x_{l-1}) + x_{l-1}\). By the
+chain rule, \(\frac{\partial x_L}{\partial x_0} = \prod_{l=1}^L
+\frac{\partial x_l}{\partial x_{l-1}}\), and each factor is
+\(\frac{\partial x_l}{\partial x_{l-1}} = \frac{\partial F_l}{\partial
+x_{l-1}} + 1\). Expanding this product (every term in the expansion is
+either “1” or “a term involving \(\partial F_l/\partial x_{l-1}\)”),
+show that <strong>the single term formed by picking “1” from every block</strong>
+survives the product exactly equal to 1. Compare this to Chapter 9’s
+\(\prod_l \sigma’(z_l)\cdot W_l\) (without skip connections), and explain
+in one paragraph why this “+1” term fundamentally prevents vanishing
+gradients.</p>
+
+                    <p class="notice" style="margin:2.5rem auto 1rem;padding:0 1rem;max-width:60rem;font-size:.85rem;color:#777;text-align:center">© 2026 한수민. 개인 학습용으로 자유롭게 볼 수 있습니다. 수업이나 연수에 쓰거나 수정, 재배포하려면 먼저 연락해 주세요. 연락처: <a href="mailto:suminhan@ksa.kaist.ac.kr">suminhan@ksa.kaist.ac.kr</a></p></main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../ml1/chapter09.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../ml1/chapter11.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../ml1/chapter09.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../ml1/chapter11.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../theme/lang-switch-a3581242.js"></script>
+        <script src="../theme/mathjax-v3-f54fc4b8.js"></script>
+        <script src="../theme/image-captions-e6cdeb6e.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

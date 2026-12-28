@@ -1,0 +1,482 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Tree-Based Models: Decision Trees to GBDT - Machine Learning 1/2 (English)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="KSA Machine Learning 1/2 Textbook — English Edition">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/custom-e394b678.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-1f5dea89.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-5338eca1.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Machine Learning 1/2 (English)</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/SuminHan/book-ml" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-7-tree-based-models-decision-trees-to-gbdt"><a class="header" href="#chapter-7-tree-based-models-decision-trees-to-gbdt">Chapter 7. Tree-Based Models: Decision Trees to GBDT</a></h1>
+<p>“Is it an animal? Does it walk on four legs? Does it meow?” — the game of 20
+Questions works because, if you pick your yes/no questions well, you can
+narrow down almost any answer within twenty tries. A <strong>Decision Tree</strong>
+translates this game directly into an algorithm. Meanwhile, in the United
+States, when a bank denies a loan, the law (the Equal Credit Opportunity
+Act) requires it to give the applicant a <strong>specific reason</strong>. A single
+tree makes that easy — just read off the questions from root to leaf — but
+if the model is <strong>GBDT</strong>, hundreds of trees combined, accuracy goes up
+while answering “why” gets much harder. This chapter starts with a single
+tree and builds up through two ways of combining many trees (random
+forests, GBDT) to the method that wins back the explainability that costs
+(SHAP).</p>
+<h2 id="71-the-structure-of-a-decision-tree"><a class="header" href="#71-the-structure-of-a-decision-tree">7.1 The Structure of a Decision Tree</a></h2>
+<p>Each internal node is a question (e.g., “\(x_2 &gt; 5\)?”), and each leaf
+node is a prediction. To predict, start at the root and descend to a leaf by
+answering each question along the way.</p>
+<h2 id="72-what-makes-a-good-question-gini-impurity"><a class="header" href="#72-what-makes-a-good-question-gini-impurity">7.2 What Makes a “Good” Question: Gini Impurity</a></h2>
+<p>A good 20-Questions player doesn’t ask just any question — asking something
+like “is it alive?” that splits the possible answers roughly in half yields
+the most information. <strong>Gini Impurity</strong> measures how “mixed” the data in a
+node is. With \(K\) classes and class \(k\) making up a fraction
+\(p_k\):</p>
+<p>\[G = 1 - \sum_{k=1}^K p_k^2\]</p>
+<p>If a node is pure (all one class, so \(p_k=1\) for one \(k\) and 0 for
+the rest), \(G=0\) — the best case. If the classes are evenly split
+(\(K=2\), \(p_1=p_2=0.5\)), \(G = 1 - 0.25 - 0.25 = 0.5\) — the worst
+case (maximum) for binary classification.</p>
+<h2 id="73-information-gain"><a class="header" href="#73-information-gain">7.3 Information Gain</a></h2>
+<p>First, define <strong>entropy</strong> (already introduced via Shannon’s information
+theory in Chapter 2.6):</p>
+<p>\[H = -\sum_{k=1}^K p_k \log_2 p_k\]</p>
+<p>Like Gini impurity, this is small (0) when pure and large when mixed. If a
+question splits a node into left (\(L\)) and right (\(R\)) children,
+<strong>information gain</strong> is “entropy before the split, minus the (weighted
+average) entropy after”:</p>
+<p>\[\text{IG} = H(\text{parent}) - \left(\frac{|L|}{|L|+|R|}H(L) +
+\frac{|R|}{|L|+|R|}H(R)\right)\]</p>
+<p>The larger the information gain, the better that question split the data.
+When building a decision tree, at every step we choose <strong>whichever question
+gives the largest information gain (or Gini impurity reduction)</strong> — this is
+the algorithmic version of “ask the question that narrows things down the
+most” from 20 Questions.</p>
+<pre><code class="language-python">import math
+
+def gini(labels):
+    n = len(labels)
+    if n == 0:
+        return 0
+    counts = {}
+    for l in labels:
+        counts[l] = counts.get(l, 0) + 1
+    return 1 - sum((c / n) ** 2 for c in counts.values())
+
+def entropy(labels):
+    n = len(labels)
+    if n == 0:
+        return 0
+    counts = {}
+    for l in labels:
+        counts[l] = counts.get(l, 0) + 1
+    return -sum((c / n) * math.log2(c / n) for c in counts.values())
+
+def information_gain(parent_labels, left_labels, right_labels):
+    n = len(parent_labels)
+    weighted_child = (len(left_labels) / n) * entropy(left_labels) + \
+                      (len(right_labels) / n) * entropy(right_labels)
+    return entropy(parent_labels) - weighted_child
+</code></pre>
+<h2 id="74-when-to-stop-splitting"><a class="header" href="#74-when-to-stop-splitting">7.4 When to Stop Splitting</a></h2>
+<p>If you let a tree grow fully, it keeps splitting until every leaf is
+perfectly pure — the training data is matched 100%, but the resulting tree
+is fragile (overfit) on new data. In practice, tree size is limited with
+<strong>stopping criteria</strong> like maximum depth or a minimum number of samples per
+leaf, or the fully-grown tree is trimmed back afterward by removing
+unnecessary branches (<strong>pruning</strong> — the same goal as Chapter 6’s
+regularization, applied to the shape of a tree instead of a weight vector).</p>
+<h2 id="75-from-one-tree-to-a-forest-random-forests"><a class="header" href="#75-from-one-tree-to-a-forest-random-forests">7.5 From One Tree to a Forest: Random Forests</a></h2>
+<p>A single tree can easily memorize the training data perfectly (overfitting).
+The idea behind a <strong>Random Forest</strong> is simple: build many trees that each
+differ slightly from one another, and predict by majority vote across them.
+Two sources of randomness are added:</p>
+<ol>
+<li><strong>Bagging (Bootstrap Aggregating)</strong>: each tree is trained on a
+same-sized dataset drawn with replacement from the original data — so
+every tree sees slightly different data.</li>
+<li><strong>Feature randomization</strong>: at each split, instead of considering all
+features, only a randomly chosen subset is considered for the best
+question.</li>
+</ol>
+<p>These two sources of randomness make the trees less like one another, so
+that when you take the majority vote (or average), each individual tree’s
+overfitting tendencies tend to cancel out — the same principle behind why
+the average of “100 experts who all make the exact same mistakes” is far
+less reliable than the average of “100 experts who each make different
+mistakes.”</p>
+<h2 id="76-making-trees-stronger-gbdt"><a class="header" href="#76-making-trees-stronger-gbdt">7.6 Making Trees Stronger: GBDT</a></h2>
+<p>Random forest builds many trees <strong>independently</strong> and combines them by
+majority vote. <strong>GBDT</strong> (Gradient Boosted Decision Trees) takes a
+different strategy: trees are added one at a time, <strong>sequentially</strong>, and
+each new tree targets whatever the predictions so far have gotten wrong
+(the <strong>residual</strong>).</p>
+<p>Goal: sequentially add \(T\) trees \(f_1, \ldots, f_T\) to build the
+prediction \(F_T(x) = \sum_{t=1}^T f_t(x)\). When training the \(t\)-th
+tree, we treat the <strong>residual</strong> of the predictions accumulated so far,
+\(r^{(i)} = y^{(i)} - F_{t-1}(x^{(i)})\), as the new target, and train a
+tree to predict that residual:</p>
+<pre><code class="language-python">def gbdt_fit(X, y, n_trees, learning_rate):
+    trees = []
+    predictions = [0.0] * len(y)  # F_0(x) = 0
+    for t in range(n_trees):
+        residuals = [y[i] - predictions[i] for i in range(len(y))]
+        tree = fit_single_tree(X, residuals)  # train one tree on the residuals
+        trees.append(tree)
+        for i in range(len(y)):
+            predictions[i] += learning_rate * tree.predict(X[i])
+    return trees
+</code></pre>
+<p>The <code>learning_rate</code> (shrinkage) deliberately shrinks each tree’s
+contribution, so no single tree overfits and the trees instead learn
+gradually, splitting the work among many — a role similar to Chapter 2’s
+gradient descent learning rate. In fact, this process of “taking small
+steps toward the residual” can be viewed as gradient descent in function
+space (hence the name <strong>gradient</strong> boosting). XGBoost and LightGBM are
+libraries that push this idea to an extreme level of practical
+optimization, and they remain among the most frequent winners of tabular
+data competitions (Kaggle and similar) to this day.</p>
+<p>If \(F_{t-1}\) is already doing reasonably well, the remaining error (the
+residual) is smaller than the original \(y\). If the new tree reduces that
+smaller error further, the overall prediction \(F_t = F_{t-1} + \eta f_t\)
+has an error that’s one notch smaller still. In theory, the training error
+keeps decreasing the more trees you add — but in practice, you have to stop
+once validation performance starts getting worse (overfitting, or “early
+stopping” — the same validation-data principle from Chapter 6).</p>
+<h2 id="77-the-problem-of-being-accurate-but-unexplainable"><a class="header" href="#77-the-problem-of-being-accurate-but-unexplainable">7.7 The Problem of Being Accurate but Unexplainable</a></h2>
+<p>GBDT is powerful, but with hundreds of trees intertwined, it’s hard to know
+which features contributed how much to any one prediction. <strong>SHAP</strong>
+(SHapley Additive exPlanations) borrows the <strong>Shapley value</strong> from game
+theory — the answer to “when several people collaborate on an outcome, how
+should the credit be fairly split among them?” — and uses it to decompose a
+single model prediction precisely into “how much each feature contributed.”</p>
+<h2 id="78-shap-decomposing-one-prediction-feature-by-feature"><a class="header" href="#78-shap-decomposing-one-prediction-feature-by-feature">7.8 SHAP: Decomposing One Prediction Feature by Feature</a></h2>
+<p>The original Shapley value answers: “when several players participate in a
+cooperative game, what is each player’s fair share?” — averaged over every
+possible order in which players could join, based on the value each one
+adds upon joining.</p>
+<p>SHAP applies this by replacing “players” with “features”: the SHAP value
+\(\phi_j\) of feature \(j\) is the average, over every possible order in
+which features are added one by one, of “how much the prediction changed
+when feature \(j\) was added.” The key property (<strong>additivity</strong>):</p>
+<p>\[f(x) = \phi_0 + \sum_{j=1}^n \phi_j\]</p>
+<p>Here \(\phi_0\) is the baseline (the average prediction over the whole
+dataset), and \(\phi_j\) is how much feature \(j\) pushed the prediction
+up (positive) or down (negative) from that baseline. SHAP’s core guarantee
+is that the sum of all \(\phi_j\) for one prediction is exactly equal to
+the difference between the actual prediction and the baseline — giving an
+exact-sum decomposition like “why was this loan denied: credit score
+contributed -0.3, income contributed +0.1, …”</p>
+<p><strong>A small example</strong>: with only 2 features (\(A, B\)), there are only two
+possible orderings, \(A \to B\) and \(B \to A\):</p>
+<p>\[\phi_A = \frac{1}{2}\left[\big(f({A})-f({})\big) +
+\big(f({A,B})-f({B})\big)\right]\]</p>
+<p>As the number of features grows, the number of possible orderings explodes
+as \(n!\), so actual SHAP libraries approximate this average quickly via
+sampling.</p>
+<p><strong>A decision tree is simultaneously a tree of human-readable rules
+(if-then) and an algorithm whose “how good is this split” can be measured
+exactly with a formula. Combining many trees (random forest, GBDT) raises
+accuracy at the cost of that readability — SHAP is an attempt to win that
+explainability back, using a completely different tool: game theory.</strong></p>
+<hr>
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<p><strong>1. (Coding)</strong> Complete <code>gini</code> and <code>best_split</code> below (key lines left
+blank):</p>
+<pre><code class="language-python">def gini(labels):
+    # ADD ADDITIONAL CODE HERE!!
+
+def weighted_gini(left_labels, right_labels):
+    # ADD ADDITIONAL CODE HERE!!
+    # Gini impurity weighted by left/right node sizes
+
+def best_split(X, y, feature_idx):
+    best_threshold, best_gain = None, -1
+    parent_gini = gini(y)
+    for threshold in sorted(set(row[feature_idx] for row in X)):
+        left_y = [y[i] for i in range(len(X)) if X[i][feature_idx] &lt;= threshold]
+        right_y = [y[i] for i in range(len(X)) if X[i][feature_idx] &gt; threshold]
+        if not left_y or not right_y:
+            continue
+        gain = parent_gini - weighted_gini(left_y, right_y)
+        if gain &gt; best_gain:
+            best_threshold, best_gain = threshold, gain
+    return best_threshold, best_gain
+
+X = [[2.0],[3.0],[4.0],[7.0],[8.0],[9.0]]
+y = ["A","A","A","B","B","B"]
+print(best_split(X, y, 0))  # (4.0, 1.0) -- splits perfectly
+</code></pre>
+<p><strong>2. (Coding)</strong> Given a decision-stump function <code>fit_stump</code> (a depth-1
+tree), complete <code>gbdt_fit</code> below (key lines left blank):</p>
+<pre><code class="language-python">def gbdt_fit(X, y, n_trees, learning_rate):
+    trees = []
+    predictions = [0.0] * len(y)
+    for t in range(n_trees):
+        # ADD ADDITIONAL CODE HERE!!
+        # 1. compute residuals = y - predictions
+        # 2. train one tree via fit_stump(X, residuals)
+        # 3. accumulate predictions += learning_rate * tree's prediction
+
+    return trees
+</code></pre>
+<p><strong>3. (Conceptual)</strong> Random forest (independent, parallel trees) and GBDT
+(sequential trees) are both ensembles of “many combined trees,” but they
+train in opposite ways. Which one would be more vulnerable to noisy
+(mislabeled) data, and why? (Hint: think about the fact that GBDT keeps
+chasing the residual.)</p>
+<p><strong>4. (Hand derivation, Tier A — free derivation)</strong> Consider 8 samples:
+classes <code>[A,A,A,A,B,B,B,B]</code>, feature values \(x\) = <code>[1,2,3,4,5,6,7,8]</code>.</p>
+<p>Compute the Gini impurity of all 8 by hand, then compute the information
+gain (Gini impurity reduction) of the split at \(x \le 4\) vs. \(x &gt; 4\)
+(threshold=4). Compare it against the information gain of splitting at
+threshold=2 (left: <code>[A,A]</code>, right: <code>[A,A,B,B,B,B]</code>) — which split does a
+better job of separating the data? Confirm your result matches the output
+of <code>best_split(X, y, 0)</code> from Exercise 1.</p>
+<p><strong>5. (Hand derivation, Tier C — fallback prepared)</strong> A toy model with 2
+features (\(A, B\)) has the prediction function \(f(S)\):</p>
+<p>\[f({}) = 10, \quad f({A}) = 16, \quad f({B}) = 13, \quad f({A,B}) = 20\]</p>
+<p>Find the marginal contribution of each feature for both possible orderings
+(\(A \to B\), \(B \to A\)), and compute \(\phi_A\) and \(\phi_B\).
+Verify that \(\phi_0 + \phi_A + \phi_B = f({A,B})\) holds exactly.</p>
+<p><strong>Fill-in-the-blank fallback version</strong> (if free derivation is too
+difficult):</p>
+<pre><code>Order A -&gt; B: A's marginal contribution = f({A}) - f({}) = 16 - 10 = ______________
+              B's marginal contribution = f({A,B}) - f({A}) = 20 - 16 = ______________
+Order B -&gt; A: B's marginal contribution = f({B}) - f({}) = 13 - 10 = ______________
+              A's marginal contribution = f({A,B}) - f({B}) = 20 - 13 = ______________
+
+phi_A = (A's contribution in A-&gt;B + A's contribution in B-&gt;A) / 2 = ______________
+phi_B = (B's contribution in A-&gt;B + B's contribution in B-&gt;A) / 2 = ______________
+Check: phi_0 + phi_A + phi_B = f({}) + phi_A + phi_B = ______________ (should equal 20)
+</code></pre>
+
+                    <p class="notice" style="margin:2.5rem auto 1rem;padding:0 1rem;max-width:60rem;font-size:.85rem;color:#777;text-align:center">© 2026 한수민. 개인 학습용으로 자유롭게 볼 수 있습니다. 수업이나 연수에 쓰거나 수정, 재배포하려면 먼저 연락해 주세요. 연락처: <a href="mailto:suminhan@ksa.kaist.ac.kr">suminhan@ksa.kaist.ac.kr</a></p></main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../ml1/chapter06.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../ml1/chapter08.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../ml1/chapter06.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../ml1/chapter08.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../theme/lang-switch-a3581242.js"></script>
+        <script src="../theme/mathjax-v3-f54fc4b8.js"></script>
+        <script src="../theme/image-captions-e6cdeb6e.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

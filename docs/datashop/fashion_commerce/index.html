@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>패션 커머스: 비슷한 옷 추천 · 현실의 데이터</title>
+<meta name="description" content="옷 사진 2만 2천 장. 비슷한 옷을 골라 줄 수 있을까?">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shop.css">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DT1RTEZ926"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "G-DT1RTEZ926");</script>
+<script data-goatcounter="https://smhanlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- notebooks/datashop/make_shop.py 가 만든다. 고칠 때는 site_pages.py · make_shop.py 를 고치고 다시 실행 -->
+</head>
+<body>
+<div class="wrap">
+<nav class="crumb"><a href="../">← 데이터 목록</a><a href="../worldcup/">데이터 월드컵 하러 가기 →</a></nav>
+<div class="cover"><img src="cover.jpg" alt=""><span class="credit">사진: <a href="https://github.com/SuminHan/book-ml/blob/main/notebooks/datashop/assets/genspark_prompts.md" target="_blank" rel="noopener">AI 생성 이미지</a> · 프롬프트 공개</span></div>
+<div class="hero" style="grid-template-columns: 1fr">
+  <div>
+    <div class="tag"><span class="num">01</span><span>커머스 · 콘텐츠</span></div>
+    <h1>패션 커머스: 비슷한 옷 추천</h1>
+    <div class="chips"><span class="chip">개인화 추천</span><span class="chip">수요예측 · 재고관리</span><span class="chip">고객생애가치</span></div>
+    <p class="teaser-big">옷 사진 2만 2천 장. 비슷한 옷을 골라 줄 수 있을까?</p>
+    <div class="actions"><a class="btn primary" href="https://colab.research.google.com/github/SuminHan/book-ml/blob/main/notebooks/datashop/01_fashion_commerce.ipynb" target="_blank" rel="noopener" onclick="gtag('event', 'notebook_open', {dataset: 'fashion_commerce', how: 'colab'})" data-goatcounter-click="notebook-colab-fashion_commerce">Colab 에서 열기</a><a class="btn ghost" href="01_fashion_commerce.ipynb" download onclick="gtag('event', 'notebook_open', {dataset: 'fashion_commerce', how: 'download'})" data-goatcounter-click="notebook-download-fashion_commerce">노트북 받기 (.ipynb)</a></div>
+  </div>
+</div>
+<section class="block"><h2>어떤 문제인가</h2><div class="blackbox">
+  <div class="io"><b>입력 X</b>상품 사진</div>
+  <div class="model">→ 모델 →<small>추천 (유사도)</small></div>
+  <div class="io"><b>출력 y (기대하는 답)</b>비슷한 상품 5개 (추천)</div>
+</div></section>
+<section class="block"><h2>데이터</h2>
+  <div class="two" style="align-items:center"><div><div class="data-name">Fashion Product Images (Small) · 약 140MB</div><p class="src">Kaggle &#x27;Fashion Product Images&#x27; 의 축소판, Hugging Face ashraq/fashion-product-images-small (첫 묶음 22,036장)</p></div>
+  <img src="thumb.png" alt="패션 커머스: 비슷한 옷 추천 데이터 샘플" style="width:100%;border-radius:10px;border:1px solid var(--line)"></div>
+  <h2 style="margin-top:16px">무작위로 뽑은 몇 줄</h2><div class="scroll"><table class="sample"><thead><tr><th>productDisplayName</th><th>gender</th><th>articleType</th><th>baseColour</th><th>season</th><th>year</th></tr></thead><tbody><tr><td title="Lino Perros Women Blue Sling Bag">Lino Perros Women Blue Sling Bag</td><td title="Women">Women</td><td title="Handbags">Handbags</td><td title="Blue">Blue</td><td title="Summer">Summer</td><td title="2012">2012</td></tr><tr><td title="Puma Men Cell Turin Perf 2 Black Sports Shoes">Puma Men Cell Turin Perf 2 Black Sports Shoes</td><td title="Men">Men</td><td title="Sports Shoes">Sports Shoes</td><td title="Black">Black</td><td title="Summer">Summer</td><td title="2012">2012</td></tr><tr><td title="Arrow Men Blue Striped Shirt">Arrow Men Blue Striped Shirt</td><td title="Men">Men</td><td title="Shirts">Shirts</td><td title="Blue">Blue</td><td title="Summer">Summer</td><td title="2012">2012</td></tr><tr><td title="Myntra Men Viva Las Vegas Red T-shirt">Myntra Men Viva Las Vegas Red T-shirt</td><td title="Men">Men</td><td title="Tshirts">Tshirts</td><td title="Red">Red</td><td title="Summer">Summer</td><td title="2012">2012</td></tr><tr><td title="Spice Art Women Flower Embroidery Black Clutch">Spice Art Women Flower Embroidery Black Clutch</td><td title="Women">Women</td><td title="Clutches">Clutches</td><td title="Black">Black</td><td title="Summer">Summer</td><td title="2015">2015</td></tr><tr><td title="Peter England Men Printed Purple TShirt">Peter England Men Printed Purple TShirt</td><td title="Men">Men</td><td title="Tshirts">Tshirts</td><td title="Purple">Purple</td><td title="Fall">Fall</td><td title="2011">2011</td></tr></tbody></table></div>
+</section>
+<section class="block"><h2>데이터 통계</h2>
+  <div class="stat-head"><div><b>22,036</b><span>줄 (데이터 파일의 줄 수. 문제의 '한 행' 은 아래 예시에서 따로 정한다)</span></div><div><b>10</b><span>열</span></div></div>
+  <div class="scroll"><table class="sample"><thead><tr><th>열</th><th>종류</th><th>빈칸</th><th>고유값 수</th><th>범위 · 대표값</th></tr></thead><tbody><tr><td title="id">id</td><td title="숫자">숫자</td><td title="0">0</td><td title="22,036">22,036</td><td title="1163 ~ 60,000 (평균 29,553.3)">1163 ~ 60,000 (평균 29,553.3)</td></tr><tr><td title="gender">gender</td><td title="글자 · 범주">글자 · 범주</td><td title="0">0</td><td title="5">5</td><td title="가장 흔한 값: Men (50.1%)">가장 흔한 값: Men (50.1%)</td></tr><tr><td title="masterCategory">masterCategory</td><td title="글자 · 범주">글자 · 범주</td><td title="0">0</td><td title="7">7</td><td title="가장 흔한 값: Apparel (48.5%)">가장 흔한 값: Apparel (48.5%)</td></tr><tr><td title="subCategory">subCategory</td><td title="글자 · 범주">글자 · 범주</td><td title="0">0</td><td title="44">44</td><td title="가장 흔한 값: Topwear (34.9%)">가장 흔한 값: Topwear (34.9%)</td></tr><tr><td title="articleType">articleType</td><td title="글자 · 범주">글자 · 범주</td><td title="0">0</td><td title="135">135</td><td title="가장 흔한 값: Tshirts (16.0%)">가장 흔한 값: Tshirts (16.0%)</td></tr><tr><td title="baseColour">baseColour</td><td title="글자 · 범주">글자 · 범주</td><td title="0">0</td><td title="46">46</td><td title="가장 흔한 값: Black (22.2%)">가장 흔한 값: Black (22.2%)</td></tr><tr><td title="season">season</td><td title="글자 · 범주">글자 · 범주</td><td title="0">0</td><td title="4">4</td><td title="가장 흔한 값: Summer (48.6%)">가장 흔한 값: Summer (48.6%)</td></tr><tr><td title="year">year</td><td title="숫자">숫자</td><td title="0">0</td><td title="13">13</td><td title="2007 ~ 2019 (평균 2,012.8)">2007 ~ 2019 (평균 2,012.8)</td></tr><tr><td title="usage">usage</td><td title="글자 · 범주">글자 · 범주</td><td title="0">0</td><td title="8">8</td><td title="가장 흔한 값: Casual (77.9%)">가장 흔한 값: Casual (77.9%)</td></tr><tr><td title="productDisplayName">productDisplayName</td><td title="글자 · 범주">글자 · 범주</td><td title="0">0</td><td title="17,066">17,066</td><td title="가장 흔한 값: Lucera Women Silver Earrings (0.2%)">가장 흔한 값: Lucera Women Silver Earrings (0.2%)</td></tr></tbody></table></div></section>
+<section class="block"><h2>데이터 모양 보기</h2><div class="charts"><div class="chart"><h3>상품 종류 (articleType) 상위 12개</h3><p class="note">22,036개 중. 종류가 143가지라 한쪽으로 몰려 있다</p><div class="plot" id="plot-0" role="img" aria-label="상품 종류 (articleType) 상위 12개"></div></div><div class="chart"><h3>큰 분류 (masterCategory)</h3><div class="plot" id="plot-1" role="img" aria-label="큰 분류 (masterCategory)"></div></div></div></section>
+<div class="stack">
+  <section class="block"><h2>문제를 정해 본 예시</h2><table class="five"><tbody><tr><td>① 한 행</td><td>상품 하나 (사진 60×80 + 성별 · 종류 · 색 · 계절)</td></tr><tr><td>② 입력 X</td><td>상품 사진</td></tr><tr><td>③ 출력 y</td><td>비슷한 상품 5개 (추천)</td></tr><tr><td>④ 평가지표</td><td>추천 5개 중 같은 종류(articleType) 비율</td></tr><tr><td>⑤ 기준선</td><td>무작위로 5개 고르기</td></tr></tbody></table>
+    <p class="src" style="margin-top:10px">문제를 정할 때 처음 채워 보는 칸들입니다. 여기서 끝이 아니라, 시험 데이터를 어떻게 나눌지 · 틀렸을 때 손해가 얼마인지 · 예측 시점에 정말 알 수 있는 값인지 같은 칸을 더 붙일수록 좋은 문제가 됩니다.</p></section>
+  <section class="block"><h2>노트북에서 나온 결과 (기준선 vs 모델)</h2><pre class="result">random 5           : 15% same type
+nearest 5 by pixels: 63% same type</pre></section>
+</div>
+<div class="two">
+  <section class="block"><h2>평가지표 수식</h2><div class="metric"><div class="what"><b>추천 5개 중 같은 종류 비율</b><span>q = 고른 상품, r_j = 추천한 j번째 상품</span></div><div class="tex" data-tex="\frac{1}{5}\sum_{j=1}^{5} \mathbb{1}[\text{type}(r_j) = \text{type}(q)]">\frac{1}{5}\sum_{j=1}^{5} \mathbb{1}[\text{type}(r_j) = \text{type}(q)]</div></div></section>
+  <section class="block"><h2>관련 데이터</h2><ul class="related"><li><a href="https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations" target="_blank" rel="noopener">H&amp;M Personalized Fashion Recommendations (Kaggle)</a> <span>· 고객 · 구매 기록이 있는 진짜 추천 문제 (로그인 필요)</span></li><li><a href="https://mmlab.ie.cuhk.edu.hk/projects/DeepFashion.html" target="_blank" rel="noopener">DeepFashion</a> <span>· 옷 사진 80만 장, 속성 · 위치 표시</span></li><li><a href="https://github.com/zalandoresearch/fashion-mnist" target="_blank" rel="noopener">Fashion-MNIST</a> <span>· 28×28 흑백 옷 사진 7만 장, 10종류</span></li><li><a href="https://huggingface.co/datasets?search=fashion" target="_blank" rel="noopener">Hugging Face 에서 비슷한 데이터 더 찾기</a> <span>· 데이터셋 검색 결과</span></li></ul></section>
+</div>
+<div class="two">
+  <section class="block"><h2>논문 · 출처</h2><ul class="papers"><li><a href="https://arxiv.org/abs/2204.11823" target="_blank" rel="noopener">Fu et al. (2022) StyleGAN-Human: A Data-Centric Odyssey of Human Generation, ECCV</a></li><li><a href="https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-dataset" target="_blank" rel="noopener">데이터 원본: Fashion Product Images (Kaggle, P. Aggarwal)</a></li></ul>
+    <p class="src" style="margin-top:8px">누가, 왜, 어떻게 만든 데이터인지 직접 확인해 보세요.</p></section>
+  <section class="block fit"><h2>이 데이터에 관심 있을 곳</h2><dl><dt>업종</dt><dd>온라인 패션 · 이커머스 플랫폼, 리테일 · 패션 브랜드</dd><dt>직무</dt><dd>추천 시스템 엔지니어, 비전 AI 엔지니어, 상품 · MD 데이터 분석가</dd></dl>
+    <p class="src" style="margin-top:8px">프로젝트 주제를 고를 때 참고하세요 (일반적인 예시).</p></section>
+</div>
+<nav class="pager"><span></span><a href="../shop_conversion/">02 쇼핑몰 구매 전환 예측 →</a></nav>
+<footer><a href="../">← 전체 목록</a> · 데이터 출처는 위에 적었습니다.</footer>
+</div>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>document.querySelectorAll("[data-tex]").forEach((el) => { try { katex.render(el.dataset.tex, el, { displayMode: true, throwOnError: false, strict: false }); } catch (e) { el.textContent = el.dataset.tex; } });</script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script>
+const CHARTS = [{"title": "상품 종류 (articleType) 상위 12개", "note": "22,036개 중. 종류가 143가지라 한쪽으로 몰려 있다", "traces": [{"type": "bar", "marker": {"color": "var:series-1"}, "name": "", "x": [453, 464, 548, 645, 880, 881, 923, 984, 1274, 1447, 1600, 3515], "y": ["Sandals", "Flip Flops", "Sunglasses", "Heels", "Tops", "Handbags", "Kurtas", "Sports Shoes", "Watches", "Casual Shoes", "Shirts", "Tshirts"], "orientation": "h"}], "layout": {"xaxis": {"title": "상품 수"}, "yaxis": {"title": ""}}}, {"title": "큰 분류 (masterCategory)", "note": "", "traces": [{"type": "bar", "marker": {"color": "var:series-1"}, "name": "", "x": ["Apparel", "Accessories", "Footwear", "Personal Care", "Free Items", "Sporting Goods", "Home"], "y": [10678, 5637, 4597, 1068, 46, 9, 1]}], "layout": {"xaxis": {"title": ""}, "yaxis": {"title": "상품 수"}}}];
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function resolve(v) {
+  if (typeof v === "string" && v.startsWith("var:")) return cssVar("--" + v.slice(4));
+  if (Array.isArray(v)) return v.map(resolve);
+  if (v && typeof v === "object") { const o = {}; for (const k in v) o[k] = resolve(v[k]); return o; }
+  return v;
+}
+function draw() {
+  const ink = cssVar("--ink"), muted = cssVar("--muted-ink"), grid = cssVar("--grid");
+  CHARTS.forEach((c, i) => {
+    const el = document.getElementById("plot-" + i); if (!el || !window.Plotly) return;
+    const axis = { gridcolor: grid, zerolinecolor: grid, linecolor: grid, tickfont: { color: muted }, title: { font: { color: muted, size: 12 } }, automargin: true };
+    const lay = resolve(JSON.parse(JSON.stringify(c.layout)));
+    const xa = Object.assign({}, axis, lay.xaxis || {}, { title: Object.assign({}, axis.title, { text: (lay.xaxis || {}).title || "" }) });
+    const ya = Object.assign({}, axis, lay.yaxis || {}, { title: Object.assign({}, axis.title, { text: (lay.yaxis || {}).title || "" }) });
+    const layout = Object.assign({ paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: { family: "Noto Sans KR, sans-serif", color: ink, size: 12 },
+      margin: { l: 56, r: 12, t: 8, b: 44 }, showlegend: c.traces.length > 1, legend: { orientation: "h", y: 1.12, x: 0, font: { color: muted } },
+      bargap: 0.15, hoverlabel: { font: { family: "Noto Sans KR, sans-serif" } } }, lay, { xaxis: xa, yaxis: ya });
+    if (lay.margin) layout.margin = Object.assign({ l: 56, r: 12, t: 8, b: 44 }, lay.margin);
+    delete layout.height;
+    Plotly.react(el, resolve(c.traces), layout, { displayModeBar: false, responsive: true });
+  });
+}
+draw();
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+</script>
+<p class="notice" style="margin:2.5rem auto 1rem;padding:0 1rem;max-width:60rem;font-size:.85rem;color:#777;text-align:center">© 2026 한수민. 개인 학습용으로 자유롭게 볼 수 있습니다. 수업이나 연수에 쓰거나 수정, 재배포하려면 먼저 연락해 주세요. 연락처: <a href="mailto:suminhan@ksa.kaist.ac.kr">suminhan@ksa.kaist.ac.kr</a></p></body>
+</html>

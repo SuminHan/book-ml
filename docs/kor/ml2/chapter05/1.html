@@ -1,0 +1,650 @@
+<!DOCTYPE HTML>
+<html lang="ko" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>모델 없이 배운다: MC 예측 - Machine Learning 1/2 (한국어)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="KSA Machine Learning 1/2 교재 — 한국어판">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../theme/custom-8b36c093.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-f1c8bfb1.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-27b50e49.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Machine Learning 1/2 (한국어)</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/SuminHan/book-ml" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="51-모델-없이-배운다-mc-예측"><a class="header" href="#51-모델-없이-배운다-mc-예측">5.1 모델 없이 배운다: MC 예측</a></h1>
+<p><a href="https://colab.research.google.com/github/SuminHan/book-ml/blob/main/notebooks/ml2/chapter05_1_mc_prediction_lawnmower.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab: MC 예측"></a></p>
+<h3 id="모델-없이-배운다-경험으로부터의-학습"><a class="header" href="#모델-없이-배운다-경험으로부터의-학습">모델 없이 배운다: 경험으로부터의 학습</a></h3>
+<p>가치함수의 정의를 다시 떠올려보자: \(V^\pi(s) = \mathbb{E}_\pi[G_t \mid
+s_t = s]\) — “이 상태에서 시작해서 정책을 따랐을 때 받을 리턴의
+<strong>기댓값</strong>“이다. 기댓값을 정확히 계산하려면 전이확률을 알아야 하지만,
+기댓값은 <strong>많은 샘플의 평균</strong>으로도 근사할 수 있다는 것이 통계학의 기본
+원리(대수의 법칙)다. MC는 정확히 이 원리를 쓴다 — 정책 \(\pi\)를 따라
+에피소드를 여러 번 플레이해서, 상태 \(s\)를 방문했을 때 그 이후
+실제로 받은 리턴들을 모아 평균 내면, 그게 곧 \(V^\pi(s)\)의 추정치가
+된다.</p>
+<p><strong>왜 이 아이디어가 강화학습에서 “혁명적“이었는지</strong>를 한 문장으로 말하면,
+이것이다: <strong>기댓값의 정의에 쓰여 있는 \(\mathbb{E}\)라는 기호를,
+“수학적으로 풀지 않고, 실제로 해본 다음에 평균 내는 것“으로
+치환해버린 것</strong>이다. \(\mathbb{E}\)가 “확률분포를 알 때“의 연산이라면,
+샘플 평균은 “분포를 모를 때“의 연산이다 — 그리고 우리가 마주한 대부분의
+현실(로봇의 마찰계수가 정확히 몇인지, 환자의 치료 반응이 어떤
+확률분포를 따르는지)은 후자다. Chapter 4에서 벨만방정식을 “풀기” 위해
+전이확률 \(P\)를 필요로 했다면, MC는 그 방정식을 <strong>풀지 않는다</strong> —
+방정식의 양변이 실제로 플레이할 때 같아야 한다는 사실(벨만
+<strong>동등성</strong>)을 이용해, 플레이한 기록 자체가 답이 되도록 하는 것이다.</p>
+<h3 id="역사-카지노-도시에-이름을-건-알고리즘"><a class="header" href="#역사-카지노-도시에-이름을-건-알고리즘">역사: 카지노 도시에 이름을 건 알고리즘</a></h3>
+<p>“몬테카를로“라는 이름은 모나코의 작은 공국, 몬테카를로 시에서 왔다.
+몬테카를로는 세계적으로 알려진 카지노 도시인데, 2차 대전 중 이 시의
+이름을 붙인 것은 우연이 아니다 — 1940년대 MIT와 맨해튼 프로젝트에서
+일하던 Stanislaw Ulam, John von Neumann(폰 노이만), Nicholas Metropolis
+등이 <strong>중성자 이동</strong>(neutron transport) 문제를 풀어야 했다. 중성자가
+물질 안을 무작위로 여기저기 튕기며 이동하는 과정을 “이산
+확률방정식을 정확히 풀어서” 계산하는 것은 불가능에 가까웠고, 대신
+“중성자가 어디로 가는지 <strong>주사위처럼 던져서</strong> 충분히 많이 추적해보자“는
+방법이 탄생했다 — 무작위성(randoness)을 도구로 쓰는 계산법이 “몬테
+카를로 방법”<sup class="footnote-reference" id="fr-montecarlo-1"><a href="#footnote-montecarlo">1</a></sup>이고, 카지노가 상징하는 바로 그 “무작위성“을 이름에 실었다.
+강화학습에서의 MC 예측도 본질은 같다: 전이확률을 몰라도, <strong>무작위
+전이를 실제로 겪어본 기록(에피소드)을 모으면, 그 기록의 평균이
+기댓값을 대신한다.</strong> 이름의 기원만 다를 뿐, 카지노에서 주사위를
+돌리는 것과 시뮬레이터에서 에피소드를 돌리는 것은 같은 행위를
+한다.</p>
+<h3 id="예제-환경-잔디깎는-기lawnmower-mdp"><a class="header" href="#예제-환경-잔디깎는-기lawnmower-mdp">예제 환경: 잔디깎는 기(Lawnmower) MDP</a></h3>
+<p>이번 절에서는 5.2/5.3절과 다른, 조금 다른 예제를 쓰겠다 — 5칸 회랑은
+“끝에 보상이 있다“는 구조가 너무 단순해서 MC의 핵심(리턴의 <strong>평균</strong>)이
+가려지기 때문이다. 대신 Sutton &amp; Barto 교재<sup class="footnote-reference" id="fr-suttonbarto-1"><a href="#footnote-suttonbarto">2</a></sup>의 MC 예측 예제로 쓰이는
+<strong>잔디깎는 기</strong>(lawnmower) MDP를 쓰겠다:</p>
+<ul>
+<li>3×3 격자. 네 모퉁이 \((0,0),(0,2),(2,0),(2,2)\)가 <strong>시작 상태</strong>(매
+에피소드 균등하게 1개 골라 시작), 중앙 \((1,1)\)이 <strong>터미널 상태</strong>(정리함 —
+여기에 들어가면 에피소드 끝).</li>
+<li>정책 \(\pi_0\): 네 모퉁이 중 어느 쪽에서 시작해도, 그림의 화살표처럼
+<strong>반시계 방향(위쪽 루프) 또는 시계 방향(아래쪽 루프</strong>)으로 순회하다
+중앙의 정리함으로 들어간다.</li>
+<li><strong>전이</strong>: 의도한 방향으로 갈 확률 0.8, 미끄러져 <strong>정반대</strong> 방향으로
+갈 확률 0.2 (벽에 막히면 제자리에 남는다). — “모델이 있다“는 뜻은
+이 확률 0.8/0.2를 <strong>우리가 알고 있느냐</strong>의 문제이지, “환경이
+결정론적입니까“의 문제가 아니다. MC는 0.8/0.2를 몰라도 된다.</li>
+<li><strong>보상</strong>: 이동마다 \(-0.1\)(시간이 지날수록 불리), 터미널 진입 시
+\(+1\)(정리 완료). \(\gamma = 0.9\).</li>
+</ul>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../../images/ch05_1_lawnmower_mdp.svg" alt="잔디깎는 기 MDP — 정책 pi_0: 반시계 방향 순회(화살표). 시작: 네 모퉁이(★) 균등 선택. 전이: 의도한 방향 0.8 / 반대 방향 0.2(미끄러짐). 보상: 이동마다 -0.1, 터미널(정리함) 진입 시 +1. gamma=0.9"><span class="img-wrapper"><img src="../../images/ch05_1_lawnmower_mdp.svg" alt="잔디깎는 기 MDP — 정책 pi_0: 반시계 방향 순회(화살표). 시작: 네 모퉁이(★) 균등 선택. 전이: 의도한 방향 0.8 / 반대 방향 0.2(미끄러짐). 보상: 이동마다 -0.1, 터미널(정리함) 진입 시 +1. gamma=0.9"></span></label></p>
+<p><strong>모델 기반(DP)로 풀면 어떻게 될까.</strong> Chapter 4의 정책평가 반복을 이
+환경에 적용하면, 터미널 상태 \(V((1,1)) = 0\)부터 벨만방정식을
+반복 대입해서 모든 상태의 \(V^{\pi_0}\)를 정확히 구할 수 있다
+(전이확률을 우리가 알고 있으므로). 그 정답을 먼저 보고두고, MC가
+“전이를 모른 채” 같은 숫자를 <strong>자기만의 방식으로</strong> 다시 만들어내는
+과정을 확인하는 것이 이번 절의 실습이다. 정답(선형방정식
+\((I - \gamma P)V = R\)을 푼 결과)은 이렇다:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>상태</th><th>\(V^{\pi_0}(s)\) (정확값)</th></tr>
+</thead>
+<tbody>
+<tr><td>\((0,0)\), \((2,2)\) (모퉁이)</td><td>\(+0.286\)</td></tr>
+<tr><td>\((0,1)\), \((2,1)\) (모퉁이 옆)</td><td>\(+0.465\)</td></tr>
+<tr><td>\((0,2)\), \((2,0)\) (루프의 시작)</td><td>\(+0.713\)</td></tr>
+<tr><td>\((1,2)\), \((1,0)\) (터미널 바로 앞)</td><td>\(+0.951\)</td></tr>
+<tr><td>\((1,1)\) (터미널)</td><td>\(0\)</td></tr>
+</tbody>
+</table>
+</div>
+<p>값이 상태당 “몇 걸음 더 가까우냐“에 따라 0.286 → 0.465 → 0.713 →
+0.951로 올라가는 것이 보인다 — 터미널이 가까울수록 “정리 완료
+보상 +1“을 더 강하게(더 덜 할인된 채로) 받으므로. \(\gamma=1\)이
+아니라 0.9이기 때문에 각 걸음마다 10%가 할인돼, 모퉁이는 +1보다
+크게 떨어져 \(+0.286\)로 잡힌다. (미끄러짐 0.2가 없다면 이 값은
+\(1 - 0.4(0.9^4 - 0.9) = 0.726\)까지 올라간다 — “의도대로만 움직이는”
+판정은 4걸음 \(\Rightarrow\) 할인 \(\approx 0.656\)이므로.)</p>
+<p><strong>이제 핵심 질문</strong>: 이 \(V^{\pi_0}\)를, 0.8/0.2 전이확률 <strong>단 한 줄도
+코드로 쓰지 않은 채</strong> 에피소드만으로 추정할 수 있는가?</p>
+<h3 id="첫방문-mc-예측"><a class="header" href="#첫방문-mc-예측">첫방문 MC 예측</a></h3>
+<p>한 상태를 한 에피소드 안에서 여러 번 방문할 수도 있다(예: 게임에서
+같은 위치로 되돌아오는 경우). <strong>첫방문</strong>(first-visit) MC는 각
+에피소드에서 그 상태를 <strong>처음</strong> 방문했을 때의 리턴만 카운트한다(모든
+방문을 다 쓰는 <strong>모든방문</strong>(every-visit) MC도 있다 — 이번 학기에서는
+첫방문 방식만 다룬다):</p>
+<pre><code class="language-python">def mc_prediction(policy, env_sample_episode, n_episodes, gamma):
+    # env_sample_episode(policy) -&gt; [(state, action, reward), ...] 한 에피소드
+    returns_sum = {}
+    returns_count = {}
+    for _ in range(n_episodes):
+        episode = env_sample_episode(policy)
+        G = 0.0
+        visited = set()
+        for t in reversed(range(len(episode))):   # 뒤에서부터: G_t 재귀 계산
+            s, a, r = episode[t]
+            G = r + gamma * G
+            # 첫방문만 카운트: 앞으로(gamma=0이 아니라 gamma&gt;0이라) 이미
+            # 'visited'에 들어간 상태는 이번 에피소드에서 "나중에" 왔으므로
+            # 여기(뒤에서부터)에서는 "마지막" 방문이다 — 첫방문을 세려면
+            # 아래를 "앞에서부터" 훑어야 한다 (자주 하는 실수 섹션 참고).
+            if s not in visited:
+                visited.add(s)
+                returns_sum[s] = returns_sum.get(s, 0.0) + G
+                returns_count[s] = returns_count.get(s, 0) + 1
+    return {s: returns_sum[s] / returns_count[s] for s in returns_sum}
+</code></pre>
+<blockquote>
+<p><strong>주의</strong>: 위 코드는 <strong>원래 의도한 것</strong>이 아니라, 뒤에서부터 훑으면서
+“아직 안 본 상태“를 카운트하는 구조라 사실상 <strong>마지막 방문</strong>을
+카운트한다 — 이 구별은 아래 “자주 하는 실수“에서 정확히 짚고,
+Colab 노트북에서 <strong>두 버전을 모두</strong> 실행해 그 차이를 숫자로
+확인한다. 개념적으로는 “첫방문“이 정석(각 상태의 리턴이 서로 독립
+샘플에 가까워 대수의 법칙의 적용이 깔끔하기 때문)이지만, 두
+버전 모두 에피소드 수 \(\to \infty\)에서 같은 값으로 수렴한다.</p>
+</blockquote>
+<p>에피소드를 <strong>뒤에서부터 앞으로</strong> 훑는 이유: 리턴 \(G_t = R_t + \gamma
+G_{t+1}\)은 재귀적으로 정의되므로, 맨 마지막 스텝부터 거꾸로 누적해
+가면 매 스텝의 \(G_t\)를 한 번의 순회로 전부 계산할 수 있다 — Chapter
+4에서 본 “터미널부터 거꾸로 대입” 패턴과 같은 아이디어다.</p>
+<h3 id="손으로-한-에피소드의-리턴을-직접-계산해보자"><a class="header" href="#손으로-한-에피소드의-리턴을-직접-계산해보자">손으로: 한 에피소드의 리턴을 직접 계산해보자</a></h3>
+<p>이제 위 <code>mc_prediction</code>이 “내부적으로” 무엇을 하고 있는지, 잔디깎는
+기 예제로 손으로 따라가보자. 시작 상태가 \((0,0)\)이었고, <strong>미끄러짐이
+한 번도 없었음</strong>(매 스텝 의도한 방향 그대로)을 한 에피소드가 이렇다고
+하자:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>스텝</th><th>위치</th><th>이동</th><th>보상 \(R\)</th><th>그 스텝의 리턴 \(G\) (\(\gamma=0.9\))</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>\((0,0)\)</td><td>\(\to(0,1)\)</td><td>\(-0.1\)</td><td>\(-0.1 + 0.9 \times 0.620 = +0.458\)</td></tr>
+<tr><td>1</td><td>\((0,1)\)</td><td>\(\to(0,2)\)</td><td>\(-0.1\)</td><td>\(-0.1 + 0.9 \times 0.800 = +0.620\)</td></tr>
+<tr><td>2</td><td>\((0,2)\)</td><td>\(\to(1,2)\)</td><td>\(-0.1\)</td><td>\(-0.1 + 0.9 \times 1.000 = +0.800\)</td></tr>
+<tr><td>3</td><td>\((1,2)\)</td><td>\(\to(1,1)\) 터미널</td><td>\(+1.0\)</td><td>\(+1.0\)</td></tr>
+</tbody>
+</table>
+</div>
+<p>(리턴은 터미널 스텝부터 거꾸로: \(G_3 = +1.0\), \(G_2 = -0.1 +
+0.9 \times 1.0 = 0.8\), \(G_1 = -0.1 + 0.9 \times 0.8 = 0.62\),
+\(G_0 = -0.1 + 0.9 \times 0.62 = 0.458\).) 이 에피소드 하나가
+<code>mc_prediction</code>에 주는 기여는, \((0,0)\)에는 \(+0.458\),
+\((0,1)\)에는 \(+0.620\), \((0,2)\)에는 \(+0.800\),
+\((1,2)\)에는 \(+1.000\) — <strong>같은 에피소드 안에서도 상태마다 다른
+리턴이</strong> 각각의 방문 추정치에 들어간다. “한 번의 경험“이 그
+에피소드를 <strong>지나간 모든 상태</strong>의 가치에 동시에 증거를
+추가한다는 것이 MC의 구조다.</p>
+<p><strong>첫방문이 실제로 “한번“이 아님을 보여주는 예.</strong> 같은 \((0,0)\)에서
+시작해 이번에는 미끄러짐이 몇 번 있었음:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>스텝</th><th>위치</th><th>보상 \(R\)</th><th>리턴 \(G\)</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>\((0,0)\)</td><td>\(-0.1\)</td><td>\(-0.139\)</td></tr>
+<tr><td>1</td><td>\((0,1)\) → (미끄러짐) \((0,0)\)</td><td>\(-0.1\)</td><td>\(-0.043\)</td></tr>
+<tr><td>2</td><td>\((0,0)\) (두 번째 방문)</td><td>\(-0.1\)</td><td>\(+0.063\)</td></tr>
+<tr><td>3</td><td>\((0,1)\)</td><td>\(-0.1\)</td><td>\(+0.181\)</td></tr>
+<tr><td>4</td><td>\((0,0)\) (세 번째, 다시 미끄러짐)</td><td>\(-0.1\)</td><td>\(+0.312\)</td></tr>
+<tr><td>5~8</td><td>(그 뒤 정상 루프 → 터미널)</td><td>…</td><td>… → \(+1.0\)</td></tr>
+</tbody>
+</table>
+</div>
+<p>\((0,0)\)은 이 에피소드에서 <strong>세 번</strong> 방문됐고, 매 방문마다 리턴이
+달랐다(\(-0.139, +0.063, +0.312\)). 첫방문 MC는 이 에피소드에서
+\((0,0)\)에 <strong>\(-0.139\)만</strong> 한 번 더치고, 나머지 두 방문은 무시한다 —
+“이 에피소드가 \((0,0)\)에 대해 말하는 것“을 <strong>처음 방문 시점의
+리턴 하나로 압축</strong>하는 것이다. (마지막 방문을 쓰면 \(+0.312\),
+세 방문 모두 쓰면 \((-0.139+0.063+0.312)/3 = +0.079\)가 된다 —
+<strong>같은 에피소드에서 세 가지 다른 추정치가 나오는</strong> 것이, “방문을
+어떻게 세느냐“가 추정에 실제로 영향을 미친다는 뜻이다.)</p>
+<h3 id="mc가-dp와-만나는-순간-두-방법이-같은-숫자를-만든다"><a class="header" href="#mc가-dp와-만나는-순간-두-방법이-같은-숫자를-만든다">MC가 DP와 만나는 순간: 두 방법이 같은 숫자를 만든다</a></h3>
+<p>이제 실전이다 — <code>mc_prediction</code>을 20만 에피소드 돌려보자(시드 42,
+Colab 노트북에서 실행 검증):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>상태</th><th>정확값 \(V^{\pi_0}\)</th><th>첫방문 MC \(\hat V\) (20만)</th><th>오차</th><th>방문 횟수</th></tr>
+</thead>
+<tbody>
+<tr><td>\((0,0)\)</td><td>\(+0.286\)</td><td>\(+0.288\)</td><td>\(+0.002\)</td><td>50,546</td></tr>
+<tr><td>\((0,1)\)</td><td>\(+0.465\)</td><td>\(+0.466\)</td><td>\(+0.001\)</td><td>50,546</td></tr>
+<tr><td>\((0,2)\)</td><td>\(+0.713\)</td><td>\(+0.713\)</td><td>\(-0.000\)</td><td>100,155</td></tr>
+<tr><td>\((1,2)\)</td><td>\(+0.951\)</td><td>\(+0.951\)</td><td>\(-0.000\)</td><td>100,155</td></tr>
+<tr><td>\((2,0)\)</td><td>\(+0.713\)</td><td>\(+0.713\)</td><td>\(-0.000\)</td><td>99,845</td></tr>
+<tr><td>\((2,2)\)</td><td>\(+0.286\)</td><td>\(+0.286\)</td><td>\(-0.001\)</td><td>49,967</td></tr>
+</tbody>
+</table>
+</div>
+<p>전이가 0.8/0.2라는 <strong>숫자를 코드 어디에도 쓰지 않았는데도</strong>, 8개
+비터미널 상태 전부의 추정치가 정확값과 0.002 이내에 붙어 있다.
+이것이 이번 절의 핵심 결과다 — <strong>DP는 “방정식을 풀어서”, MC는
+“경험을 평균내어서” 같은 답에 도달했다.</strong></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../../images/ch05_1_mc_convergence.svg" alt="MC 예측의 수렴(좌: (0,0)과 (0,2)의 첫방문 리턴 누적 평균이 정확값 +0.286/+0.713에 수렴, x축 로그 스케일)과 (0,0)의 첫방문 리턴 분포(우: 평균 ≈0.285, 표준편차 ≈0.19 — 리턴 하나가 평균의 절반 크기로 흔들리는 것이 “분산이 크지만 N이 크면 평균이 진정된다“는 대수의 법칙의 모습)"><span class="img-wrapper"><img src="../../images/ch05_1_mc_convergence.svg" alt="MC 예측의 수렴(좌: (0,0)과 (0,2)의 첫방문 리턴 누적 평균이 정확값 +0.286/+0.713에 수렴, x축 로그 스케일)과 (0,0)의 첫방문 리턴 분포(우: 평균 ≈0.285, 표준편차 ≈0.19 — 리턴 하나가 평균의 절반 크기로 흔들리는 것이 “분산이 크지만 N이 크면 평균이 진정된다“는 대수의 법칙의 모습)"></span></label></p>
+<p>왼쪽 그래프를 천천히 읽으면 MC 학습의 “느낌“이 잡힌다: N=100에서
+\((0,0)\)의 누적 평균은 0.262로 정확값 0.286에서 꽤 벗어나 있고,
+N=1000에서 0.295, N=10000에서 0.288, N=100000에서 0.287로 <strong>점점
+진정(수렴</strong>)한다. 오른쪽 그래프는 “왜 처음엔 흔들리는가“를 보여준다 —
+\((0,0)\)에서의 첫방문 리턴 분포는 0 근처에서 1 근처까지 넓게
+퍼져 있다(표준편차 \(\approx 0.19\), 평균 \(\approx 0.285\)).
+<strong>단일 에피소드의 리턴은 잡음이 큰</strong> 단일 관측치인데, 평균의
+표준오차는 \(\sigma/\sqrt{N}\)으로 줄어든다 — N=10,000이면
+오차 범위가 대략 \(\pm 0.002\)까지 좁혀진다는 뜻이다. “MC가
+정확하다“는 말은 “한 에피소드가 정확하다“가 아니라 “<strong>충분히 많은
+에피소드의 평균</strong>이 정확하다“는 뜻이며, 그 “충분히“는
+\(\sigma/\sqrt{N}\) 공식이 숫자로 말해준다.</p>
+<h3 id="왜-첫방문-mc는-무편향unbiased인가--한-문장-증명"><a class="header" href="#왜-첫방문-mc는-무편향unbiased인가--한-문장-증명">왜 첫방문 MC는 무편향(unbiased)인가 — 한 문장 증명</a></h3>
+<p>MC 예측의 가장 중요한 성질은 <strong>무편향성</strong>: 에피소드 수
+\(N \to \infty\)일 때 추정치가 <strong>진짜</strong> \(V^\pi(s)\)로
+수렴한다는 것이다. 왜 그런가 — 첫방문 MC의 추정치
+\(\hat V(s)\)는 “상태 \(s\)를 <strong>처음</strong> 방문한 에피소드들
+가운데서, 그 첫 방문 시점의 리턴들의 평균“이다. 그런데
+\(\mathbb{E}_\pi[G_t \mid s_t = s, \text{s가 t 이전에 안
+나옴}]\)가 바로 \(V^\pi(s)\) 자체다 — <strong>리턴의 정의</strong>(그 시점
+이후의 보상 합)에 “이전에 \(s\)가 안 나왔다는” 조건이 붙어도,
+마르코프 성질 덕분에 <strong>미래는 현재 상태만으로 결정</strong>되므로 값이
+바뀌지 않기 때문이다. 각 에피소드의 “첫 방문 리턴“은 같은 분포
+(기댓값 \(V^\pi(s)\))에서 나온 독립 샘플이고, 독립 샘플의 평균은
+대수의 법칙에 의해 그 분포의 기댓값으로 수렴한다. <strong>두 줄의
+직관(마르코프 성질 + 대수의 법칙)으로 MC 예측의 정합성
+(correctness)이 증명된다</strong> — 전이확률 \(P\)는 어디에도
+등장하지 않는다.</p>
+<h3 id="자주-하는-실수-뒤에서부터-훑으면-첫방문이-아니라-마지막-방문을-세게-된다"><a class="header" href="#자주-하는-실수-뒤에서부터-훑으면-첫방문이-아니라-마지막-방문을-세게-된다">자주 하는 실수: 뒤에서부터 훑으면 “첫방문“이 아니라 “마지막 방문“을 세게 된다</a></h3>
+<p>이 절의 <code>mc_prediction</code>을 처음 만들 때(이 교재의 이전 버전에도)
+<strong>실제로</strong> 그런 버그가 있었다:</p>
+<pre><code class="language-python">for t in reversed(range(len(episode))):   # 뒤에서부터
+    s, a, r = episode[t]
+    G = r + gamma * G
+    if s not in visited:   # "아직 못 봤다" = 이번 에피소드에서 "가장 늦게" 나온 방문
+        ...
+</code></pre>
+<p><code>reversed</code> 순서에서 “아직 visited에 없는 상태“를 만나면, 그
+방문은 <strong>그 상태에서 가장 늦게(마지막으로) 방문한 것</strong>이다 —
+앞에서(시간 순서로) 훑어야 첫방문을 세는 것이다. 왜 이것이
+<strong>단순한 코딩 실수가 아니라 추정치의 정합성 문제</strong>인가를 잔디깎는
+기 예제로 숫자로 보자. 같은 20만 에피소드(시드 42)에서:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>상태</th><th>정확값</th><th>첫방문 MC</th><th><strong>마지막 방문 MC</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>\((0,0)\)</td><td>\(+0.286\)</td><td>\(+0.288\)</td><td><strong>\(+0.388\)</strong></td></tr>
+<tr><td>\((0,1)\)</td><td>\(+0.465\)</td><td>\(+0.466\)</td><td><strong>\(+0.542\)</strong></td></tr>
+<tr><td>\((0,2)\)</td><td>\(+0.713\)</td><td>\(+0.713\)</td><td><strong>\(+0.756\)</strong></td></tr>
+<tr><td>\((1,2)\)</td><td>\(+0.951\)</td><td>\(+0.951\)</td><td><strong>\(+1.000\)</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>마지막 방문 MC는 <strong>모든 상태에서 정확값보다 높다</strong>(특히 터미널
+바로 앞 \((1,2)\)는 정확값 0.951인데 \(+1.000\) — 마치
+“미끄러짐과 시간 페널티가 전혀 없는 것처럼” 동작한다). 이유를
+손으로 계산하면 명확하다: <strong>마지막 방문 시점의 리턴은 “그 이후
+같은 상태를 또 만난다“는 조건이 붙은 리턴</strong> — 즉
+\(\mathbb{E}[G_t \mid s_t = s, \text{그 이후 } s \text{를 다시
+만남}]\)이다. 잔디깎는 기에서 \((0,2)\)를 “마지막으로” 방문
+했다는 것은 “그 직후 미끄러져서 (또는 다시 순회해서) 같은 상태를
+거쳐야 했음“을 의미하고, 그런 궤적은 <strong>단순 순회보다 오래 걸려서
+리턴이 달라진다.</strong> (수식으로: \((0,2)\)에서 마지막 방문 리턴의
+기댓값은 조건부 기대
+\(\mathbb{E}[G \mid \text{last visit}] = 0.756\)으로,
+무조건 기대 \(V^{\pi}(0,2) = 0.713\)와 <strong>0.043 차이</strong>가
+나온다 — 위 표의 \(+0.756\)와 정확히 일치.) 즉, “뒤에서부터
+훑는” 코드는 <strong>편향된(biased) 추정치</strong>를 만든다 — 에피소드를
+어마어마하게 늘려도 0.756 근처에 머물고, 0.713에는 <strong>영원히</strong>
+도달하지 못한다. <strong>코딩 실수가 통계적 편향으로 바뀌는 대표적
+예</strong>이며, Colab 노트북에서 두 버전을 나란히 실행해서 직접
+확인할 수 있다.</p>
+<p><strong>두 번째 실수: “평균 에피소드 길이“로 방문 횟수를 추정하기.</strong>
+위 표의 마지막 열을 보자 — \((0,0)\)은 50,546회, \((0,2)\)는
+100,155회 방문됐다. “에피소드당 평균 길이가 대략 5.3스텝이고
+20만 에피소드이므로 모든 상태가 대략 같은 횟수(≈10만)를 방문
+했을 것“이라고 <strong>생각</strong>하기 쉽다. 그런데 실제로는 <strong>어떤 상태가
+“몇 에피소드에서 몇 번” 방문되느냐</strong>가 상태마다 다르다 —
+\((0,2)\)는 “위쪽 루프를 타는 에피소드“마다 2번 이상
+(시작 상태 + 루프 중간) 나타나고, \((0,0)\)은 “아래쪽 루프를
+타는 에피소드“에서는 0번일 수 있다. <strong>방문 횟수 = 신뢰도</strong>(5.2절
+블랙잭에서 보았던 그 원칙)를 적용할 때, 이 “실제 횟수“를
+<strong>계산해봐야</strong> 한다 — “평균 길이 × 에피소드 수“로 <strong>대충</strong>
+세는 것은, 방문이 <strong>불균형한</strong> 환경(잔디깎는 기처럼 루프가
+여러 개인 환경, 또는 5.2의 블랙잭처럼 낮은 합이 드문
+상황)에서 신뢰도를 <strong>잘못 판단</strong>하게 만든다.</p>
+<h3 id="확인-문제"><a class="header" href="#확인-문제">확인 문제</a></h3>
+<ol>
+<li>
+<p><strong>첫방문 vs 모든방문</strong>: 위 “손으로” 예제의 미끄러짐 에피소드에서,
+\((0,0)\)에 대해 (a) 첫방문, (b) 모든방문, (c) 마지막 방문 MC가
+각각 어떤 값을 갱신하는지 구하고, “왜 첫방문이 정석인가“를
+(독립성 관점에서) 한 문장으로 설명하라.</p>
+</li>
+<li>
+<p><strong>수렴 속도의 숫자</strong>: \((0,0)\)의 첫방문 리턴 표준편차가
+\(\sigma \approx 0.19\)이다. 추정치의 표준오차
+\(\sigma/\sqrt{N} \le 0.01\)를 원하면 몇 에피소드가 필요한가?
+(힌트: \(N \ge (\sigma/0.01)^2\).) 그리고 “0.01 정확도“가
+<strong>모든</strong> 상태에 동시에 보장되려면, <strong>방문 횟수가 가장 적은</strong>
+상태의 방문 횟수를 기준으로 E를 잡아야 하는데, 이 예제에서
+그 상태는 어디인가(방문 횟수 열을 참고)?</p>
+</li>
+<li>
+<p><strong>코딩</strong>: <code>mc_prediction</code>의 <code>reversed</code> 순회 버그(위 “자주 하는
+실수”)를 수정해서 <strong>진짜</strong> 첫방문을 세게 바꾸고, 수정 전후의
+\(\hat V((0,2))\)가 각각 0.713과 0.756 근처로 수렴함을 확인하라.
+“왜 수정 후 값이 정확값과 일치하는가“를 조건부 기대
+\(\mathbb{E}[G \mid s_t = s, \text{이전에 s 없음}]\)의 관점에서
+설명하라.</p>
+</li>
+</ol>
+<h3 id="자주-묻는-질문"><a class="header" href="#자주-묻는-질문">자주 묻는 질문</a></h3>
+<p><strong>Q. MC 예측은 Chapter 4의 정책평가와 결국 같은 것을 계산하나요?</strong>
+목표(\(V^\pi(s)\))는 같지만 방법이 다르다 — Chapter 4의 정책평가는
+전이확률 \(P\)를 정확히 알고 있다는 전제로 벨만방정식을 반복
+대입해서 계산한다(모델 기반). MC 예측은 \(P\)를 전혀 모른 채, 실제로
+에피소드를 여러 번 플레이해서 관찰된 리턴의 <strong>평균</strong>으로 \(V^\pi(s)\)를
+추정한다(모델 프리) — 대수의 법칙에 의해 에피소드 수가 많아질수록 이
+평균은 진짜 \(V^\pi(s)\)에 가까워진다.</p>
+<p><strong>Q. 에피소드가 짧으면 추정이 더 정확한가요?</strong> 아니다 — 에피소드
+길이와 추정 정확도는 직접적인 관계가 없다. 정확도를 높이는 건
+“그 상태를 방문한 <strong>횟수</strong>”(더 많은 에피소드)이지 에피소드 하나의
+길이가 아니다. 다만 에피소드가 매우 길면 리턴 \(G_t\)의 분산이
+커지는 경향이 있어(먼 미래의 무작위성까지 다 누적되므로), 같은
+정확도에 도달하는 데 더 많은 에피소드가 필요할 수는 있다.</p>
+<p><strong>Q. MC 예측이 “모델을 모른다“는 것이 DP보다 항상 이득인가요?</strong>
+아니다 — MC의 장점은 <strong>모델을 모르거나, 모델이 계산적으로
+비싸거나</strong>(예: 5.2의 블랙잭처럼 카드 덱 전체의 확률분포를
+명시적으로 세는 것), 또는 <strong>모델이 정확하지 않을 수 있는</strong>
+상황(실제 로봇의 마찰, 센서 노이즈)에서 “모델을 세우지 않아도
+학습이 된다“는 것<strong>이다</strong>. 반대로 모델이 정확하고 작다면
+(이 잔디깎는 기처럼 8개 상태, 전이 2개뿐), DP(선형방정식
+\((I - \gamma P)V = R\) 풀기)가 <strong>훨씬</strong> 빠르고 정확하다 —
+MC는 20만 에피소드를 돌렸고 오차가 0.002인데, DP는 8개 연립방정식
+을 한 번에 <strong>정확히</strong> 푼다. MC의 진짜 무대는 “상태가 수천,
+수만 개이고, 전이를 사람이 손으로 쓸 수 없는” 문제다 — 이
+“언제 뭐를 쓸 것인가“의 판단은 Chapter 15(모델 기반 RL과 Dyna)에서
+다시 만난다.</p>
+<p><strong>Q. \(\gamma\)가 MC 예측에 영향을 주나요?</strong> 주겠다 — 단,
+<strong>리턴의 정의</strong>를 통해서만. \(\gamma = 0.9\)일 때 \((0,0)\)의
+리턴은 \(-0.1 + 0.9 \times G_{t+1}\)처럼 미래 보상을 10%씩
+할인해서 계산된다. \(\gamma = 1\)이면 할인 없이 모든 보상을
+통째로 더하므로, 에피소드가 유한하고 끝이 나면(잔디깎는 기처럼
+에피소드가 끝남) \(\gamma=1\)도 괜찮다. 5.2절 블랙잭에서
+\(\gamma=1\)를 쓴 이유(유한 호라이즌)와 정확히 같은 맥락이다.
+<strong>\(\gamma\)는 “정답이 무엇인가“를 바꾸고, MC는 그 “바뀐 정답“을
+평균으로 재추정</strong>한다 — \(\gamma\)를 바꾸면 DP의 정확값과 MC의
+수렴 목표가 <strong>동시에</strong> 바뀐다.</p>
+<blockquote>
+<p><strong>핵심 정리</strong>: MC 예측은 “기댓값 = 대수의 법칙에 의한 샘플
+평균“이라는 통계학의 가장 기본적인 원리를 강화학습에 그대로
+옮긴 것이다 — <strong>전이확률이라는 “모델“을 전혀 쓰지 않고도</strong>,
+에피소드를 충분히 많이 돌리면 \(V^\pi(s)\)에 수렴한다. 그
+대가는 (1) 에피소드가 <strong>끝날 때까지</strong> 결과를 모른 채 기다려야
+하고, (2) 리턴의 <strong>분산</strong>이 크므로 같은 정확도에 더 많은
+에피소드가 필요하다 — (1)은 Chapter 6의 TD에서, (2)는 5.3의
+중요도 샘플링에서 각각 다시 문제된다.</p>
+</blockquote>
+<p>이 주제를 더 깊이 보려면: <sup class="footnote-reference" id="fr-cs234-1"><a href="#footnote-cs234">3</a></sup></p>
+<hr>
+<h2 id="연습문제"><a class="header" href="#연습문제">연습문제</a></h2>
+<p><strong>1. (코딩)</strong> 잔디깎는 기 환경에서, 시작 상태를 네 모퉁이가 아닌
+<strong>중앙 인접 상태</strong> \((0,1)\), \((1,0)\), \((1,2)\),
+\((2,1)\) 중 하나로 고정하고 MC 예측을 10만 에피소드로
+돌려보라. (a) \(\hat V((0,1))\)이 정확값 \(+0.465\) 근처에
+수렴하는지 확인하고, (b) “시작 상태가 모퉁이가 아닌” 경우에도
+<strong>다른</strong> 상태들(예: \((2,0)\))의 \(\hat V\)가 정확값 근처에
+수렴하는지 확인하라 — (b)의 답을 보고, “MC가 <strong>시작하지 않은</strong>
+상태의 가치도 추정할 수 있다“는 것이 왜 자연스러운지
+(에피소드 중간에 그 상태를 <strong>경유</strong>하므로) 한 문장으로 설명하라.</p>
+<p><strong>2. (개념 서술)</strong> MC 예측의 무편향성 증명에서 “마르코프 성질
+덕분에 ‘이전에 s가 안 왔음’ 조건이 리턴의 분포를 바꾸지
+않는다“는 단어가 있다. <strong>마르코프 성질이 없다면</strong>(예: “지난
+3스텝의 보상 합“이 다음 전이에 영향을 주는 비마르코프
+환경) MC 예측의 추정치가 <strong>진짜</strong> 어떤 값으로 수렴하는지
+설명하라. (힌트: 조건부 기대
+\(\mathbb{E}[G_t \mid s_t = s, \text{history}]\)는 history에
+의해 달라지므로, “어떤 history“의 조건부 기대의 <strong>혼합</strong>이
+된다.)</p>
+<p><strong>3. (손유도, Tier B — 힌트 제공)</strong> 잔디깎는 기에서 미끄러짐이
+<strong>없다면</strong>(전이 1.0) 시작 \((0,0)\)의 리턴은 항상
+\(-0.1(1 + 0.9 + 0.81 + 0.729) + 0.9^4 \times 1 = +0.726\)이다
+(4걸음 루프, 매 스텝 -0.1, 터미널 +1). 이 때 (a) MC 예측의
+리턴 분포는 어떤가? (b) MC 예측의 <strong>수렴 속도</strong>는 미끄러짐
+0.2가 있는 경우보다 빠르겠느나 느리겠는가? (힌트: 분산
+\(\sigma^2\)가 0이면 \(\sigma/\sqrt{N} = 0\)이다.)</p>
+<p><strong>힌트</strong>: (a) 모든 에피소드의 리턴이 정확히 \(+0.726\)이므로
+<strong>첫 에피소드에서</strong> \(\hat V((0,0)) = 0.726\)으로 수렴한다.
+(b) “분산 0“이 수렴 속도 전체를 결정하지는 않는다(방문
+횟수는 변함없음) 하지만, <strong>같은</strong> 방문 횟수에서 오차
+\(\sigma/\sqrt{N}\)이 0이므로 <strong>같은</strong> 에피소드 수로 더
+작은 오차를 얻는다.</p>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-montecarlo">
+<p>Monte Carlo method (몬테카를로 방법)의 원형: Ulam, S., Metropolis, N. (1949). “The Monte Carlo Method.” <em>Journal of the American Statistical Association</em> 44(247), 331–340. — 1940년대 맨해튼 프로젝트에서 중성자 이동 문제를 위해 개발된, 무작위 표본을 이용해 기댓값을 추정하는 계산 방법의 대표적 논문이다. <a href="#fr-montecarlo-1">↩</a></p>
+</li>
+<li id="footnote-suttonbarto">
+<p>Sutton, R. S., Barto, A. G. (2018). “Reinforcement Learning: An Introduction” (2nd ed.). MIT Press. 저자 공식 무료 공개: http://incompleteideas.net/book/the-book-2nd.html — 이 절의 잔디깎는 기(lawnmower) MDP 예제와 첫방문 MC 예측은 이 표준 교과서 5장 “Monte Carlo Methods“의 대표 예제로, 원서 Figure 5.1/5.2와 같은 설정이다. <a href="#fr-suttonbarto-1">↩</a></p>
+</li>
+<li id="footnote-cs234">
+<p>이 주제를 더 깊이 보려면 — Stanford CS234: Reinforcement Learning. https://web.stanford.edu/class/cs234/ — 모델 프리 가치 추정(MC)을 벨만방정식 기반 모델 기반 추정(DP)과 대비하는 구도는 CS234의 model-free/model-based 학습 강의에서 직접 겹친다. <a href="#fr-cs234-1">↩</a></p>
+</li>
+</ol>
+
+                    <p class="notice" style="margin:2.5rem auto 1rem;padding:0 1rem;max-width:60rem;font-size:.85rem;color:#777;text-align:center">© 2026 한수민. 개인 학습용으로 자유롭게 볼 수 있습니다. 수업이나 연수에 쓰거나 수정, 재배포하려면 먼저 연락해 주세요. 연락처: <a href="mailto:suminhan@ksa.kaist.ac.kr">suminhan@ksa.kaist.ac.kr</a></p></main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../ml2/chapter05.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../ml2/chapter05/2.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../ml2/chapter05.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../ml2/chapter05/2.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../../theme/lang-switch-4a10d7d3.js"></script>
+        <script src="../../theme/mathjax-v3-c5c63ed7.js"></script>
+        <script src="../../theme/image-captions-f878391c.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

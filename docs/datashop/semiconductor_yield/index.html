@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반도체 공정 불량 예측 · 현실의 데이터</title>
+<meta name="description" content="반도체 생산 라인 센서 590개, 제품 1,567개. 센서만 보고 불량을 미리 알 수 있을까?">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shop.css">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DT1RTEZ926"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "G-DT1RTEZ926");</script>
+<script data-goatcounter="https://smhanlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- notebooks/datashop/make_shop.py 가 만든다. 고칠 때는 site_pages.py · make_shop.py 를 고치고 다시 실행 -->
+</head>
+<body>
+<div class="wrap">
+<nav class="crumb"><a href="../">← 데이터 목록</a><a href="../worldcup/">데이터 월드컵 하러 가기 →</a></nav>
+<div class="cover"><img src="cover.jpg" alt=""><span class="credit">사진: <a href="https://github.com/SuminHan/book-ml/blob/main/notebooks/datashop/assets/genspark_prompts.md" target="_blank" rel="noopener">AI 생성 이미지</a> · 프롬프트 공개</span></div>
+<div class="hero" style="grid-template-columns: 1fr">
+  <div>
+    <div class="tag"><span class="num">20</span><span>제조</span></div>
+    <h1>반도체 공정 불량 예측</h1>
+    <div class="chips"><span class="chip">수율 · 불량 예측</span><span class="chip">센서 데이터</span><span class="chip">공정 이상 탐지</span></div>
+    <p class="teaser-big">반도체 생산 라인 센서 590개, 제품 1,567개. 센서만 보고 불량을 미리 알 수 있을까?</p>
+    <div class="actions"><a class="btn primary" href="https://colab.research.google.com/github/SuminHan/book-ml/blob/main/notebooks/datashop/20_semiconductor_yield.ipynb" target="_blank" rel="noopener" onclick="gtag('event', 'notebook_open', {dataset: 'semiconductor_yield', how: 'colab'})" data-goatcounter-click="notebook-colab-semiconductor_yield">Colab 에서 열기</a><a class="btn ghost" href="20_semiconductor_yield.ipynb" download onclick="gtag('event', 'notebook_open', {dataset: 'semiconductor_yield', how: 'download'})" data-goatcounter-click="notebook-download-semiconductor_yield">노트북 받기 (.ipynb)</a></div>
+  </div>
+</div>
+<section class="block"><h2>어떤 문제인가</h2><div class="blackbox">
+  <div class="io"><b>입력 X</b>센서 값 590개 (빈칸 많음)</div>
+  <div class="model">→ 모델 →<small>이진 분류</small></div>
+  <div class="io"><b>출력 y (기대하는 답)</b>최종 검사 불량인가</div>
+</div></section>
+<section class="block"><h2>데이터</h2>
+  <div class="two" style="align-items:center"><div><div class="data-name">SECOM · 약 2MB</div><p class="src">UCI (McCann &amp; Johnston, 2008), 반도체 제조 공정 센서 590개 × 1,567개 제품, 불량 104개. 센서 이름은 공개되지 않음</p></div>
+  <img src="thumb.png" alt="반도체 공정 불량 예측 데이터 샘플" style="width:100%;border-radius:10px;border:1px solid var(--line)"></div>
+  <h2 style="margin-top:16px">무작위로 뽑은 몇 줄</h2><div class="scroll"><table class="sample"><thead><tr><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>label</th></tr></thead><tbody><tr><td title="2,926.4">2,926.4</td><td title="2,421.4">2,421.4</td><td title="2,181.0">2,181.0</td><td title="998.5">998.5</td><td title="1.399">1.399</td><td title="100">100</td><td title="106.3">106.3</td><td title="0.1216">0.1216</td><td title="pass">pass</td></tr><tr><td title="2,935.3">2,935.3</td><td title="2,551.3">2,551.3</td><td title="2,276.5">2,276.5</td><td title="2,148.5">2,148.5</td><td title="1.232">1.232</td><td title="100">100</td><td title="93.68">93.68</td><td title="0.1199">0.1199</td><td title="pass">pass</td></tr><tr><td title="3,023.6">3,023.6</td><td title="2,555.9">2,555.9</td><td title="2,205.3">2,205.3</td><td title="1,412.7">1,412.7</td><td title="0.9785">0.9785</td><td title="100">100</td><td title="95.26">95.26</td><td title="0.1216">0.1216</td><td title="pass">pass</td></tr><tr><td title="3,042.4">3,042.4</td><td title="2,493.8">2,493.8</td><td title="2,124.8">2,124.8</td><td title="1,180.3">1,180.3</td><td title="0.8465">0.8465</td><td title="100">100</td><td title="100.8">100.8</td><td title="0.1257">0.1257</td><td title="pass">pass</td></tr><tr><td title="2,965.5">2,965.5</td><td title="2,467.9">2,467.9</td><td title="2,178.7">2,178.7</td><td title="1,657.4">1,657.4</td><td title="1.66">1.66</td><td title="100">100</td><td title="100.8">100.8</td><td title="0.1229">0.1229</td><td title="pass">pass</td></tr><tr><td title="2,974.9">2,974.9</td><td title="2,473.3">2,473.3</td><td title="2,200.7">2,200.7</td><td title="1,602.8">1,602.8</td><td title="0.979">0.979</td><td title="100">100</td><td title="95.33">95.33</td><td title="0.122">0.122</td><td title="pass">pass</td></tr></tbody></table></div>
+</section>
+<section class="block"><h2>데이터 통계</h2>
+  <div class="stat-head"><div><b>1,567</b><span>줄 (데이터 파일의 줄 수. 문제의 '한 행' 은 아래 예시에서 따로 정한다)</span></div><div><b>591</b><span>열 (앞의 16개 열만, 나머지 575개 열은 노트북에서)</span></div></div>
+  <div class="scroll"><table class="sample"><thead><tr><th>열</th><th>종류</th><th>빈칸</th><th>고유값 수</th><th>범위 · 대표값</th></tr></thead><tbody><tr><td title="0">0</td><td title="숫자">숫자</td><td title="0.4%">0.4%</td><td title="1520">1520</td><td title="2,743.2 ~ 3,356.3 (평균 3,014.5)">2,743.2 ~ 3,356.3 (평균 3,014.5)</td></tr><tr><td title="1">1</td><td title="숫자">숫자</td><td title="0.4%">0.4%</td><td title="1504">1504</td><td title="2,158.8 ~ 2,846.4 (평균 2,495.9)">2,158.8 ~ 2,846.4 (평균 2,495.9)</td></tr><tr><td title="2">2</td><td title="숫자">숫자</td><td title="0.9%">0.9%</td><td title="507">507</td><td title="2,060.7 ~ 2,315.3 (평균 2,200.5)">2,060.7 ~ 2,315.3 (평균 2,200.5)</td></tr><tr><td title="3">3</td><td title="숫자">숫자</td><td title="0.9%">0.9%</td><td title="518">518</td><td title="0 ~ 3,715.0 (평균 1,396.4)">0 ~ 3,715.0 (평균 1,396.4)</td></tr><tr><td title="4">4</td><td title="숫자">숫자</td><td title="0.9%">0.9%</td><td title="503">503</td><td title="0.6815 ~ 1,114.5 (평균 4.197)">0.6815 ~ 1,114.5 (평균 4.197)</td></tr><tr><td title="5">5</td><td title="숫자">숫자</td><td title="0.9%">0.9%</td><td title="1">1</td><td title="100 ~ 100 (평균 100)">100 ~ 100 (평균 100)</td></tr><tr><td title="6">6</td><td title="숫자">숫자</td><td title="0.9%">0.9%</td><td title="510">510</td><td title="82.13 ~ 129.3 (평균 101.1)">82.13 ~ 129.3 (평균 101.1)</td></tr><tr><td title="7">7</td><td title="숫자">숫자</td><td title="0.6%">0.6%</td><td title="89">89</td><td title="0 ~ 0.1286 (평균 0.1218)">0 ~ 0.1286 (평균 0.1218)</td></tr><tr><td title="8">8</td><td title="숫자">숫자</td><td title="0.1%">0.1%</td><td title="1208">1208</td><td title="1.191 ~ 1.656 (평균 1.463)">1.191 ~ 1.656 (평균 1.463)</td></tr><tr><td title="9">9</td><td title="숫자">숫자</td><td title="0.1%">0.1%</td><td title="568">568</td><td title="-0.0534 ~ 0.0749 (평균 -0.0008)">-0.0534 ~ 0.0749 (평균 -0.0008)</td></tr><tr><td title="10">10</td><td title="숫자">숫자</td><td title="0.1%">0.1%</td><td title="392">392</td><td title="-0.0349 ~ 0.053 (평균 0.0001)">-0.0349 ~ 0.053 (평균 0.0001)</td></tr><tr><td title="11">11</td><td title="숫자">숫자</td><td title="0.1%">0.1%</td><td title="378">378</td><td title="0.6554 ~ 0.9848 (평균 0.9644)">0.6554 ~ 0.9848 (평균 0.9644)</td></tr><tr><td title="12">12</td><td title="숫자">숫자</td><td title="0.1%">0.1%</td><td title="1547">1547</td><td title="182.1 ~ 272 (평균 200)">182.1 ~ 272 (평균 200)</td></tr><tr><td title="13">13</td><td title="숫자">숫자</td><td title="0.2%">0.2%</td><td title="1">1</td><td title="0 ~ 0 (평균 0)">0 ~ 0 (평균 0)</td></tr><tr><td title="14">14</td><td title="숫자">숫자</td><td title="0.2%">0.2%</td><td title="1555">1555</td><td title="2.249 ~ 19.55 (평균 9.005)">2.249 ~ 19.55 (평균 9.005)</td></tr><tr><td title="15">15</td><td title="숫자">숫자</td><td title="0.2%">0.2%</td><td title="1561">1561</td><td title="333.4 ~ 824.9 (평균 413.1)">333.4 ~ 824.9 (평균 413.1)</td></tr></tbody></table></div></section>
+<section class="block"><h2>데이터 모양 보기</h2><div class="charts"><div class="chart"><h3>센서마다 빈칸 비율</h3><p class="note">대부분 거의 다 차 있지만, 반 이상 빈 센서도 있다</p><div class="plot" id="plot-0" role="img" aria-label="센서마다 빈칸 비율"></div></div><div class="chart"><h3>달마다 불량률</h3><p class="note">달마다 다르다: 시간 순서로 나눠야 하는 이유</p><div class="plot" id="plot-1" role="img" aria-label="달마다 불량률"></div></div></div></section>
+<div class="stack">
+  <section class="block"><h2>문제를 정해 본 예시</h2><table class="five"><tbody><tr><td>① 한 행</td><td>제품 (웨이퍼) 하나</td></tr><tr><td>② 입력 X</td><td>센서 값 590개 (빈칸 많음)</td></tr><tr><td>③ 출력 y</td><td>최종 검사 불량인가</td></tr><tr><td>④ 평가지표</td><td>재현율 · 정밀도 (불량을 놓치지 않기)</td></tr><tr><td>⑤ 기준선</td><td>전부 &#x27;양품&#x27;</td></tr></tbody></table>
+    <p class="src" style="margin-top:10px">문제를 정할 때 처음 채워 보는 칸들입니다. 여기서 끝이 아니라, 시험 데이터를 어떻게 나눌지 · 틀렸을 때 손해가 얼마인지 · 예측 시점에 정말 알 수 있는 값인지 같은 칸을 더 붙일수록 좋은 문제가 됩니다.</p></section>
+  <section class="block"><h2>노트북에서 나온 결과 (기준선 vs 모델)</h2><pre class="result">all good             accuracy 94.5%  precision 0%  recall 0%
+logistic (balanced)  accuracy 90.7%  precision 0%  recall 0%
+re-inspect the top 20%: caught 6 of 26 fails (re-inspecting a random 20% would catch about 5)
+ROC-AUC 0.59  (0.5 = coin flip)</pre></section>
+</div>
+<div class="two">
+  <section class="block"><h2>평가지표 수식</h2><div class="metric"><div class="what"><b>정밀도 (precision)</b><span>&#x27;양성&#x27; 이라고 한 것 중 진짜 양성의 비율 (헛짚지 않았나)</span></div><div class="tex" data-tex="\text{Precision} = \frac{TP}{TP + FP}">\text{Precision} = \frac{TP}{TP + FP}</div></div><div class="metric"><div class="what"><b>재현율 (recall)</b><span>진짜 양성 중 잡아낸 비율 (놓치지 않았나)</span></div><div class="tex" data-tex="\text{Recall} = \frac{TP}{TP + FN}">\text{Recall} = \frac{TP}{TP + FN}</div></div><div class="metric"><div class="what"><b>ROC-AUC</b><span>양성 하나 · 음성 하나를 뽑았을 때 양성 점수가 더 높을 확률. 0.5 = 동전 던지기</span></div><div class="tex" data-tex="\text{AUC} = P\big(s(x^{+}) &gt; s(x^{-})\big)">\text{AUC} = P\big(s(x^{+}) &gt; s(x^{-})\big)</div></div></section>
+  <section class="block"><h2>관련 데이터</h2><ul class="related"><li><a href="https://www.kaggle.com/datasets/qingyi/wm811k-wafer-map" target="_blank" rel="noopener">WM-811K 웨이퍼 맵 (Kaggle)</a> <span>· 웨이퍼 불량 무늬 사진 81만 장, 9종류</span></li><li><a href="https://www.kaggle.com/competitions/bosch-production-line-performance" target="_blank" rel="noopener">Bosch Production Line (Kaggle)</a> <span>· 생산 라인 측정값 · 불량, 아주 드문 불량</span></li><li><a href="https://huggingface.co/datasets?search=semiconductor%20manufacturing" target="_blank" rel="noopener">Hugging Face 에서 비슷한 데이터 더 찾기</a> <span>· 데이터셋 검색 결과</span></li></ul></section>
+</div>
+<div class="two">
+  <section class="block"><h2>논문 · 출처</h2><ul class="papers"><li><a href="https://archive.ics.uci.edu/dataset/179/secom" target="_blank" rel="noopener">UCI SECOM 데이터 설명 (McCann &amp; Johnston, 2008)</a></li></ul>
+    <p class="src" style="margin-top:8px">누가, 왜, 어떻게 만든 데이터인지 직접 확인해 보세요.</p></section>
+  <section class="block fit"><h2>이 데이터에 관심 있을 곳</h2><dl><dt>업종</dt><dd>반도체 · 디스플레이 제조, 배터리 · 소재, 스마트팩토리 솔루션</dd><dt>직무</dt><dd>공정 데이터 엔지니어, 수율 · 품질 분석가, 제조 AI 엔지니어</dd></dl>
+    <p class="src" style="margin-top:8px">프로젝트 주제를 고를 때 참고하세요 (일반적인 예시).</p></section>
+</div>
+<nav class="pager"><a href="../traffic_speed/">← 19 도로 교통 속도 예측 (내비)</a><a href="../predictive_maintenance/">21 설비 고장 예측 (예지보전) →</a></nav>
+<footer><a href="../">← 전체 목록</a> · 데이터 출처는 위에 적었습니다.</footer>
+</div>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>document.querySelectorAll("[data-tex]").forEach((el) => { try { katex.render(el.dataset.tex, el, { displayMode: true, throwOnError: false, strict: false }); } catch (e) { el.textContent = el.dataset.tex; } });</script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script>
+const CHARTS = [{"title": "센서마다 빈칸 비율", "note": "대부분 거의 다 차 있지만, 반 이상 빈 센서도 있다", "traces": [{"type": "bar", "marker": {"color": "var:series-1"}, "name": "", "x": [2.5, 7.5, 12.5, 17.5, 22.5, 27.5, 32.5, 37.5, 42.5, 47.5, 52.5, 57.5, 62.5, 67.5, 72.5, 77.5, 82.5, 87.5, 92.5, 97.5], "y": [538, 0, 0, 20, 0, 0, 0, 0, 0, 4, 4, 0, 16, 0, 0, 0, 0, 4, 4, 0]}], "layout": {"xaxis": {"title": "빈칸 비율 (%)"}, "yaxis": {"title": "센서 수"}}}, {"title": "달마다 불량률", "note": "달마다 다르다: 시간 순서로 나눠야 하는 이유", "traces": [{"type": "bar", "marker": {"color": "var:series-1"}, "name": "", "x": ["2008-07", "2008-08", "2008-09", "2008-10"], "y": [22.2, 9.2, 2.9, 6.1]}], "layout": {"xaxis": {"title": ""}, "yaxis": {"title": "불량률 (%)"}}}];
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function resolve(v) {
+  if (typeof v === "string" && v.startsWith("var:")) return cssVar("--" + v.slice(4));
+  if (Array.isArray(v)) return v.map(resolve);
+  if (v && typeof v === "object") { const o = {}; for (const k in v) o[k] = resolve(v[k]); return o; }
+  return v;
+}
+function draw() {
+  const ink = cssVar("--ink"), muted = cssVar("--muted-ink"), grid = cssVar("--grid");
+  CHARTS.forEach((c, i) => {
+    const el = document.getElementById("plot-" + i); if (!el || !window.Plotly) return;
+    const axis = { gridcolor: grid, zerolinecolor: grid, linecolor: grid, tickfont: { color: muted }, title: { font: { color: muted, size: 12 } }, automargin: true };
+    const lay = resolve(JSON.parse(JSON.stringify(c.layout)));
+    const xa = Object.assign({}, axis, lay.xaxis || {}, { title: Object.assign({}, axis.title, { text: (lay.xaxis || {}).title || "" }) });
+    const ya = Object.assign({}, axis, lay.yaxis || {}, { title: Object.assign({}, axis.title, { text: (lay.yaxis || {}).title || "" }) });
+    const layout = Object.assign({ paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: { family: "Noto Sans KR, sans-serif", color: ink, size: 12 },
+      margin: { l: 56, r: 12, t: 8, b: 44 }, showlegend: c.traces.length > 1, legend: { orientation: "h", y: 1.12, x: 0, font: { color: muted } },
+      bargap: 0.15, hoverlabel: { font: { family: "Noto Sans KR, sans-serif" } } }, lay, { xaxis: xa, yaxis: ya });
+    if (lay.margin) layout.margin = Object.assign({ l: 56, r: 12, t: 8, b: 44 }, lay.margin);
+    delete layout.height;
+    Plotly.react(el, resolve(c.traces), layout, { displayModeBar: false, responsive: true });
+  });
+}
+draw();
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+</script>
+<p class="notice" style="margin:2.5rem auto 1rem;padding:0 1rem;max-width:60rem;font-size:.85rem;color:#777;text-align:center">© 2026 한수민. 개인 학습용으로 자유롭게 볼 수 있습니다. 수업이나 연수에 쓰거나 수정, 재배포하려면 먼저 연락해 주세요. 연락처: <a href="mailto:suminhan@ksa.kaist.ac.kr">suminhan@ksa.kaist.ac.kr</a></p></body>
+</html>

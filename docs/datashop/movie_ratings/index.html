@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영화 · 동영상 추천 · 현실의 데이터</title>
+<meta name="description" content="610명이 영화 9천 편에 남긴 별점 10만 개. 아직 안 본 영화에 몇 점을 줄까?">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shop.css">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DT1RTEZ926"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "G-DT1RTEZ926");</script>
+<script data-goatcounter="https://smhanlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- notebooks/datashop/make_shop.py 가 만든다. 고칠 때는 site_pages.py · make_shop.py 를 고치고 다시 실행 -->
+</head>
+<body>
+<div class="wrap">
+<nav class="crumb"><a href="../">← 데이터 목록</a><a href="../worldcup/">데이터 월드컵 하러 가기 →</a></nav>
+<div class="cover"><img src="cover.jpg" alt=""><span class="credit">사진: <a href="https://github.com/SuminHan/book-ml/blob/main/notebooks/datashop/assets/genspark_prompts.md" target="_blank" rel="noopener">AI 생성 이미지</a> · 프롬프트 공개</span></div>
+<div class="hero" style="grid-template-columns: 1fr">
+  <div>
+    <div class="tag"><span class="num">03</span><span>커머스 · 콘텐츠</span></div>
+    <h1>영화 · 동영상 추천</h1>
+    <div class="chips"><span class="chip">개인화 추천</span><span class="chip">평점 예측</span><span class="chip">콜드 스타트</span></div>
+    <p class="teaser-big">610명이 영화 9천 편에 남긴 별점 10만 개. 아직 안 본 영화에 몇 점을 줄까?</p>
+    <div class="actions"><a class="btn primary" href="https://colab.research.google.com/github/SuminHan/book-ml/blob/main/notebooks/datashop/03_movie_ratings.ipynb" target="_blank" rel="noopener" onclick="gtag('event', 'notebook_open', {dataset: 'movie_ratings', how: 'colab'})" data-goatcounter-click="notebook-colab-movie_ratings">Colab 에서 열기</a><a class="btn ghost" href="03_movie_ratings.ipynb" download onclick="gtag('event', 'notebook_open', {dataset: 'movie_ratings', how: 'download'})" data-goatcounter-click="notebook-download-movie_ratings">노트북 받기 (.ipynb)</a></div>
+  </div>
+</div>
+<section class="block"><h2>어떤 문제인가</h2><div class="blackbox">
+  <div class="io"><b>입력 X</b>사용자 번호 · 영화 번호 (+ 장르)</div>
+  <div class="model">→ 모델 →<small>추천 · 회귀</small></div>
+  <div class="io"><b>출력 y (기대하는 답)</b>별점 (0.5~5)</div>
+</div></section>
+<section class="block"><h2>데이터</h2>
+  <div class="two" style="align-items:center"><div><div class="data-name">MovieLens (ml-latest-small) · 약 1MB</div><p class="src">GroupLens Research, University of Minnesota (Harper &amp; Konstan, 2015). 610명 · 9,742편 · 별점 100,836개 (0.5~5점)</p></div>
+  <img src="thumb.png" alt="영화 · 동영상 추천 데이터 샘플" style="width:100%;border-radius:10px;border:1px solid var(--line)"></div>
+  <h2 style="margin-top:16px">무작위로 뽑은 몇 줄</h2><div class="scroll"><table class="sample"><thead><tr><th>userId</th><th>title</th><th>genres</th><th>rating</th></tr></thead><tbody><tr><td title="276">276</td><td title="Independence Day (a.k.a. ID4) (1996)">Independence Day (a.k.a. ID4) (1996)</td><td title="Action|Adventure|Sci-Fi|Thriller">Action|Adventure|Sci-Fi|Thriller</td><td title="5">5</td></tr><tr><td title="599">599</td><td title="School Ties (1992)">School Ties (1992)</td><td title="Drama">Drama</td><td title="2.5">2.5</td></tr><tr><td title="483">483</td><td title="Alien³ (a.k.a. Alien 3) (1992)">Alien³ (a.k.a. Alien 3) (1992)</td><td title="Action|Horror|Sci-Fi|Thriller">Action|Horror|Sci-Fi|Thriller</td><td title="2.5">2.5</td></tr><tr><td title="202">202</td><td title="Good Morning, Vietnam (1987)">Good Morning, Vietnam (1987)</td><td title="Comedy|Drama|War">Comedy|Drama|War</td><td title="3">3</td></tr><tr><td title="274">274</td><td title="Gonzo: The Life and Work of Dr. Hunter S. Thompson (2008)">Gonzo: The Life and Work of Dr. Hunter S. Thompson (2008)</td><td title="Documentary">Documentary</td><td title="4">4</td></tr><tr><td title="458">458</td><td title="Net, The (1995)">Net, The (1995)</td><td title="Action|Crime|Thriller">Action|Crime|Thriller</td><td title="5">5</td></tr></tbody></table></div>
+</section>
+<section class="block"><h2>데이터 통계</h2>
+  <div class="stat-head"><div><b>100,836</b><span>줄 (데이터 파일의 줄 수. 문제의 '한 행' 은 아래 예시에서 따로 정한다)</span></div><div><b>6</b><span>열</span></div></div>
+  <div class="scroll"><table class="sample"><thead><tr><th>열</th><th>종류</th><th>빈칸</th><th>고유값 수</th><th>범위 · 대표값</th></tr></thead><tbody><tr><td title="userId">userId</td><td title="숫자">숫자</td><td title="0">0</td><td title="610">610</td><td title="1 ~ 610 (평균 326.1)">1 ~ 610 (평균 326.1)</td></tr><tr><td title="movieId">movieId</td><td title="숫자">숫자</td><td title="0">0</td><td title="9724">9724</td><td title="1 ~ 193,609 (평균 19,435.3)">1 ~ 193,609 (평균 19,435.3)</td></tr><tr><td title="rating">rating</td><td title="숫자">숫자</td><td title="0">0</td><td title="10">10</td><td title="0.5 ~ 5 (평균 3.502)">0.5 ~ 5 (평균 3.502)</td></tr><tr><td title="timestamp">timestamp</td><td title="숫자">숫자</td><td title="0">0</td><td title="85,043">85,043</td><td title="828,124,615 ~ 1,537,799,250 (평균 1,205,946,087.4)">828,124,615 ~ 1,537,799,250 (평균 1,205,946,087.4)</td></tr><tr><td title="title">title</td><td title="글자 · 범주">글자 · 범주</td><td title="0">0</td><td title="9719">9719</td><td title="가장 흔한 값: Forrest Gump (1994) (0.3%)">가장 흔한 값: Forrest Gump (1994) (0.3%)</td></tr><tr><td title="genres">genres</td><td title="글자 · 범주">글자 · 범주</td><td title="0">0</td><td title="951">951</td><td title="가장 흔한 값: Comedy (7.1%)">가장 흔한 값: Comedy (7.1%)</td></tr></tbody></table></div></section>
+<section class="block"><h2>데이터 모양 보기</h2><div class="charts"><div class="chart"><h3>별점 분포</h3><p class="note">4점이 가장 많다. 0.5점 단위</p><div class="plot" id="plot-0" role="img" aria-label="별점 분포"></div></div><div class="chart"><h3>영화마다 받은 별점 수</h3><p class="note">대부분의 영화는 별점이 몇 개뿐이다 (긴 꼬리)</p><div class="plot" id="plot-1" role="img" aria-label="영화마다 받은 별점 수"></div></div></div></section>
+<div class="stack">
+  <section class="block"><h2>문제를 정해 본 예시</h2><table class="five"><tbody><tr><td>① 한 행</td><td>(사용자, 영화) 쌍 하나</td></tr><tr><td>② 입력 X</td><td>사용자 번호 · 영화 번호 (+ 장르)</td></tr><tr><td>③ 출력 y</td><td>별점 (0.5~5)</td></tr><tr><td>④ 평가지표</td><td>RMSE (별 몇 개만큼 틀리나)</td></tr><tr><td>⑤ 기준선</td><td>전체 평균 별점</td></tr></tbody></table>
+    <p class="src" style="margin-top:10px">문제를 정할 때 처음 채워 보는 칸들입니다. 여기서 끝이 아니라, 시험 데이터를 어떻게 나눌지 · 틀렸을 때 손해가 얼마인지 · 예측 시점에 정말 알 수 있는 값인지 같은 칸을 더 붙일수록 좋은 문제가 됩니다.</p></section>
+  <section class="block"><h2>노트북에서 나온 결과 (기준선 vs 모델)</h2><pre class="result">baseline (global mean 3.50): RMSE 1.051
+mean + user bias + movie bias : RMSE 0.878</pre></section>
+</div>
+<div class="two">
+  <section class="block"><h2>평가지표 수식</h2><div class="metric"><div class="what"><b>RMSE</b><span>크게 틀린 것에 더 큰 벌을 준다</span></div><div class="tex" data-tex="\text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (y_i - \hat y_i)^2}">\text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (y_i - \hat y_i)^2}</div></div><div class="metric"><div class="what"><b>MAE</b><span>평균적으로 얼마나 틀렸나 (y 와 같은 단위)</span></div><div class="tex" data-tex="\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} \lvert y_i - \hat y_i \rvert">\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} \lvert y_i - \hat y_i \rvert</div></div></section>
+  <section class="block"><h2>관련 데이터</h2><ul class="related"><li><a href="https://grouplens.org/datasets/movielens/" target="_blank" rel="noopener">MovieLens (전체 크기들)</a> <span>· 10만 · 100만 · 2천500만 별점 판</span></li><li><a href="https://www.kaggle.com/datasets/netflix-inc/netflix-prize-data" target="_blank" rel="noopener">Netflix Prize (Kaggle)</a> <span>· 2006년 넷플릭스 추천 대회 데이터 (로그인 필요)</span></li><li><a href="https://huggingface.co/datasets?search=movie%20recommendation" target="_blank" rel="noopener">Hugging Face 에서 비슷한 데이터 더 찾기</a> <span>· 데이터셋 검색 결과</span></li></ul></section>
+</div>
+<div class="two">
+  <section class="block"><h2>논문 · 출처</h2><ul class="papers"><li><a href="https://doi.org/10.1145/2827872" target="_blank" rel="noopener">Harper &amp; Konstan (2015) The MovieLens Datasets: History and Context, ACM TiiS</a></li></ul>
+    <p class="src" style="margin-top:8px">누가, 왜, 어떻게 만든 데이터인지 직접 확인해 보세요.</p></section>
+  <section class="block fit"><h2>이 데이터에 관심 있을 곳</h2><dl><dt>업종</dt><dd>OTT · 동영상 스트리밍, 음악 · 웹툰 · 콘텐츠 플랫폼</dd><dt>직무</dt><dd>추천 · 랭킹 엔지니어, 개인화 ML 엔지니어</dd></dl>
+    <p class="src" style="margin-top:8px">프로젝트 주제를 고를 때 참고하세요 (일반적인 예시).</p></section>
+</div>
+<nav class="pager"><a href="../shop_conversion/">← 02 쇼핑몰 구매 전환 예측</a><a href="../korean_reviews/">04 한국어 리뷰 감성 분석 →</a></nav>
+<footer><a href="../">← 전체 목록</a> · 데이터 출처는 위에 적었습니다.</footer>
+</div>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>document.querySelectorAll("[data-tex]").forEach((el) => { try { katex.render(el.dataset.tex, el, { displayMode: true, throwOnError: false, strict: false }); } catch (e) { el.textContent = el.dataset.tex; } });</script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script>
+const CHARTS = [{"title": "별점 분포", "note": "4점이 가장 많다. 0.5점 단위", "traces": [{"type": "bar", "marker": {"color": "var:series-1"}, "name": "", "x": ["0.5", "1.0", "1.5", "2.0", "2.5", "3.0", "3.5", "4.0", "4.5", "5.0"], "y": [1370, 2811, 1791, 7551, 5550, 20047, 13136, 26818, 8551, 13211]}], "layout": {"xaxis": {"title": "별점"}, "yaxis": {"title": "개수"}}}, {"title": "영화마다 받은 별점 수", "note": "대부분의 영화는 별점이 몇 개뿐이다 (긴 꼬리)", "traces": [{"type": "bar", "marker": {"color": "var:series-1"}, "name": "", "x": [0.042, 0.126, 0.21, 0.294, 0.378, 0.461, 0.545, 0.629, 0.713, 0.797, 0.881, 0.965, 1.049, 1.133, 1.217, 1.301, 1.384, 1.468, 1.552, 1.636, 1.72, 1.804, 1.888, 1.972, 2.056, 2.14, 2.224, 2.307, 2.391, 2.475], "y": [3446, 0, 0, 1298, 0, 800, 0, 530, 382, 319, 508, 320, 272, 199, 299, 220, 155, 170, 168, 165, 110, 111, 66, 62, 47, 34, 16, 18, 4, 5]}], "layout": {"xaxis": {"title": "log10(별점 수)"}, "yaxis": {"title": "영화 수"}}}];
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function resolve(v) {
+  if (typeof v === "string" && v.startsWith("var:")) return cssVar("--" + v.slice(4));
+  if (Array.isArray(v)) return v.map(resolve);
+  if (v && typeof v === "object") { const o = {}; for (const k in v) o[k] = resolve(v[k]); return o; }
+  return v;
+}
+function draw() {
+  const ink = cssVar("--ink"), muted = cssVar("--muted-ink"), grid = cssVar("--grid");
+  CHARTS.forEach((c, i) => {
+    const el = document.getElementById("plot-" + i); if (!el || !window.Plotly) return;
+    const axis = { gridcolor: grid, zerolinecolor: grid, linecolor: grid, tickfont: { color: muted }, title: { font: { color: muted, size: 12 } }, automargin: true };
+    const lay = resolve(JSON.parse(JSON.stringify(c.layout)));
+    const xa = Object.assign({}, axis, lay.xaxis || {}, { title: Object.assign({}, axis.title, { text: (lay.xaxis || {}).title || "" }) });
+    const ya = Object.assign({}, axis, lay.yaxis || {}, { title: Object.assign({}, axis.title, { text: (lay.yaxis || {}).title || "" }) });
+    const layout = Object.assign({ paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: { family: "Noto Sans KR, sans-serif", color: ink, size: 12 },
+      margin: { l: 56, r: 12, t: 8, b: 44 }, showlegend: c.traces.length > 1, legend: { orientation: "h", y: 1.12, x: 0, font: { color: muted } },
+      bargap: 0.15, hoverlabel: { font: { family: "Noto Sans KR, sans-serif" } } }, lay, { xaxis: xa, yaxis: ya });
+    if (lay.margin) layout.margin = Object.assign({ l: 56, r: 12, t: 8, b: 44 }, lay.margin);
+    delete layout.height;
+    Plotly.react(el, resolve(c.traces), layout, { displayModeBar: false, responsive: true });
+  });
+}
+draw();
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+</script>
+<p class="notice" style="margin:2.5rem auto 1rem;padding:0 1rem;max-width:60rem;font-size:.85rem;color:#777;text-align:center">© 2026 한수민. 개인 학습용으로 자유롭게 볼 수 있습니다. 수업이나 연수에 쓰거나 수정, 재배포하려면 먼저 연락해 주세요. 연락처: <a href="mailto:suminhan@ksa.kaist.ac.kr">suminhan@ksa.kaist.ac.kr</a></p></body>
+</html>

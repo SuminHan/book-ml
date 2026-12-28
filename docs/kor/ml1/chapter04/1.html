@@ -1,0 +1,692 @@
+<!DOCTYPE HTML>
+<html lang="ko" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>kNN: 알고리즘, 거리함수, 편향-분산 트레이드오프 - Machine Learning 1/2 (한국어)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="KSA Machine Learning 1/2 교재 — 한국어판">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../theme/custom-8b36c093.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-f1c8bfb1.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-27b50e49.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Machine Learning 1/2 (한국어)</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/SuminHan/book-ml" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="41-knn-알고리즘-거리함수-편향-분산-트레이드오프"><a class="header" href="#41-knn-알고리즘-거리함수-편향-분산-트레이드오프">4.1 kNN: 알고리즘, 거리함수, 편향-분산 트레이드오프</a></h1>
+<p><a href="https://colab.research.google.com/github/SuminHan/book-ml/blob/main/notebooks/ml1/chapter04_1_knn.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab: kNN 결정경계"></a></p>
+<p>“당신은 가장 가까운 다섯 친구의 평균이다“라는 말 — 이 장의 서두에서 나온 이 문장은
+kNN의 알고리즘 그 자체다. 이 절에서는 이 문장을 엄밀한 알고리즘으로
+완성한다: 거리를 어떻게 재는지, \(k\)를 어떻게 고를지, 그리고 이 단순한
+방법이 왜 “너무 단순하게” 실패하는지(과적합)와 “너무 무심하게” 실패하는지
+(과소적합)를 편향-분산 프레임으로 정확히 짚는다.</p>
+<h3 id="학습이-없는-학습-알고리즘"><a class="header" href="#학습이-없는-학습-알고리즘">학습이 없는 학습 알고리즘</a></h3>
+<p>지금까지 배운 선형회귀/로지스틱회귀는 데이터를 보고 파라미터 \(w\)를
+최적화하는 <strong>학습 단계</strong>가 있었다. kNN은 그런 게 없다 — “학습“이라고 부를 만한
+과정은 사실 데이터를 그냥 저장해두는 것뿐이다. 대신 모든 계산은 <strong>예측 시점</strong>에
+일어난다: 새 점이 들어오면 그제서야 저장된 모든 점까지의 거리를 재고, 가장
+가까운 것들을 찾는다. 이런 방식을 게으른 학습(lazy learning) 또는
+instance-based learning이라 부른다.</p>
+<p>이 “게으름“은 두 면이 있다. 먼저 장점이 있다 — 데이터 분포가 예측 직전까지
+바뀌어도(데이터스트림처럼), 모델을 다시 학습하지 않아도 언제나 <strong>최신 데이터</strong>로
+예측한다. 선형회귀는 학습이 끝난 뒤 분포가 바뀌면 “낡은 \(w\)“를 계속 쓰지만,
+kNN은 저장된 점 자체가 곧 모델이므로 이런 걱정이 없다. 반면 단점도 뚜렷하다 —
+예측 비용이 훈련 데이터 크기 \(m\)에 선형으로 비례한다. 100만 개의 데이터로
+학습한 kNN은 예측 <strong>한 번</strong>에 100만 번의 거리 계산을 해야 하고, 이는
+\(O(m \cdot d)\)(\(d\)는 특징 수)다. 선형회귀의 예측은 \(w^Tx\) 한 번의
+내적(\(O(d)\))으로 끝나는데, kNN은 학습을 게으르게 미뤄둔 대가로 예측이
+매번 \(m\)배 비싸지는 것이다. 실데이터 수백만 개의 분류(예: 이미지 분류)에
+kNN을 그대로 쓰면 이 비용이 감당 불가능해지므로, 실제로는 KD-트리(4.2절
+끝에서 언급)나 근사최근접검색(ANN, approximate nearest neighbor)<sup class="footnote-reference" id="fr-hnsw-1"><a href="#footnote-hnsw">1</a></sup> 같은
+인덱스 자료구조로 “거리를 다 재지 않고도 가까운 점만 찾는다“는 최적화가
+필요해진다 — 하지만 개념적으로는 항상 “모든 점을 다 본다“는 전제로 이해하면
+된다.</p>
+<p><strong>역사적 한 줄</strong>: 이 아이디어의 이론적 정립은 1967년 Cover와 Hart의 논문
+(“Nearest Neighbor Pattern Classification”)<sup class="footnote-reference" id="fr-coverhart-1"><a href="#footnote-coverhart">2</a></sup>에서 나왔는데, 이 논문은
+“가장 가까운 이웃의 답을 따른다“는 단순한 방법도 <strong>데이터가 무한히 많으면
+오류율이 베이즈 오류율(어떤 방법으로도 줄일 수 없는 이론적 하한)의 2배를
+넘지 못한다</strong>는, 직관적으로는 믿기 힘든 정리를 증명했다. 더 놀라운 것은
+1차원(특징이 하나)인 경우에는 2배가 아니라 <strong>정확히 베이즈 오류율 자체</strong>로
+수렴한다는 사실이다. 이 정리 덕분에 kNN은 “맹목적인 방법“이 아니라
+“어디까지 틀릴 수 있는지 이론적으로 보증된 방법“이라는 지위를 얻었다.</p>
+<h3 id="알고리즘-가장-가까운-k개의-다수결"><a class="header" href="#알고리즘-가장-가까운-k개의-다수결">알고리즘: 가장 가까운 k개의 다수결</a></h3>
+<p>새로운 점 \(x\)를 분류하려면:</p>
+<ol>
+<li>학습 데이터의 모든 점 \(x^{(i)}\)에 대해 \(x\)와의 거리를 계산한다.</li>
+<li>거리가 가장 가까운 \(k\)개를 고른다.</li>
+<li>그 \(k\)개의 라벨 중 다수결(분류) 또는 평균(회귀)을 예측값으로 낸다.</li>
+</ol>
+<pre><code class="language-python">def knn_predict(X_train, y_train, x_new, k):
+    distances = []
+    for i in range(len(X_train)):
+        d = sum((X_train[i][j] - x_new[j]) ** 2 for j in range(len(x_new))) ** 0.5
+        distances.append((d, y_train[i]))
+    distances.sort(key=lambda p: p[0])
+    k_nearest_labels = [label for _, label in distances[:k]]
+    return max(set(k_nearest_labels), key=k_nearest_labels.count)  # 다수결
+</code></pre>
+<p>세 단계 중 두 번째 — “거리를 계산하고 정렬” — 가 \(O(m \log m)\)의
+사실상 가장 비싼 작업이다(단, \(m\)이 크면 부분 정렬인 <code>heapq.nsmallest(k, ...)</code>로
+\(O(m \log k)\)까지 줄일 수 있다). 첫 번째 단계의 거리 계산은 \(O(m \cdot d)\)
+이고, 세 번째 단계의 다수결은 \(O(k)\)라 무시할 만하다. 즉 <strong>kNN의 모든 비용은
+예측 시점의 거리 계산+정렬에 몰려 있다</strong>는 점이, 학습 비용이 있는 모델들과의
+가장 실질적인 차이다.</p>
+<p><strong>회귀용 kNN</strong>: 분류는 다수결 대신 <strong>가장 가까운 \(k\)개의 \(y\)값의
+평균</strong>을 내면 바로 회귀 알고리즘이 된다:</p>
+<pre><code class="language-python">def knn_predict_regression(X_train, y_train, x_new, k):
+    d = [sum((a - b) ** 2 for a, b in zip(xi, x_new)) ** 0.5 for xi in X_train]
+    k_idx = sorted(range(len(X_train)), key=lambda i: d[i])[:k]
+    return sum(y_train[i] for i in k_idx) / k
+</code></pre>
+<p>같은 코드가 분류(다수결)와 회귀(평균)를 모두 수행할 수 있다는 점은, kNN이
+“모델의 가설 공간“에 대한 강한 가정을 하지 않는다는 뜻이다 — \(y\)가 숫자든
+카테고리든, “가까운 점의 답을 집계한다“는 규칙 자체는 변하지 않는다.
+비슷한 예로, 회귀에서 단순 평균 대신 <strong>거리 가중 평균</strong>
+\(\hat y(x) = \frac{\sum_{i \in \text{NN}_k(x)} w_i \, y^{(i)}}{\sum_i w_i},
+\quad w_i = \frac{1}{d(x, x^{(i)}) + \epsilon}\)
+을 쓰면, 이웃이 가까울수록 그 이웃의 의견을 더 많이 반영하게 된다 —
+“가장 가까운 1개의 의견에 거의 100%를 준다“는 극단(\(k=1\))과 “모든
+이웃을 동등하게 본다“는 극단(평범한 평균) 사이의 연속적인 선택지다.</p>
+<h3 id="거리-함수와-정규화"><a class="header" href="#거리-함수와-정규화">거리 함수와 정규화</a></h3>
+<p>가장 흔한 선택은 <strong>유클리드 거리</strong>(Euclidean distance):</p>
+<p>\[d(x, x’) = \sqrt{\sum_{j=1}^n (x_j - x’_j)^2}\]</p>
+<p>다른 선택지로 맨해튼 거리(\(\sum_j |x_j - x’_j|\), 좌표축을 따라서만 이동)도
+있다. 거리를 재기 전에 <strong>특징 정규화</strong>(normalization)가 거의 필수다 — “방
+개수”(0~10 범위)와 “집값”(수억 원 단위)을 그대로 섞어 거리를 재면, 스케일이 큰
+특징이 거리를 사실상 독차지해버린다.</p>
+<p>이것을 좀 더 정확히 말하면, \(p\)-노름 거리
+\(d_p(x, x’) = \left(\sum_j |x_j - x’_j|^p\right)^{1/p}\)
+에 대한 얘기다. \(p=2\)가 유클리드, \(p=1\)이 맨해튼, \(p\to\infty\)
+(각 축 차이의 최대치, 체비셰프 거리)가 한계를 이룬다. \(p\)의 값이
+“어떤 점이 더 가까운지“라는 <strong>순위 자체를 뒤집을 수</strong> 있다는 간단한
+예를 보자. 새 점 \(x=(0,0)\)에서 두 후보 학습점 \(A=(10,1)\),
+\(B=(6,6)\)까지의 거리를 재면:</p>
+<p>\[d_1(A, x) = 10+1 = 11, \quad d_1(B, x) = 6+6 = 12
+\qquad\Rightarrow\quad p=1\text{에서는 } A\text{가 더 가까움}\]</p>
+<p>\[d_2(A, x) = \sqrt{10^2+1^2} = \sqrt{101} \approx 10.05, \quad
+d_2(B, x) = \sqrt{6^2+6^2} = \sqrt{72} \approx 8.49
+\qquad\Rightarrow\quad p=2\text{에서는 } B\text{가 더 가까움}\]</p>
+<p>같은 두 점에서 <strong>거리의 순위가 \(p\)에 따라 뒤집힌다</strong> — \(p=1\)은
+“차이의 합“을 세므로 한 축에 차이가 몰린 \(A\)가 유리하고, \(p=2\)는
+차가 두 축에 나눠져 있으면 더 작아지므로 \(B\)가 유리하다. 일반적으로
+\(p\)를 키울수록 거리가 “가장 큰 차이를 가진 축” 쪽으로 집중되어
+(\(p\to\infty\)에서는 최대 축 차이에 수렴), 어떤 축 하나만 크게 다르고
+나머지는 비슷할 때 \(p\)의 선택이 결과를 바꿀 수 있다. 다만 실전에서
+\(p\)를 1과 2 사이에서 고르는 것보다, 정규화를 빼먹는 실수(아래)가
+훨씬 더 큰 성능 차이를 만든다 — <strong>스케일 문제가 해결된 뒤</strong>에야
+\(p\)의 선택이 의미가 있다.</p>
+<p>정규화 방법도 두 가지가 흔하다. <strong>MinMax 정규화</strong>(범위를 0~1로 스케일
+변환, 이번 절의 예제에 썼던 방식)와 <strong>표준화</strong>
+(\(z_j = (x_j - \mu_j)/\sigma_j\), 평균 0·표준편차 1로 변환). kNN처럼
+거리를 직접 재는 모델에는 둘 다 유효하며, 극단값(outlier)이 있으면
+MinMax가 극단값에 휘어질 수 있어 표준화가 조금 더 방어적이다. 핵심 원리는
+둘이랑 같다: <strong>각 특징이 거리에 “동등한 목소리“를 가지게 한다</strong>.</p>
+<h3 id="k를-고르는-트레이드오프-편향과-분산"><a class="header" href="#k를-고르는-트레이드오프-편향과-분산">\(k\)를 고르는 트레이드오프: 편향과 분산</a></h3>
+<ul>
+<li>\(k\)가 너무 작으면(예: \(k=1\)): 노이즈 하나에도 민감하게 반응한다 —
+훈련 데이터를 살짝만 바꿔도(다른 표본을 뽑아도) 예측이 크게 요동친다.
+이걸 <strong>분산</strong>(variance)이 크다고 한다 — <strong>과적합</strong>(overfitting).</li>
+<li>\(k\)가 너무 크면(예: \(k=m\), 전체 데이터): 항상 전체 다수결만
+예측해 지역적 패턴을 완전히 무시한다. 어떤 훈련 데이터를 줘도 거의
+똑같이 단순한 예측만 내놓으니 분산은 작지만, 애초에 잡아야 할 패턴을
+구조적으로 못 잡는다 — 이걸 <strong>편향</strong>(bias)이 크다고 한다 —
+<strong>과소적합</strong>(underfitting).</li>
+</ul>
+<p>이 편향-분산 관계는 kNN만의 얘기가 아니라 지도학습 전체에 적용되는 원리다 <sup class="footnote-reference" id="fr-cs229-1"><a href="#footnote-cs229">3</a></sup>.
+회귀 문제에서 모델의 기대 오차를 수학적으로 분해하면 세 항으로 나뉜다:</p>
+<p>\[\mathbb{E}\left[(y - \hat f(x))^2\right] =
+\underbrace{\left(\text{Bias}[\hat f(x)]\right)^2}_{\text{모델이 구조적으로
+못 맞추는 정도}} + \underbrace{\text{Var}[\hat f(x)]}_{\text{훈련 데이터가
+바뀔 때 예측이 흔들리는 정도}} + \underbrace{\sigma^2}_{\text{데이터 자체의
+잡음(줄일 수 없음)}}\]</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../../images/ch04_bias_variance.svg" alt="편향-분산 트레이드오프 — 모델이 단순할수록(왼쪽) 편향이, 유연할수록(오른쪽) 분산이 커지고, 둘의 합이 최소가 되는 지점이 최적 복잡도다"><span class="img-wrapper"><img src="../../images/ch04_bias_variance.svg" alt="편향-분산 트레이드오프 — 모델이 단순할수록(왼쪽) 편향이, 유연할수록(오른쪽) 분산이 커지고, 둘의 합이 최소가 되는 지점이 최적 복잡도다"></span></label></p>
+<p>모델이 너무 단순하면(\(k\)가 큰 kNN, 얕은 트리, 규제가 강한 선형모델 등)
+Bias가 크고 Variance는 작다 — 과소적합. 모델이 너무 유연하면(\(k=1\)인
+kNN, 아주 깊은 트리, 파라미터가 많은 신경망 등) Variance가 크고 Bias는
+작다 — 과적합. 둘은 항상 이렇게 트레이드오프 관계이고, 최적의 모델
+복잡도는 이 둘의 합(전체 오차)이 최소가 되는 지점이다 — 이 프레임은 Chapter
+6(정규화), Chapter 7(트리 깊이 제한/가지치기), Chapter 9(신경망 정규화)에서
+“과적합을 어떻게 막는가“를 다룰 때마다 다시 등장한다.</p>
+<p>적절한 \(k\)는 보통 검증 데이터(validation set)로 여러 값을 시도해보고
+정한다.</p>
+<h4 id="분산이-크다가-실제로는-무슨-뜻인가--손가락으로-따져보기"><a class="header" href="#분산이-크다가-실제로는-무슨-뜻인가--손가락으로-따져보기">“분산이 크다“가 실제로는 무슨 뜻인가 — 손가락으로 따져보기</a></h4>
+<p>“분산이 크다“는 말이 추상적으로 들리면, \(k=1\)과 \(k=5\)의 차이를
+구체적인 시나리오로 비교해보자. 아래 두 개의 그림을 상상해보자(이후
+실습에서 직접 그린다):</p>
+<ul>
+<li><strong>그림 A</strong>: 진짜 경계가 “대각선으로 갈라진 두 덩어리“라고 하자.
+훈련 데이터에 <strong>한 점만</strong> 경계 근처에서 잘못 찍혀 있다고 가정한다
+(노이즈, 또는 측정 오류). \(k=1\) kNN은 그 잘못 찍힌 점 바로 옆에서
+“그 점이 정답“이라 생각한다 — <strong>경계 전체가 한 점의 위치를 따라
+출렁인다</strong>. \(k=5\) kNN은 잘못 찍힌 한 점을 4개의 정상 점들이
+“투표로” 이기므로, 그 한 점의 위치는 경계에 거의 영향을 주지 못한다.</li>
+<li><strong>그림 B</strong>: 반대로, 진짜 경계가 매우 복잡하게 꼬여 있다고 하자. \(k=5\)
+kNN은 “이웃 5개“를 평균내듯 다수결하므로, 꼬인 부분의 <strong>세부 곡선</strong>을
+따라가지 못하고 매끄럽게(너무 단순하게) 그은다 — 이쪽은 <strong>편향</strong>의
+문제다.</li>
+</ul>
+<p>즉 “분산이 크다“는 <strong>훈련 데이터의 미세한 변화(노이즈 한 점, 표본
+재추출)가 예측의 미세한 변화(경계의 출렁임)를 낳는 정도</strong>를 말하는 것이다.
+kNN에서 이 “미세한 변화“는 정확히 “훈련 집합에서 한 두 점이 빠지거나
+바뀌는 것“이고, “예측의 변화“는 “그 점 근처의 결정경계가 움직이는
+것“이다. 이 둘의 인과가 kNN에서는 눈으로 직접 확인할 수 있다는 점이,
+편향-분산 개념을 kNN으로 처음 배우면 좋은 이유다 — 더 복잡한 모델
+(신경망)에서는 “분산“을 눈으로 보기 훨씬 어렵다.</p>
+<h4 id="수치-실험-편향분산을-실제로-측정해보기"><a class="header" href="#수치-실험-편향분산을-실제로-측정해보기">수치 실험: 편향·분산을 실제로 측정해보기</a></h4>
+<p>위 개념을 숫자로 확인해보자. 1차원 데이터에서 진짜 함수
+\(f^*(x) = \sin(2\pi x)\)(\(x \in [-1, 1]\))에 잡음
+\(\sigma = 0.5\)를 더해 100개 점을 뽑고, 이 <strong>표본을 300번 다시 뽑는다</strong>
+(각 회마다 30%를 검증용으로 따로 둔다). 고정된 테스트 지점 40개에서
+각 kNN의 예측을 모으면:</p>
+<p>\[\text{Bias}^2 = \text{mean}\left[\left(\bar{\hat f}(x) - f^*(x)\right)^2\right],
+\qquad
+\text{Var} = \text{mean}\left[(\hat f(x) - \bar{\hat f}(x))^2\right]
+\quad \text{(표본 300개, 지점 40개에 대해)}\]</p>
+<p>여기서 \(\bar{\hat f}(x)\)는 300개 표본의 예측 평균이다.
+실제 실행 결과(이후 실습 노트북의 5절에서 같은 코드를 돌린다):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>\(k\)</th><th>\(\text{Bias}^2\)</th><th>\(\text{Var}\)</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>0.001</td><td>0.255</td></tr>
+<tr><td>5</td><td>0.006</td><td>0.056</td></tr>
+<tr><td>50</td><td>0.470</td><td>0.019</td></tr>
+</tbody>
+</table>
+</div>
+<p>\(k=1\)에서는 편향은 거의 0(진짜 함수를 잘 따라가는 경향이 있음)인데
+분산이 \(0.255\)로 매우 크다 — 표본을 다시 뽑을 때마다 예측이 크게
+달라진다. \(k=50\)에서는 분산이 \(0.019\)로 거의 사라지지만, 편향이
+\(0.470\)까지 치솟는다 — 50개 평균을 내다 보니 \(\sin\)의 곡률을
+거의 못 따라가고, “전체 평균” 쪽으로 수렴하기 때문이다. \(k=5\)는 둘
+다 중간이다. 이 표는 “분산이 크다 = 훈련 데이터가 바뀌면 예측이 크게
+바뀐다“는 정의를 숫자로 그대로 보여준다.</p>
+<h3 id="손으로-한-번-knn-예측을-직접-계산하기"><a class="header" href="#손으로-한-번-knn-예측을-직접-계산하기">손으로 한 번: kNN 예측을 직접 계산하기</a></h3>
+<p>작은 데이터셋으로 kNN이 실제로 무엇을 하는지 손으로 따라가보자. 학습
+데이터 6개가 두 반(불합격 0, 합격 1)으로 나뉘어 있다:</p>
+<p>\[(1,1){\to}0,\ (2,1){\to}0,\ (1,2){\to}0,\ (8,8){\to}1,\ (9,8){\to}1,\ (8,9){\to}1\]</p>
+<p>새 점 \((7,7)\)을 \(k=3\)으로 분류해보자. 유클리드 거리를 하나씩
+계산하면:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>학습 데이터</th><th>라벨</th><th>\((7,7)\)까지 거리</th></tr>
+</thead>
+<tbody>
+<tr><td>(8,8)</td><td>1</td><td>\(\sqrt{1^2+1^2}=\sqrt{2}\approx1.414\)</td></tr>
+<tr><td>(9,8)</td><td>1</td><td>\(\sqrt{2^2+1^2}=\sqrt{5}\approx2.236\)</td></tr>
+<tr><td>(8,9)</td><td>1</td><td>\(\sqrt{1^2+2^2}=\sqrt{5}\approx2.236\)</td></tr>
+<tr><td>(2,1)</td><td>0</td><td>\(\sqrt{5^2+6^2}=\sqrt{61}\approx7.810\)</td></tr>
+<tr><td>(1,2)</td><td>0</td><td>\(\sqrt{6^2+5^2}=\sqrt{61}\approx7.810\)</td></tr>
+<tr><td>(1,1)</td><td>0</td><td>\(\sqrt{6^2+6^2}=\sqrt{72}\approx8.485\)</td></tr>
+</tbody>
+</table>
+</div>
+<p>가장 가까운 3개 — (8,8), (9,8), (8,9) — 가 모두 라벨 1이므로, 다수결로
+\((7,7)\)은 <strong>1(합격</strong>)로 예측된다. 위 <code>knn_predict</code> 코드가 정확히 이
+정렬·다수결 과정을 자동화한 것이다.</p>
+<p>같은 예시로 <strong>회귀</strong>를 손으로 계산해볼 수도 있다. 라벨이 숫자라고 하자 —
+위 6개 점의 라벨을 각각 \(1, 1, 1, 4, 4, 4\)라고 가정하고, 새 점
+\((7,7)\)에 \(k=3\)을 적용하면 가장 가까운 3개는 여전히 (8,8), (9,8),
+(8,9)이고, 그 라벨의 평균은 \((4+4+4)/3 = 4.0\)이다. 분류의 “다수결“과
+회귀의 “평균“이 <strong>같은 k개의 이웃</strong>을 사용한다는 점에 주목하라 —
+kNN의 분류/회귀 차이는 3번째 단계(집계 방식)만 다르다.</p>
+<h3 id="결정경계-knn이-그리는-선은-어떤-모양인가"><a class="header" href="#결정경계-knn이-그리는-선은-어떤-모양인가">결정경계: kNN이 그리는 “선“은 어떤 모양인가</a></h3>
+<p>분류에서 kNN이 실제로 하는 일을 공간적으로 보면, <strong>결정경계</strong>(decision
+boundary)가 생긴다. 2차원 평면의 각 지점 \(x\)에 대해 “이 지점을 kNN이
+어느 클래스로 분류할 것인가“를 알면, “클래스가 바뀌는 경계선“이 결정된다.</p>
+<p>kNN의 결정경계는 <strong>어떤 점 \(x\)의 가장 가까운 \(k\)개 이웃의 라벨
+분포가 바뀌는 곳</strong>에 있다. \(k=1\)인 경우, 결정경계는 정확히 두 점 사이의
+수직등분선들의 합 — 즉 “두 훈련 점 중 더 가까운 쪽의 클래스“가 바뀌는
+위치들이다. \(k\)가 커질수록, “가장 가까운 \(k\)개“라는 집합이 커지면서
+경계가 <strong>매끄럽게</strong> 변한다.</p>
+<p>실습에서 직접 그릴 예정인 장면: 두 개의 원형 blob(클래스 0이 왼쪽 위,
+클래스 1이 오른쪽 아래)을 200개 점으로 만들고, \(k=1, 5, 40\) 각각의
+결정경계를 그린다.</p>
+<ul>
+<li><strong>\(k=1\)</strong>: 경계가 훈련 점 주변에 톱니바퀴처럼 복잡하게 접힌다 —
+각 훈련 점의 “영향권”(보로노이 셀, Voronoi cell) 경계가 그대로
+결정경계가 된다. 한 점의 노이즈가 경계의 작은 출렁임을 만든다.</li>
+<li><strong>\(k=5\)</strong>: 톱니가 눈에 띄게 매끄러워진다. 한두 점의 노이즈는
+5표에서 다수결을 뒤집지 못하므로, 경계가 “대표적인 경계” 쪽으로
+안정화된다.</li>
+<li><strong>\(k=40\)</strong> (전체 140개 훈련점의 3분의 1): 경계가 <strong>거의 직선</strong>에
+가까워진다. 40개의 다수결은 사실상 “전체 클래스 비율“을 반영하므로,
+지역적 패턴을 거의 무시한다 — 과소적합의 공간적 모습이다.</li>
+</ul>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../../images/ch04_knn_decision_boundary.svg" alt="kNN 결정경계의 변화 — 왼쪽부터 k=1(보로노이 셀의 톱니바퀴 경계), k=5(매끄러워짐), k=40(거의 직선, 과소적합). 같은 훈련 점 140개"><span class="img-wrapper"><img src="../../images/ch04_knn_decision_boundary.svg" alt="kNN 결정경계의 변화 — 왼쪽부터 k=1(보로노이 셀의 톱니바퀴 경계), k=5(매끄러워짐), k=40(거의 직선, 과소적합). 같은 훈련 점 140개"></span></label></p>
+<p>이 세 장면을 나란히 보면, “k를 키우면 경계가 매끄러워진다“는 말을
+눈으로 확인할 수 있다 — 그리고 그 매끄러움이 어느 시점부터는 <strong>정보를
+잃는 매끄러움</strong>(진짜 패턴을 지우는 것)이 되는지, 검증 정확도로
+판단할 수 있다(4.2절에서 실제로 k를 검증셋으로 튜닝한다).</p>
+<h4 id="knn-결정경계의-기하학적-성격-보로노이-다이어그램"><a class="header" href="#knn-결정경계의-기하학적-성격-보로노이-다이어그램">kNN 결정경계의 기하학적 성격: 보로노이 다이어그램</a></h4>
+<p>\(k=1\) kNN의 결정경계는 <strong>보로노이 다이어그램</strong>(Voronoi diagram)<sup class="footnote-reference" id="fr-voronoi-1"><a href="#footnote-voronoi">4</a></sup>의
+경계와 정확히 일치한다. 보로노이 셀이란, “특정 훈련점 \(x_i\)에 가장
+가까운 모든 지점들의 영역” \(\{x : d(x, x_i) \le d(x, x_j) \ \forall j\}\)
+이다. 이 영역은 각 \(x_i\)를 “중심“으로 한 <strong>볼록 다각형</strong>이고, 이웃
+셀들과의 경계는 두 점의 <strong>수직등분선</strong>이다.</p>
+<p>이 기하학적 사실은 두 가지 실용적인 의미를 준다. 첫째, \(k=1\) kNN의
+결정경계는 <strong>항시 각진(비선형) 다각형의 합</strong>으로, 아무리 많은 점을 써도
+<strong>곡선을 그을 수 없다</strong> — 곡률이 큰 진짜 경계가 있어도, kNN은 “충분히
+작은 직선 조각“으로 근사할 뿐이다(점이 많아지면 근사가 좋아지긴 한다).
+둘째, <strong>두 훈련 점이 아주 가까우면</strong> 그 수직등분선이 두 점 사이를
+지나므로, 그 근처의 결정경계는 그 두 점의 <strong>상대적 위치에만</strong> 달려 있다 —
+“가까운 두 점 중 어느 쪽이 정답인지에 따라 경계가 크게 출렁일 수
+있다“는 분산 얘기의 기하학적 번역이다.</p>
+<p>\(k&gt;1\)에서는 보로노이 셀을 “크기 \(k\)의 다수결“로 일반화한
+<strong>k-보로노이</strong>(k-Voronoi)가 결정경계를 정의한다 — “이 지점의 가장 가까운
+\(k\)개 훈련점 중 클래스 1이 더 많으면 클래스 1“이므로, 경계는
+“k-이웃의 클래스 분포가 50:50으로 바뀌는 곳“이다. \(k\)가 커질수록
+이 경계가 매끄러워진다는 직감의 기하학적 근거가 여기 있다.</p>
+<h3 id="자주-하는-실수-정규화-없이-스케일이-다른-특징을-그대로-섞기"><a class="header" href="#자주-하는-실수-정규화-없이-스케일이-다른-특징을-그대로-섞기">자주 하는 실수: 정규화 없이 스케일이 다른 특징을 그대로 섞기</a></h3>
+<p>두 번째 예시로, “공부 시간”(1~9시간)과 “가구 소득”(5000~6000만 원)이라는
+스케일이 완전히 다른 두 특징으로 합격을 예측한다고 하자. 학습 데이터
+\(P_1=(9,\ 5000)\)(합격), \(P_2=(1,\ 5050)\)(불합격)이 있고, 새 점은
+\((8,\ 6000)\)이다. 직관적으로는 공부 시간이 8시간으로 \(P_1\)(9시간)에
+훨씬 가까우니 \(P_1\)이 더 가까워야 할 것 같다. 그런데 정규화 없이 그대로
+유클리드 거리를 재면:</p>
+<p>\[d(P_1, \text{new}) = \sqrt{(9-8)^2+(5000-6000)^2} \approx 1000.0005, \qquad
+d(P_2, \text{new}) = \sqrt{(1-8)^2+(5050-6000)^2} \approx 950.026\]</p>
+<p><strong>\(P_2\)가 오히려 더 가깝다고 나온다</strong> — 공부 시간의 차이(1시간 vs 7시간)는
+소득 단위(수천만 원)에 비하면 사실상 무의미할 정도로 작아서, 소득 값 하나가
+거리 계산을 독차지해버린 것이다. 두 특징을 각각 0~1로 정규화(이 세 점의
+범위 기준: 공부 시간 1~9, 소득 5000~6000)하면:</p>
+<p>\[P_1{\to}(1.0,\ 0.0), \quad P_2{\to}(0.0,\ 0.05), \quad
+\text{new}{\to}(0.875,\ 1.0)\]</p>
+<p>\[d(P_1, \text{new}) \approx 1.008, \qquad d(P_2, \text{new}) \approx 1.292\]</p>
+<p>정규화 후에는 <strong>\(P_1\)이 더 가깝게</strong> 뒤집힌다 — 직관과 일치하는 결과다.
+이 예시가 보여주듯, 정규화를 빼먹으면 “스케일이 큰 특징이 곧 중요한
+특징“이라는, 데이터와 아무 상관 없는 잘못된 가정이 몰래 끼어들게 된다.
+실전에서 kNN, k-means(4.3절)처럼 거리를 직접 재는 모델을 쓸 때는
+<code>StandardScaler</code>나 <code>MinMaxScaler</code><sup class="footnote-reference" id="fr-scikitlearn-1"><a href="#footnote-scikitlearn">5</a></sup> 같은 정규화를 빼먹지 않는 것이
+선형회귀의 학습률 선택만큼이나 기본적인 체크리스트 항목이다.</p>
+<p><strong>정규화가 성능에 실제로 얼마나 영향을 주는지 숫자로</strong>: 두 클래스가
+<strong>x축 하나</strong>로만 분리되는 데이터(클래스 0은 \(x \approx 0.5\), 클래스 1은
+\(x \approx 0.1\), y축은 두 클래스 모두 \(5 \pm 3\)의 잡음)를
+만들어보자. x의 범위(약 0.6)가 y의 범위(약 9)에 비해 매우 작다. \(k=3\)
+으로 검증 정확도를 재면, <strong>정규화 없이</strong>는 \(0.556\), <strong>정규화 후</strong>는
+\(1.000\)이다 — “x가 y의 15배로 스케일이 크기 때문에 x 차이를 사실상
+무시하고 y의 잡음으로만 분류하던” 모델이, 정규화 후 x가 분리 축으로서
+정상적으로 작동하게 되어 정확도가 거의 두 배가 됐다. 이 숫자는
+“정규화를 빼먹으면 성능이 40%나 깎일 수 있다“는 극단적 사례이며,
+실데이터에서 이런 극단적 스케일 차이는 흔하다(특히 센서 데이터나
+금융 데이터).</p>
+<h3 id="확인-문제-정규화-전후-거리를-직접-계산해보기"><a class="header" href="#확인-문제-정규화-전후-거리를-직접-계산해보기">확인 문제: 정규화 전후 거리를 직접 계산해보기</a></h3>
+<p>위 “스케일이 다른 특징” 예시에서, 정규화 <strong>전</strong>에 \(P_1=(9, 5000)\)과
+\(P_2=(1, 5050)\) 사이의 거리를 유클리드 기준으로 계산하면:</p>
+<p>\[d(P_1, P_2) = \sqrt{(9-1)^2 + (5000-5050)^2}
+= \sqrt{64 + 2500} = \sqrt{2564} \approx 50.64\]</p>
+<p>정규화 <strong>후</strong>의 두 점은 \(P_1’=(1.0, 0.0)\), \(P_2’=(0.0, 0.05)\)
+(0~1 MinMax 기준)이므로:</p>
+<p>\[d(P_1’, P_2’) = \sqrt{(1.0-0.0)^2 + (0.0-0.05)^2}
+= \sqrt{1 + 0.0025} \approx 1.001\]</p>
+<p>두 값의 <strong>비</strong>는 약 \(50.5\)배다. 이 비가 의미하는 바를 한 문장으로
+설명해보라(힌트: “특징 간 상대적 중요도“가 정규화 전후에서 어떻게
+달라지는가). 추가로, 만약 두 특징의 스케일이 <strong>동일</strong>했다면(예:
+공부 시간 1~9, 소득 5000~5009처럼 폭이 비슷하다면) 정규화 전후의
+<strong>순위</strong>(\(P_1\)가 가까운지 \(P_2\)가 가까운지)는 바뀌는가? —
+계산해보고, “정규화가 항상 순서를 바꾸는가?“에 대해 답해보라
+(답: 스케일이 같으면 정규화는 등비확대이므로 모든 거리를 같은
+비율로 바꿔 <strong>순서는 보존</strong>된다 — 정규화가 순서를 바꾸는 경우는
+<strong>스케일이 다른 축</strong>이 있을 때만이다).</p>
+<h3 id="실습으로-연결하기"><a class="header" href="#실습으로-연결하기">실습으로 연결하기</a></h3>
+<p>이 절의 개념을 직접 실행하는 노트북을 제공한다:
+<a href="https://smhanlab.com/book-ml/notebooks/ml1/chapter04_1_knn.ipynb">chapter04_1_knn.ipynb</a>
+(Colab 배지를 누르면 브라우저에서 바로 열린다). 이 노트북에서는:</p>
+<ol>
+<li>두 blob 데이터에 kNN을 적용하고 \(k=1, 5, 40\)의 결정경계를
+나란히 그린다.</li>
+<li>같은 데이터에 k를 1에서 40까지 쭉 늘리며 <strong>훈련 정확도 vs 검증
+정확도</strong>를 그래프로 그린다 — kNN이 “과적합 → 정상 → 과소적합“으로
+넘어가는 궤적을 직접 본다.</li>
+<li>1차원 \(\sin\) 함수 + 잡음 데이터에서 편향·분산을 <strong>수치적으로
+측정</strong>한다 (위 표의 숫자가 여기서 나온다).</li>
+<li>스케일이 다른 특징 데이터를 정규화 전/후로 나누어 kNN 정확도를
+비교한다 (위 “0.556 vs 1.000” 예시가 여기서 나온다).</li>
+</ol>
+<h3 id="유명한-사례-너무-단순해서-오히려-안전한-베이스라인"><a class="header" href="#유명한-사례-너무-단순해서-오히려-안전한-베이스라인">유명한 사례: “너무 단순해서 오히려 안전한” 베이스라인</a></h3>
+<p>1960년대 초, Cover와 Hart가 각각 캘리포니아 공과대학(Caltech)과
+스탠퍼드에 있을 때, 패턴인식 연구는 아직 “특성(feature)을 잘 골라
+분류기를 맞춘다“는 공방의 시대였다. 1967년 논문에서 이 둘이 던진
+주장은 반전이었다 — <strong>어떤 특성 선택도, 어떤 분류기 설계도 없이,
+그저 가장 가까운 이웃을 따라가라</strong> — 그리고 그 “무모한” 방법이
+데이터가 충분히 많으면 이론적으로 안전한 것(앞에서 본, 베이즈
+오류율의 2배 이내)을 증명했다. 당시에는 “이론적으로만 안전할 뿐
+실용성은 낮다“는 평가로 잊히다시피 했는데, 1990년대 MNIST<sup class="footnote-reference" id="fr-lenet-1"><a href="#footnote-lenet">6</a></sup>
+(4.2절의 유명한 사례: kNN으로 약 97%) 같은 공개 데이터셋 시대가
+되며 “복잡한 모델 없이도 경쟁력 있는 베이스라인“으로 다시 주목받았다.</p>
+<p>현대에서는 kNN이 “주류 알고리즘“은 아니지만 — 큰 데이터셋에서
+예측이 \(O(m \cdot d)\)라 느리다는 단점이 명확해 CNN(Chapter 10),
+신경망(Chapter 9) 같은 “학습이 있는” 모델에 자리를 내줬다 —
+여전히 <strong>베이스라인</strong>으로 쓰인다. “새로운 데이터셋을 받았다, 어떤
+모델을 써볼까?“라는 질문의 정석적 답은 “먼저 kNN으로 베이스라인을
+잡아봐라“다 — kNN은 이론적 가정이 거의 없으므로, <strong>데이터 자체의
+“학습 가능성“의 하한</strong>을 알려준다. 만약 kNN으로조차 좋은 성능을
+내지 못한다면, 더 복잡한 모델도 (거의) 확실히 좋은 성능을 내기
+어렵다 — kNN은 “이 데이터는 학습이 어려울 수 있다“는 조기
+경보기도 된다. 반대로 kNN으로 90%를 나갔다면, 더 복잡한 모델은
+그 90%를 <strong>초과</strong>해야 의미가 있다.</p>
+<h3 id="자주-묻는-질문"><a class="header" href="#자주-묻는-질문">자주 묻는 질문</a></h3>
+<p><strong>Q. kNN은 왜 “학습이 없다“고 하나요? 데이터를 저장하는 것도 학습 아닌가요?</strong>
+선형회귀나 로지스틱회귀는 데이터를 본 뒤 몇 개의 숫자(\(w\))로
+“압축“해서 저장하고, 그 이후로는 원본 데이터가 없어도 예측할 수 있다.
+kNN은 원본 데이터 전체를 그대로 갖고 있어야만 예측할 수 있다 — 파라미터를
+최적화하는 과정 자체가 없으므로, 관례적으로 “학습이 없다(게으르다)“고
+부른다. 이 차이는 실전에서도 중요하다 — 데이터가 100만 개면 kNN은 예측
+한 번마다 100만 개와 거리를 다 재야 해서 느리지만, 선형회귀는 학습이 끝난
+뒤엔 예측이 \(w^Tx\) 한 번의 내적으로 끝난다.</p>
+<p><strong>Q. \(k\)는 항상 홀수로 골라야 하나요?</strong> 이진 분류라면 다수결에서
+동점이 나오지 않도록 \(k\)를 홀수로 고르는 게 관례적으로 편하다(짝수면
+2:2 같은 동점이 나올 수 있어 별도 처리 규칙이 필요해진다). 클래스가
+3개 이상이면 홀수여도 동점이 날 수 있으므로, 실전에서는 동점 처리
+규칙(예: 가장 가까운 점의 라벨을 우선)을 미리 정해두는 것이 안전하다.</p>
+<p><strong>Q. kNN으로 회귀를 하면 안 되나요?</strong> 되며, 실제로도 쓴다 — 위
+<code>knn_predict_regression</code>이 바로 그것이다. 회귀에서 kNN은 “가장 가까운
+\(k\)개의 \(y\)값의 평균“을 내므로, <strong>국소적 평균 smoother</strong>(local
+averaging)라고도 불린다. 비모수 회귀(nonparametric regression)의 가장
+기본적인 형태이며, Chapter 9의 신경망이 “복잡한 비모수 함수 근사“라면
+kNN 회귀는 “가장 단순한 비모수 함수 근사“라고 볼 수 있다. 다만
+<strong>차원이 높아지면</strong>(4.2절의 차원의 저주) “가장 가까운 \(k\)개“의
+평균이 노이즈에 완전히 지배돼 의미가 사라지므로, 고차원 회귀에는
+선형회귀나 트리 기반 모델이 더 실용적이다.</p>
+<p><strong>Q. kNN의 예측 확률 \(P(y=1|x)\)를 어떻게 구하나요?</strong> “가장 가까운
+\(k\)개 중 클래스 1의 비율“을 쓰면 된다:
+\(\hat P(y=1|x) = \frac{\#\{\text{클래스 1인 이웃}\}}{k}\).
+이는 다수결 분류기의 <strong>확률적 버전</strong>으로, 분류는 이 확률이 0.5를
+넘으면 1로 예측한다. 이 확률은 <strong>경험적(empirical) 추정</strong>으로, k가
+클수록 더 안정적인 확률 값을 준다(k=1이면 0 또는 1만 나와서
+“확신 100%“라는 극단적 확률이 나온다). 실전에서는 이 확률을
+<strong>distance-weighted</strong>로 고치기도 한다 — \(w_i = 1/d(x, x^{(i)})^2\)
+같은 가중치를 붙여 “가까운 이웃의 의견“에 더 큰 가중치를 준다.</p>
+<p><strong>Q. kNN은 특징이 100개 넘으면 쓸 수 없나요?</strong> 쓸 수는 있지만
+<strong>성능이 크게 떨어진다</strong> — 4.2절에서 다룰 차원의 저주 때문이다.
+100차원에서는 “가장 가까운 이웃“조차 평균적으로 매우 멀어지므로,
+“가까운 = 비슷하다는 답을 가진다“는 kNN의 핵심 가정이 무너진다.
+실전에서 고차원 kNN을 쓰려면 <strong>특징 선택</strong>(중요한 축만 남기기)이나
+<strong>차원 축소</strong>(Chapter 14의 PCA)를 먼저 적용하는 것이 표준적이다.
+반면 특징이 10개 미만인 저차원 데이터(예: 이 절의 2D 예제)라면 kNN은
+여전히 매우 경쟁력 있는 선택이다.</p>
+<hr>
+<h2 id="연습문제"><a class="header" href="#연습문제">연습문제</a></h2>
+<p><strong>1. (코딩)</strong> 위 <code>knn_predict</code>(핵심 줄은 빈칸으로 남겨져 있다고 가정)를
+사용해, 아래 2D 데이터에서 (3, 3)을 \(k=3\)으로 분류하라:</p>
+<pre><code class="language-python"># X_train: [x, y], y_train: 0/1
+X_train = [[1, 1], [2, 1], [1, 2], [6, 6], [7, 6], [6, 7]]
+y_train = [0, 0, 0, 1, 1, 1]
+print(knn_predict(X_train, y_train, [3, 3], k=3))  # ? (계산해보라)
+</code></pre>
+<p>힌트: (3,3)까지의 거리를 6개 점에서 각각 계산하고, 가장 가까운 3개를
+골라라. 정답은 0이다 — (1,2), (2,1), (1,1)이 모두 0이라 다수결로 0이
+나온다(6,6)까지는 \(\sqrt{18}\approx 4.24\)이지만 (1,2)까지는
+\(\sqrt{5}\approx 2.24\)라 훨씬 가깝다).</p>
+<p><strong>2. (손유도, Tier B — 힌트 제공)</strong> kNN이 회귀를 할 때, “가장 가까운
+\(k\)개의 평균“을 내는 것의 <strong>기대값</strong>을 분석해보자. 진짜 함수
+\(f^*(x)\)가 매끄럽고, 훈련 점들이 \(x\) 주변에 균일하게 분포되어
+있다고 가정할 때,</p>
+<p><strong>단계 1</strong>: 가장 가까운 \(k\)개 점의 평균 \(\hat f_k(x)\)은,
+“\(x\) 반경 \(r_k\) 안의 \(f^*\)의 평균“에 근사한다. \(r_k\)를
+\(k, m\)(전체 데이터 크기), \(d\)(차원)로 표현하라.
+(힌트: \(d\)차원 부피 \(\propto r^d\), 그 안에 \(m\)개 점이
+균일하게 있으므로 \(m \cdot r_k^d \approx k\).)</p>
+<p><strong>단계 2</strong>: \(f^*\)가 매끄러우므로 \(r_k \to 0\)일 때
+\(\hat f_k(x) \to f^*(x)\) (편향 0). 하지만 \(k\)가 고정된
+채로 \(m \to \infty\)라면 \(r_k \to 0\)이므로 편향이 0이고,
+반대로 \(m\)이 고정된 채로 \(k \to m\)이라면 \(r_k\)가 전체
+도메인이므로 편향이 “전체 평균과 \(f^*\)의 차이“로 커진다.
+이 두 극한을 위 “편향-분산 표“와 연결해서 설명하라.</p>
+<p><strong>단계 3 (정확성 확인)</strong>: \(d=1, m=100\), \(f^*(x) = x\)(직선)
+일 때, \(k=1\)과 \(k=50\)의 <strong>편향</strong>을 각각 추정하라.
+힌트: \(f^*\)가 직선이므로 “반경 안의 평균“은 “반경의 중심값“과
+같다 — \(k=1\)은 “그 점의 값“이므로 편향 0에 가깝고, \(k=50\)은
+“도메인의 절반 정도의 평균“이므로 편향이 0이다(대칭 직선).
+<strong>그런데</strong> \(f^*(x) = x^2\)(곡선)이라면? — \(k=50\)의 편향이
+0이 아닌 이유를 “곡선“이라는 점과 연결해 한 문장으로 설명하라.</p>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-hnsw">
+<p>Malkov, Yu. A., Yashunin, D. A. (2016). “Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs.” IEEE TPAMI 42(4), 824–836. arXiv:1603.09320. 최근접검색 인덱스인 HNSW를 제안한 논문 — 대규모 데이터셋에서 kNN의 “모든 점과 거리 측정” 비용 문제를 실제로 회피하는 표준 방법. <a href="#fr-hnsw-1">↩</a></p>
+</li>
+<li id="footnote-coverhart">
+<p>Cover, T. M., Hart, P. E. (1967). “Nearest Neighbor Pattern Classification.” <em>IEEE Transactions on Information Theory</em> 13(1), 212–217. kNN 분류가 무한 데이터 한계에서 베이즈 오류율의 2배 이내로 수렴함을 증명한 원 논문. <a href="#fr-coverhart-1">↩</a></p>
+</li>
+<li id="footnote-cs229">
+<p>Stanford CS229: Machine Learning, Lecture Notes. https://cs229.stanford.edu/main_notes.pdf <a href="#fr-cs229-1">↩</a></p>
+</li>
+<li id="footnote-voronoi">
+<p>Voronoi, G. (1908). “Nouvelles applications des parametres continus a la theorie des formes quadratiques.” <em>Journal für die reine und angewandte Mathematik</em> 133, 185–212. 보로노이 다이어그램의 개념을 정립한 고전 논문(수학자 Georgy Voronoi의 이름을 딴 개념). <a href="#fr-voronoi-1">↩</a></p>
+</li>
+<li id="footnote-scikitlearn">
+<p>Pedregosa, F. et al. (2012). “Scikit-learn: Machine Learning in Python.” JMLR 12(2012), arXiv:1201.0490. <a href="#fr-scikitlearn-1">↩</a></p>
+</li>
+<li id="footnote-lenet">
+<p>LeCun, Y., Bottou, L., Bengio, Y., Haffner, P. (1998). “Gradient-Based Learning Applied to Document Recognition.” <em>Proceedings of the IEEE</em> 86(11), 2278–2324. — MNIST 데이터셋이 함께 발표된 원 논문으로, 이 데이터셋에 대한 kNN 등 여러 알고리즘의 성능이 보고되어 있다. <a href="#fr-lenet-1">↩</a></p>
+</li>
+</ol>
+
+                    <p class="notice" style="margin:2.5rem auto 1rem;padding:0 1rem;max-width:60rem;font-size:.85rem;color:#777;text-align:center">© 2026 한수민. 개인 학습용으로 자유롭게 볼 수 있습니다. 수업이나 연수에 쓰거나 수정, 재배포하려면 먼저 연락해 주세요. 연락처: <a href="mailto:suminhan@ksa.kaist.ac.kr">suminhan@ksa.kaist.ac.kr</a></p></main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../ml1/chapter04.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../ml1/chapter04/2.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../ml1/chapter04.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../ml1/chapter04/2.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../../theme/lang-switch-4a10d7d3.js"></script>
+        <script src="../../theme/mathjax-v3-c5c63ed7.js"></script>
+        <script src="../../theme/image-captions-f878391c.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

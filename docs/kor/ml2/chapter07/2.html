@@ -1,0 +1,565 @@
+<!DOCTYPE HTML>
+<html lang="ko" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>적격흔적과 파라미터 튜닝 실습 - Machine Learning 1/2 (한국어)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="KSA Machine Learning 1/2 교재 — 한국어판">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../theme/custom-8b36c093.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-f1c8bfb1.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-27b50e49.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Machine Learning 1/2 (한국어)</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/SuminHan/book-ml" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="72-적격흔적과-파라미터-튜닝-실습"><a class="header" href="#72-적격흔적과-파라미터-튜닝-실습">7.2 적격흔적과 파라미터 튜닝 실습</a></h1>
+<p><a href="https://colab.research.google.com/github/SuminHan/book-ml/blob/main/notebooks/ml2/chapter07_2_eligibility_trace_tuning.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a></p>
+<p>7.1절에서 n-step TD는 MC와 TD(0) 사이의 “몇 스텝을 실제로 볼 것인가“라는
+다이얼이라고 했다. 그런데 실전에서는 그 다이얼의 위치(\(n\)을 몇으로
+잡을지)를 직감으로 고를 수 없다 — “어느 지점이 좋은가“를 데이터로 확인해야
+하는 <strong>하이퍼파라미터</strong>다. 이 절에서는 두 가지를 실제로 해본다.</p>
+<p>첫째, random walk 환경에서 \(n\)을(7.1의 다이얼) 바꿔가며, 그리고 이번
+절의 주인공인 \(\lambda\)를(아래 소개할 적격흔적의 다이얼) 바꿔가며,
+어느 지점에서 가치 추정이 가장 정확한지 <strong>20회 반복 평균</strong>으로 확인하는
+“파라미터 튜닝 실습“이다. 둘 다 결국 U자 모양 곡선으로 수렴할 것이고, 그
+U자 꼭짓점이 “이 문제·이 데이터양에서의 좋은 하이퍼파라미터“를 알려준다.</p>
+<p>둘째, \(n\) 하나를 고정하는 대신 <strong>모든 \(n\)을 동시에</strong> 처리하는
+<strong>적격흔적</strong>(eligibility trace)<sup class="footnote-reference" id="fr-sarl-1"><a href="#footnote-sarl">1</a></sup> <sup class="footnote-reference" id="fr-suttonbarto-1"><a href="#footnote-suttonbarto">2</a></sup>이라는 기법을 배운다. 적격흔적은
+“이 상태가 최근에 얼마나 자주, 얼마나 최근에 방문됐는가“를 기록한 흔적
+\(e(s)\)를 이용해, TD 오차가 발생할 때마다 그 흔적의 크기에 비례해
+<strong>모든 상태를 동시에</strong> 갱신한다. 그러면 굳이 \(n\)을 하나로 고를 필요가
+없어지고, 대신 “과거 방문을 얼마나 오래 기억할 것인가“를 결정하는
+\(\lambda \in [0,1]\)라는 새 다이얼 하나만 잡으면 된다. 결국 이 절의
+주제는 하나다 — <strong>편향-분산 트레이드오프(Chapter 4.1)를 “구체적인 숫자”
+로 만나는 방법</strong>.</p>
+<h3 id="실습-n을-바꿔가며-random-walk에서-최적-지점-찾기"><a class="header" href="#실습-n을-바꿔가며-random-walk에서-최적-지점-찾기">실습: n을 바꿔가며 random walk에서 최적 지점 찾기</a></h3>
+<p>7.1절에서 “\(n\)이 커지면 편향은 줄고 분산은 커진다“고 했는데,
+실제로 이게 “적당한 \(n\)이 극단보다 낫다“는 결과로 이어지는지
+확인해보자. 7개의 상태(0~6, 0과 6은 종료 상태)가 일렬로 늘어선 표준
+“random walk” 환경<sup class="footnote-reference" id="fr-suttonbarto-2"><a href="#footnote-suttonbarto">2</a></sup> — 매 스텝 왼쪽/오른쪽으로 50:50 무작위 이동하고,
+오른쪽 끝(6)에 도달하면 보상 +1, 왼쪽 끝(0)에 도달하면 보상 0 —
+에서는 참값 \(V(s) = s/6\)이 정확히 알려져 있다(예:
+\(V(3)=0.5\)). 이 참값과, <code>n_step_td</code>로 짧게(10 에피소드) 학습한
+추정치 사이의 오차(RMS)를 \(n\)별로 비교하면(스크래치패드에서 20회
+반복 평균으로 검증):</p>
+<pre><code>n=1:  평균 RMS 오차 = 0.3410
+n=3:  평균 RMS 오차 = 0.1830
+n=5:  평균 RMS 오차 = 0.1687   &lt;- 최적
+n=10: 평균 RMS 오차 = 0.1883
+n=50: 평균 RMS 오차 = 0.2178
+</code></pre>
+<p>오차가 \(n\)에 대해 <strong>U자 모양</strong>으로 나타난다 — 양 극단(\(n=1\),
+\(n=50\))보다 중간 어딘가(\(n=5\))가 가장 낮은 오차를 보인다.
+\(n=1\)(TD(0))은 매 스텝 즉시 갱신하지만 추정치에 크게 의존해서
+(편향), 겨우 10 에피소드로는 그 편향을 다 씻어낼 시간이 부족하다.
+\(n=50\)(사실상 MC에 가깝다, 에피소드 길이가 보통 그보다 짧으므로)은
+편향은 없지만 각 갱신에 담긴 무작위성(분산)이 너무 커서, 적은
+에피소드로는 오히려 불안정하다. 그 사이 어딘가(\(n=5\))가 이번
+실험에서는 최적이었다 — 실전에서 \(n\)을 몇으로 잡을지는 이렇게
+데이터로 확인해야 하는 하이퍼파라미터라는 것을, Chapter 4.1의
+편향-분산 트레이드오프가 여기서 U자 곡선이라는 구체적인 숫자로 다시
+확인되는 셈이다. 이 표는 아래 그림의 <strong>왼쪽 패널</strong>을 그대로 그린
+것이다.</p>
+<h3 id="적격흔적-모든-n을-동시에"><a class="header" href="#적격흔적-모든-n을-동시에">적격흔적: 모든 n을 동시에</a></h3>
+<p>n-step TD는 매번 \(n\)을 하나로 고정해야 한다. <strong>적격흔적</strong>
+(eligibility trace)은 다른 접근을 쓴다 — 모든 상태에 “최근에 얼마나
+자주, 얼마나 최근에 방문했는가“를 나타내는 흔적 \(e(s)\)를 붙여두고,
+TD 오차가 발생할 때마다 <strong>그 흔적의 크기에 비례해서 모든 상태를 동시에</strong>
+갱신한다:</p>
+<p>\[e(s) \leftarrow \gamma\lambda \, e(s) + \mathbb{1}[s = s_t], \qquad
+V(s) \leftarrow V(s) + \alpha \, \delta_t \, e(s) \; \text{(모든 } s \text{에 대해)}\]</p>
+<p>\(\lambda \in [0,1]\)이 새로운 다이얼이다 — \(\lambda=0\)이면 흔적이
+매 스텝 거의 사라져서 TD(0)와 같아지고, \(\lambda=1\)이면 흔적이
+전혀 안 줄어들어 몬테카를로에 가까워진다. <strong>TD</strong>(\(\lambda\))라는
+이름은 정확히 이 다이얼에서 왔다 — n-step TD가 “\(n\) 하나를 고정해서
+전방(forward)으로 내다보는” 방식이라면, 적격흔적은 “과거 방문 이력에
+흔적을 남겨서 후방(backward)으로 갱신을 퍼뜨리는” 방식으로 사실상 같은
+효과를 낸다는 것이 알려져 있다(전방 관점과 후방 관점의 등가성 — 자세한
+증명은 이 학기 범위를 넘는다).</p>
+<p>이름이 생소해 보이지만, 기원은 1980년대 초로 거슬러 올라간다. Barto,
+Sutton, Anderson가 1983~89년에 발표한 논문에서, ADALINE(최소제곱학습기)
+에 “그 시점에 학습에 <strong>자격</strong>(eligibility)이 있는 시냅스가 어디인가“를
+기록하는 장치로 eligibility trace를 처음 도입했다 — 강화학습의
+TD(\(\lambda\))가 아니라, “어떤 시냅스가 지금 보상을 받을 자격이 있는가”
+를 묻던 신경망의 부가장치였던 셈이다. 그 아이디어가 “어떤 <strong>상태</strong>가 지금
+TD 오차에 기여할 자격이 있는가“로 옮겨온 것이 지금의 적격흔적이다.</p>
+<h3 id="흔적이-실제로-어떻게-모든-상태를-동시에-갱신하는가"><a class="header" href="#흔적이-실제로-어떻게-모든-상태를-동시에-갱신하는가">흔적이 실제로 “어떻게” 모든 상태를 동시에 갱신하는가</a></h3>
+<p>수식만 보면 추상적이다. 아주 작은 예로 구체화해보자. 같은 random walk
+환경에서, 한 에피소드 안에서 에이전트가 상태 \(3 \to 2 \to 3 \to 4\)
+순서로 방문했다고 하자(보상은 중간 상태라 전부 0). \(\gamma=1\),
+\(\lambda=0.5\), \(\alpha=0.1\), 모든 \(V\)와 \(e\)가 0에서
+시작한다고 한다. 편의상 각 스텝의 TD 오차 \(\delta_t\)가 이미 계산
+됐다고 놓고, <strong>오직 흔적 \(e\)가 어떻게 변하고, 그 흔적이 \(V\)
+갱신에 어떻게 쓰이는가</strong>만 따라간다(갱신 순서는 위 수식과 동일: 먼저
+\(\gamma\lambda\)로 감쇠, 현재 상태에 \(+1\), 그리고 모든 \(s\)에
+\(V(s) \mathrel{+}= \alpha\,\delta_t\,e(s)\)).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>스텝 \(t\)</th><th>현재 상태 \(s_t\)</th><th>감쇠 후 +현재 상태에 +1 한 \(e(1..4)\)</th><th>\(\delta_t\)</th><th>이번 스텝에 \(V\)가 갱신된 상태들</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>3</td><td>\(e(3)=1\)</td><td>+0.4</td><td>\(V(3)\mathrel{+}=0.1\cdot0.4\cdot1=+0.040\)</td></tr>
+<tr><td>1</td><td>2</td><td>\(e(2)=1,\ e(3)=0.5\)</td><td>+0.3</td><td>\(V(2)\mathrel{+}=0.1\cdot0.3\cdot1=+0.030\), \(V(3)\mathrel{+}=0.1\cdot0.3\cdot0.5=+0.015\)</td></tr>
+<tr><td>2</td><td>3</td><td>\(e(2)=0.5,\ e(3)=1.25\)</td><td>+0.5</td><td>\(V(2)\mathrel{+}=0.1\cdot0.5\cdot0.5=+0.025\), \(V(3)\mathrel{+}=0.1\cdot0.5\cdot1.25=+0.0625\)</td></tr>
+<tr><td>3</td><td>4</td><td>\(e(2)=0.25,\ e(3)=0.625,\ e(4)=1\)</td><td>+0.2</td><td>\(V(2)\mathrel{+}=+0.005\), \(V(3)\mathrel{+}=+0.0125\), \(V(4)\mathrel{+}=0.1\cdot0.2\cdot1=+0.020\)</td></tr>
+</tbody>
+</table>
+</div>
+<p>마지막 스텝(\(t=3\), 상태 4에서)을 주목하라. <strong>하나의</strong> TD 오차
+\(\delta_3=0.2\)가 동시에 <strong>세 개</strong>의 상태(2, 3, 4)를 갱신했다 —
+현재 상태(4, 흔적 1)가 가장 크게, 직전 상태(3, 흔적 0.625)가 그다음,
+한 번 더 지난 상태(2, 흔적 0.25)가 가장 작게. 이것이 “후방으로 크레딧을
+퍼뜨린다“는 뜻이다. 또 상태 3은 이 에피소드에서 <strong>두 번</strong> 방문됐기 때문에
+그 흔적이 계속 쌓여(\(t=2\)에서 1.25까지), 다른 상태보다 전체적으로 더
+많은 \(V\) 갱신을 받는다 — “얼마나 <strong>자주</strong>, 얼마나 <strong>최근</strong>에” 방문했는
+가라는 \(e(s)\)의 두 가지 역할이 숫자로 드러나는 순간이다. \(\lambda=0.5\)
+라 흔적이 대략 1~2 스텝 전까지만 기억되는 편이라, 멀리 뒤(상태 2보다 앞)의
+방문은 거의 영향이 없다. \(\lambda\)를 0.9로 올리면 이 기억이 훨씬
+길어진다.</p>
+<h3 id="lambda가-n을-어떻게-대체하는가"><a class="header" href="#lambda가-n을-어떻게-대체하는가">\(\lambda\)가 \(n\)을 어떻게 “대체“하는가</a></h3>
+<p>n-step TD의 목표값 \(G_t^{(n)}\)은 “정확히 \(n\) 스텝만 보고 나머지는
+추정치“라는 <strong>단 하나의</strong> n-step 리턴이다. 적격흔적은 이걸 한 번에
+모두 섞는다. 흔적의 감쇠율 \(\gamma\lambda\) 덕분에, \(t\) 스텝 전에
+방문한 상태의 흔적은 대략 \((\gamma\lambda)^t\)로 줄어든다. 결과적으로
+TD(\(\lambda\))가 만들어내는 목표값은, 1-step, 2-step, 3-step, … 리턴을
+<strong>모두</strong> 가중평균한 것과 같은 효과를 내며, 여기서 짧은 \(n\)(짧게
+내다본 갱신)에 붙는 가중치와 긴 \(n\)(멀리 내다본 갱신)에 붙는 가중치의
+비율이 대략 \(\lambda^{n-1}\) 비율의 <strong>기하급수</strong>로 결정된다. 즉</p>
+<p>\[
+\text{TD(}\lambda\text{)의 목표} \;\approx\; \text{“모든 } n \text{-step 목표의
+가중평균, } n\text{에 대한 가중치} \propto \lambda^{\,n-1}”
+\]</p>
+<p>이 한 줄이 “모든 \(n\)을 동시에“라는 이름의 실체다. \(\lambda\)가
+<strong>작으면</strong> 가중치가 빠르게 \(\lambda^{n-1}\)로 죽어서 실질적으로 짧은
+\(n\)(TD(0) 쪽)만 쓰고, \(\lambda\)가 <strong>크면</strong> 긴 \(n\)에도
+충분한 가중치가 가서 실질적으로 MC 쪽으로 옮겨간다. \(n\)-step이
+“하나의 \(n\)을 고르는” 문제였다면, TD(\(\lambda\))는 “가중치
+분포 \(\lambda^{n-1}\)의 형태“를 \(\lambda\) 하나로 조절하는 문제로
+바뀌는 것이다. 같은 편향-분산 트레이드오프를, 하나를 고르는 문제에서
+분포의 형태를 고르는 문제로 승화시킨 것.</p>
+<h3 id="실습-λ를-바꿔가며-최적-지점-찾기"><a class="header" href="#실습-λ를-바꿔가며-최적-지점-찾기">실습: λ를 바꿔가며 최적 지점 찾기</a></h3>
+<p>이제 \(\lambda\)도 하이퍼파라미터이므로, \(n\)을 쓸 때와 똑같이
+데이터로 고른다. 같은 random walk 환경, 같은 10 에피소드, \(\alpha=0.2\),
+\(\gamma=1\)으로, \(\lambda\)를 0부터 1까지 바꿔가며 20회 반복
+평균한 RMS 오차:</p>
+<pre><code>λ=0.0:  평균 RMS 오차 = 0.3172   (TD(0)와 동일)
+λ=0.2:  평균 RMS 오차 = 0.2790
+λ=0.4:  평균 RMS 오차 = 0.2329
+λ=0.6:  평균 RMS 오차 = 0.1774
+λ=0.8:  평균 RMS 오차 = 0.1377   &lt;- 최적
+λ=1.0:  평균 RMS 오차 = 0.2674   (사실상 MC)
+</code></pre>
+<p>다시 <strong>U자</strong>다. 좌측 극단 \(\lambda=0\)은 정확히 TD(0)라(\(n=1\)의
+\(\alpha=0.2\) 결과와 같은 0.3172) 편향이 커서 10 에피소드로는
+씻어내지 못하고, 우측 극단 \(\lambda=1\)은 MC에 가까워서 분산이
+커진다. 그 사이 \(\lambda=0.8\)이 이번 실험에서 최저였다. 핵심은
+“\(\lambda=0.8\)이 만능 정답“이라는 게 <strong>아니다</strong> — 환경이 바뀌거나
+에피소드 수가 늘어나면(예: 1000 에피소드) U자의 바닥은 완전히 다른
+위치로 이동한다. 에피소드가 충분히 많으면 편향이 충분히 씻겨져 나와
+\(\lambda\)를 1에 가깝게(MC에 가깝게) 가져가도 좋은 경우가 많다.
+<strong>“데이터로 고르는” 것 자체가 방법</strong>이라는 점, 즉 하이퍼파라미터를
+고정값으로 외우는 것이 아니라 검증 데이터·반복 실험으로 매번 재확인
+하는 습관이 실전의 본체다.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../../images/ch07_2_ucurve.svg" alt="편향-분산 트레이드오프를 보여주는 두 개의 U자 곡선. 왼쪽 패널은 n-step TD의 n(1,3,5,10,50)별 평균 RMS 오차(최저 n=5, 0.17), 오른쪽 패널은 TD(λ)의 λ(0~1)별 평균 RMS 오차(최저 λ=0.8, 0.14). 두 곡선 모두 양 극단보다 중간이 낮으며, 10 에피소드·α=0.2·20회 반복 평균으로 측정됨"><span class="img-wrapper"><img src="../../images/ch07_2_ucurve.svg" alt="편향-분산 트레이드오프를 보여주는 두 개의 U자 곡선. 왼쪽 패널은 n-step TD의 n(1,3,5,10,50)별 평균 RMS 오차(최저 n=5, 0.17), 오른쪽 패널은 TD(λ)의 λ(0~1)별 평균 RMS 오차(최저 λ=0.8, 0.14). 두 곡선 모두 양 극단보다 중간이 낮으며, 10 에피소드·α=0.2·20회 반복 평균으로 측정됨"></span></label></p>
+<p>두 패널이 나란히 있으니 메시지가 선명하다. <strong>\(n\)을 고르는 일과
+\(\lambda\)를 고르는 일은 같은 편향-분산 트레이드오프의 두 모습</strong>이며,
+둘 다 U자다. 그래서 “n=5“와 “λ=0.8“는 서로 다른 문제를 푸는 게 아니라,
+“같은 U자에서 지금 이 데이터양·이 문제에서 바닥이 어디인지“를 각각의
+다이얼 위에서 재확인한 결과일 뿐이다.</p>
+<h3 id="단-한-번의-실행은-믿지-마라"><a class="header" href="#단-한-번의-실행은-믿지-마라">단 한 번의 실행은 믿지 마라</a></h3>
+<p>U자 곡선을 얻기까지 “평균“이 왜 20회 반복이었는지, 구체적인 함정으로
+보여주자. 위 실습의 같은 코드(\(\alpha=0.2\), 10 에피소드)를 <strong>단 한
+번</strong>(시드 0)만 돌려서 마지막 \(V\)를 참값 \(V(s)=s/6\)과 비교하면:</p>
+<pre><code>n=1:  V(1..5) = 0.00 0.02 0.08 0.16 0.48   (RMS 0.370)
+n=5:  V(1..5) = 0.05 0.07 0.30 0.44 0.67   (RMS 0.201)
+n=50: V(1..5) = 0.12 0.20 0.37 0.56 0.81   (RMS 0.099)  &lt;- 이번엔 이게 제일 좋다
+참값:        0.17 0.33 0.50 0.67 0.83
+</code></pre>
+<p>단일 실행에서는 <strong>\(n=50\)이 제일 정확하다</strong>(RMS 0.099). 이 실행만
+보고 \(n\)을 튜닝했다면 \(n=50\)을 골랐을 것이다. 그러나 20회 반복
+평균을 보면 \(n=50\)은 0.2178로 <strong>양 끝 중 나쁜 쪽</strong>에 있었다.
+“이번엔 운이 좋아 n=50이 잘 된” 단일 시드가 전체 평균의 U자를 완전히
+역전시킨 것이다. 하이퍼파라미터를 고르면서 단일 실행(단일 시드, 단일
+검증집합)에 의존하면, 이 절 전체의 “U자를 찾겠다“는 전제가 무너진다 —
+<strong>최적 지점을 찾는 실험은 반드시 여러 시드/반복으로 평균내야 한다</strong>는
+것은, 이 절이 실제로 강조하는 튜닝의 전제 조건이다. 아래 그림은 이
+단일 실행(시드 0)의 세 곡선을 참값과 함께 그린 것이다.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="../../images/ch07_2_vconverge.svg" alt="단일 실행(시드 0, α=0.2, 10 에피소드)에서 학습한 V(s)와 참값 V*=s/6의 비교. n=1(회색)은 값이 거의 0에서 안 움직여 큰 편향을 보이고, n=5(파랑)는 중간, n=50(빨강)은 이번 실행에서는 참값에 가장 가깝다 — 그러나 20회 평균에서는 n=50이 최악 중 하나라는 점에 유의. 단일 실행으로 하이퍼파라미터를 고르면 안 된다는 예"><span class="img-wrapper"><img src="../../images/ch07_2_vconverge.svg" alt="단일 실행(시드 0, α=0.2, 10 에피소드)에서 학습한 V(s)와 참값 V*=s/6의 비교. n=1(회색)은 값이 거의 0에서 안 움직여 큰 편향을 보이고, n=5(파랑)는 중간, n=50(빨강)은 이번 실행에서는 참값에 가장 가깝다 — 그러나 20회 평균에서는 n=50이 최악 중 하나라는 점에 유의. 단일 실행으로 하이퍼파라미터를 고르면 안 된다는 예"></span></label></p>
+<h3 id="이-절의-하이퍼파라미터-지도"><a class="header" href="#이-절의-하이퍼파라미터-지도">이 절의 하이퍼파라미터 지도</a></h3>
+<p>7.1~7.2에서 손에 넣은 것들을 한 표로 정리하면, Block A 후반부가
+사실 “부트스트래핑을 얼마나 할 것인가“라는 질문에 서로 다른 다이얼을
+적용한 것뿐이라는 게 보인다:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>방법</th><th>목표값</th><th>하이퍼파라미터(다이얼)</th><th>이 절의 결과</th></tr>
+</thead>
+<tbody>
+<tr><td>TD(0)</td><td>\(r+\gamma V(s’)\)</td><td>—(\(n=1\))</td><td>U의 좌측 극단</td></tr>
+<tr><td>n-step TD</td><td>\(n\) 스텝 실제 + 나머지 추정</td><td><strong>\(n\)</strong></td><td>U의 바닥 \(n\approx 5\)</td></tr>
+<tr><td>TD(\(\lambda\))</td><td>모든 \(n\)의 가중평균</td><td><strong>\(\lambda\)</strong></td><td>U의 바닥 \(\lambda\approx 0.8\)</td></tr>
+<tr><td>(참고) MC</td><td>실제 리턴 \(G_t\)</td><td>—(\(n=\infty\), \(\lambda=1\))</td><td>U의 우측 극단</td></tr>
+</tbody>
+</table>
+</div>
+<p>여기에 <strong>\(\alpha\)</strong>(학습률)와 <strong>에피소드 수</strong>가 겹쳐 있다.
+\(\alpha\)는 U자의 <strong>깊이</strong>를, 에피소드 수는 U자의 <strong>바닥 위치</strong>를
+동시에 바꾼다 — 에피소드가 늘면 편향이 씻겨 나와 바닥이 우측(긴
+부트스트래핑) 쪽으로 이동한다. 그래서 “n=5, λ=0.8“은 <strong>이 실험
+(10 에피소드, α=0.2)에서의</strong> 답이지, 보편 정수가 아니다. 실전에서는
+“에피소드/데이터양을 늘릴수록 다이얼을 어떻게 이동시킬지“를 예상하고
+검증 데이터로 확인하는 것이 정석이다. 이 주제(적격흔적과 TD(λ))를
+더 깊이 다루는 자료: 스탠포드 CS234 강화학습 강좌<sup class="footnote-reference" id="fr-cs234-1"><a href="#footnote-cs234">3</a></sup>.</p>
+<h3 id="자주-하는-실수"><a class="header" href="#자주-하는-실수">자주 하는 실수</a></h3>
+<p><strong>첫째, “λ=1이 편향이 없으니까 무조건 낫다“고 믿는 것.</strong> 편향이 없는
+것(MC)은 <strong>분산이 최대</strong>인 극단이다. 10 에피소드라는 적은 데이터에서는
+분산이 편향보다 더 먼저 손해를 내므로, U자 우측으로 갈수록 오히려
+나빠진다. “편향만 보고 고르는” 것은 반쪽짜리 판단이고, 항상
+<strong>편향과 분산을 합친 총 오차</strong>(RMS)로 봐야 한다 — 이 절의 모든 표가
+RMS로 집계된 이유가 바로 이다.</p>
+<p><strong>둘째, 단일 실행(단일 시드)으로 최적 지점을 정하는 것.</strong> 위 “단 한 번의
+실행은 믿지 마라“가 그대로 실수다. 하이퍼파라미터를 고르는 실험은
+필연적으로 여러 시드·반복으로 <strong>평균</strong>내야 U자의 바닥이 안정적으로
+보인다. 하나의 실행은 운이다.</p>
+<p><strong>셋째, 흔적 갱신 순서를 뒤집는 것.</strong> 위 수식에서 갱신 순서는
+“\(\gamma\lambda\)로 감쇠 → 현재 상태에 \(+1\) → 모든 \(s\)에
+\(V\mathrel{+}=\alpha\delta e\)“다. “현재 상태에 +1“을 갱신 <strong>이후</strong>에
+하면, 그 스텝의 TD 오차가 현재 상태 자신에 적용될 때 흔적이 1이 아닌
+감쇠된 값이 되어 λ=0이 TD(0)와 정확히 같아지지 않는다. 실제로 이
+절의 코드를 검증할 때 \(\lambda=0\)이 \(n=1\)과 RMS가 <strong>완전히
+일치</strong>하는지(예: \(\alpha=0.2\) 단일 실행에서 0.3696 = 0.3696)를
+확인했는데, 갱신 순서가 바르면 이 일치성이 깨진다. “특수한 경우(\(\lambda=0\), \(\lambda=1\))가
+극단(TD(0), MC)과 일치하는가“는 적격흔적 코드를 쓸 때 반드시 확인해야
+하는 <strong>건성 체크</strong>(sanity check)다.</p>
+<h3 id="확인-문제"><a class="header" href="#확인-문제">확인 문제</a></h3>
+<ol>
+<li>
+<p><strong>왜 U자인가</strong>: n-step과 TD(\(\lambda\))의 오차가 왜 <strong>U자</strong>인지,
+“좌측 극단(짧은 부트스트래핑)이 편향의 문제이고 우측 극단(긴
+부트스트래핑)이 분산의 문제“라는 표현으로 각각 설명하라. 그리고
+“에피소드 수를 1000으로 늘리면 U자 바닥이 어느 쪽으로 이동할
+예상인지, 그리고 왜 그런지” 한 문장씩 추가하라.</p>
+</li>
+<li>
+<p><strong>흔적의 두 역할</strong>: 위 표(\(t=3\) 행)에서, 상태 4(현재), 3(직전),
+2(직전 직전)의 갱신 크기가 각각 다른 이유를 <strong>흔적 값
+(1, 0.625, 0.25</strong>)을 들어 설명하고, 상태 3이 상태 2보다 더 큰
+누적 갱신을 받은 <strong>두 번째 이유</strong>(단, 감쇠와 관련없는 이유)를
+짚어라.</p>
+</li>
+<li>
+<p><strong>코딩</strong>: 7.2의 <code>td_lambda</code>를 복제하고, \(\lambda=0\)일 때의
+마지막 \(V\)가 같은 설정의 <code>n_step_td(n=1)</code>와 RMS가
+일치하는지(\(&lt;10^{-9}\) 차이) assert로 확인하라. 이 검증이
+“적격흔적 코드가 올바른가“를 어떻게 보장하는지 한 문장으로 설명하라.</p>
+</li>
+</ol>
+<h3 id="자주-묻는-질문"><a class="header" href="#자주-묻는-질문">자주 묻는 질문</a></h3>
+<p><strong>Q. \(\lambda\)와 \(n\)은 완전히 같은 다이얼인가요?</strong> 같은
+편향-분산 트레이드오프 위의 위치를 제어하지만, 기계적으로는 다르다.
+\(n\)은 <strong>하나의</strong> n-step 목표값을 쓰는데, \(\lambda\)는 <strong>모든</strong>
+\(n\)의 목표값을 \(\lambda^{n-1}\) 비율로 가중평균한다. “\(\lambda\)를
+\(n\)으로 환산할 수 있지?“라고 하면 대략 “TD(\(\lambda\))의 유효 수명
+(effective horizon)은 \(\sim 1/(1-\lambda)\) 스텝“이라는 근사 대응이
+있어 \(\lambda=0.8\)이면 대략 5 스텝 전후 — 이번 실험에서
+\(n=5\)가 최적이었고 \(\lambda=0.8\)가 최적이었던 것과 같은
+방향이다. 정확한 1:1 변환은 아니지만, “λ=0.8이 ‘5 스텝 정도
+내다보는’ 것과 비슷하다“는 직관을 잡아두면 충분하다.</p>
+<p><strong>Q. 왜 에피소드 수가 많으면 λ=1(MC) 쪽이 좋아지나요?</strong> MC(λ=1)의
+단점은 <strong>분산</strong>이지 편향이 아니다. 에피소드가 10개일 때 각 갱신은
+“그 에피소드의 운“에 크게 흔들리지만, 에피소드가 1000개가 되면
+그 무작위성이 평균에 의해 서로 상쇄되어 MC의 분산이 거의 사라진다.
+분산이 사라지면 남는 건 편향뿐이고, MC는 편향이 0이므로 λ=1이
+가장 정확해진다. 반대로 에피소드가 적으면(10개) 편향과 분산 중
+<strong>어느 쪽이 더 큰 손해를 내는지</strong>에 따라 U자 바닥이 좌/우로
+기울어진다 — 이번 실습(10 에피소드)에서는 중간이 최적이었다.</p>
+<p><strong>Q. 적격흔적이 “모든 상태를 동시에 갱신“한다니까, 계산 비용이
+터지지는 않나요?</strong> 갱신 대상이 방문한 상태 수(보통 5개) 전체라
+“매 스텝 5번 곱셈+덧셈“이 늘어난다 — TD(0)의 “매 스텝 1번” 대비
+상당히 가벼운 증가다. 문제는 크지 않지만, 상태가 10만 개가 되는
+문제(예: 고차원 격자)에서는 이 “모든 상태 순회“가 병목이 될 수 있다.
+실전에서는 흔적이 <strong>0인 상태를 건너뛰는</strong> 희소(sparse) 구현을
+쓰거나, Chapter 9의 DQN<sup class="footnote-reference" id="fr-dqn-1"><a href="#footnote-dqn">4</a></sup>에서처럼 신경망 + 적격흔적 조합을 쓴다.
+중요한 구조적 아이디어(후방 크레딧 배분)는 그대로인데, 계산
+표현만 상황에 맞게 최적화하는 것이다.</p>
+<p><strong>적격흔적은 “n 하나를 고르는 것“을 “모든 n의 가중분포를 λ 하나로
+조절하는 것“으로 승화시킨 기법이다 — 그 분포의 형태(λ)와 학습률(α),
+데이터량(에피소드 수)이 함께 U자 바닥을 결정하니, 이 셋을
+<strong>데이터로</strong> 튜닝하는 것이 이 절이 가르키는 실전의 전부다.</strong></p>
+<hr>
+<h2 id="연습문제"><a class="header" href="#연습문제">연습문제</a></h2>
+<p><strong>1. (코딩)</strong> 7.2의 <code>td_lambda</code>와 <code>n_step_td</code>를 같은 random walk
+환경에 1000 에피소드(\(\alpha=0.1\), \(\gamma=1\))로 학습시켜,
+(1) \(n\)을 \(1,3,5,10,50\)으로, (2) \(\lambda\)를
+\(0,0.2,\dots,1\)으로 바꿔가며 RMS 오차를 20회 반복 평균으로 측정하라.
+10 에피소드 때(\(n=5\), \(\lambda=0.8\)가 최적)와 <strong>비교</strong>해
+바닥 위치가 어떻게 이동했는지 그래프로 보여주고, 2문장에서 해석하라.
+(힌트: 에피소드가 100배 늘어나면, U자의 바닥이 우측—긴
+부트스트래핑 쪽으로 이동할 것이다.)</p>
+<p><strong>2. (개념 서술)</strong> 위 “흔적이 실제로 어떻게 모든 상태를 동시에
+갱신하는가“의 표에서, 마지막 스텝(\(t=3\), 상태 4)에서 하나의 TD
+오차 \(\delta_3\)가 <strong>세 개</strong>의 상태(2, 3, 4)를 갱신했다.
+(1) 이 “크레딧이 여러 상태에 퍼지는 것“이, TD(0)(하나의 상태만
+갱신)보다 “어떤 의미에서 더 정확한 학습“인지 설명하고, (2) 그런데도
+\(\lambda\)를 1로 올리면(크레딧이 <strong>훨씬</strong> 더 많이 퍼지면)
+반대로 오차가 커지는 이유를 <strong>분산</strong> 관점에서 설명하라. 두 문단을
+“분산“이라는 단어를 반드시 포함해 쓰라.</p>
+<p><strong>3. (손유도, Tier B — 힌트 제공)</strong> \(\gamma=1\), \(\lambda=0.5\)로,
+아래 표의 \(t=2\) 행처럼, 상태 3이 에피소드 내에서 <strong>두 번</strong>
+방문(\(t=0\)과 \(t=2\))될 때, \(t=2\) 시점의 흔적
+\(e(3)=1.25\)가 어떻게 만들어지는지 <strong>감쇠와 증분을 스텝별로
+적어서</strong> 유도하라(첫 방문 \(t=0\)에서 \(e(3)=1\)로 시작 → \(t=1\)
+감쇠 → \(t=2\) 증분). 그리고 “왜 두 번 방문한 상태 3의 흔적이
+1.25가 아니라 1.0이 아니어야 하는가”(= 방문 빈도가 크레딧 배분에
+반영되어야 하는 이유)를 한 문장으로 설명하라.</p>
+<p><strong>힌트</strong>: “먼저 감쇠(\(\times\gamma\lambda\)), 그리고 현재
+상태에 \(+1\)” 순서를 스텝별로 적용한다. \(t=0\)(현재 3):
+\(e(3)=0\to0.5\cdot0\) 감쇠 후 \(+1\)로 <strong>\(e(3)=1\)</strong>.
+\(t=1\)(현재 2): \(e(3)=1\cdot0.5=0.5\)로 감쇠(현재는 2이므로
+\(e(2)=1\)은 별개). \(t=2\)(현재 3): \(e(3)=0.5\cdot0.5=0.25\)로
+감쇠한 뒤 현재 상태 3에 \(+1\)을 더해서 <strong>\(e(3)=1.25\)</strong>.
+즉 1.25는 “한 번의 방문(1)“이 아니라 “한 번의 방문(1) + 두 스텝 전
+방문의 잔해(0.25)“의 합이다.</p>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-sarl">
+<p>Sutton, R. S., McAllester, D., Singh, S., Mansour, Y. (1999). “Time-Difference Learning of Policy Gradients.” NIPS 1999 — 적격흔적(TD(λ))을 파라미터화된 정책에 결합한 정책 경사 기법(SARL)을 제안한 논문. <a href="#fr-sarl-1">↩</a></p>
+</li>
+<li id="footnote-suttonbarto">
+<p>Sutton, R. S., Barto, A. G. (2018). “Reinforcement Learning: An Introduction” (2nd ed.). MIT Press. 저자 공식 무료 공개: http://incompleteideas.net/book/the-book-2nd.html — 적격흔적(TD(λ))은 이 표준 교과서 7장 “Temporal-Difference Learning“에서 체계적으로 다뤄지며, 전방/후방 관점의 등가성 등 세부 증명은 부록에서 다룬다. <a href="#fr-suttonbarto-1">↩</a> <a href="#fr-suttonbarto-2">↩2</a></p>
+</li>
+<li id="footnote-cs234">
+<p>Stanford CS234: Reinforcement Learning. https://web.stanford.edu/class/cs234/ <a href="#fr-cs234-1">↩</a></p>
+</li>
+<li id="footnote-dqn">
+<p>Mnih, V. et al. (2015). “Human-level control through deep reinforcement learning.” Nature 518, 529–533. (Earlier preprint: Mnih, V. et al. (2013). arXiv:1312.5602.) <a href="#fr-dqn-1">↩</a></p>
+</li>
+</ol>
+
+                    <p class="notice" style="margin:2.5rem auto 1rem;padding:0 1rem;max-width:60rem;font-size:.85rem;color:#777;text-align:center">© 2026 한수민. 개인 학습용으로 자유롭게 볼 수 있습니다. 수업이나 연수에 쓰거나 수정, 재배포하려면 먼저 연락해 주세요. 연락처: <a href="mailto:suminhan@ksa.kaist.ac.kr">suminhan@ksa.kaist.ac.kr</a></p></main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../ml2/chapter07/1.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../ml2/chapter07/3.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../ml2/chapter07/1.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../ml2/chapter07/3.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../../theme/lang-switch-4a10d7d3.js"></script>
+        <script src="../../theme/mathjax-v3-c5c63ed7.js"></script>
+        <script src="../../theme/image-captions-f878391c.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

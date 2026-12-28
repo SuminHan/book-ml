@@ -1,0 +1,538 @@
+<!DOCTYPE HTML>
+<html lang="ko" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>차원의 저주와 실습: 검증셋으로 k 튜닝하기 - Machine Learning 1/2 (한국어)</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="KSA Machine Learning 1/2 교재 — 한국어판">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../theme/custom-8b36c093.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-f1c8bfb1.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-27b50e49.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Machine Learning 1/2 (한국어)</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/SuminHan/book-ml" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="42-차원의-저주와-실습-검증셋으로-k-튜닝하기"><a class="header" href="#42-차원의-저주와-실습-검증셋으로-k-튜닝하기">4.2 차원의 저주와 실습: 검증셋으로 k 튜닝하기</a></h1>
+<p><a href="https://colab.research.google.com/github/SuminHan/book-ml/blob/main/notebooks/ml1/chapter04_2_curse_dim.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab: 차원의 저주와 k 튜닝"></a></p>
+<h3 id="차원의-저주-curse-of-dimensionality"><a class="header" href="#차원의-저주-curse-of-dimensionality">차원의 저주 (Curse of Dimensionality)</a></h3>
+<p>직관: 특징이 늘어날수록(고차원일수록), “가장 가까운 이웃“조차 점점 멀어진다.
+kNN의 전제는 “가까운 데이터는 비슷한 답을 가질 것이다“라는 직관인데, 특징이
+수백 개가 되면 이 직관이 무너지기 시작한다.</p>
+<p>왜 이런 일이 벌어지는지 한 번 더 파고들면, 원인은 <strong>부피</strong>에 있다. 2차원에서
+단위 정사각형의 면적은 1이고, 한 변이 절반(0.5)이면 면적도 \(0.5^2=0.25\)로
+4배 줄어든다. 그런데 \(n\)차원이면 부피는 \(\ell^n\)이므로, 한 변을
+그저 0.5로 줄이는 것만으로도 부피가 \(0.5^n\)로 — \(n=100\)이면
+\(10^{-30}\) — 기하급수적으로 증발한다. 반대로 “전체 부피의 일부분“을
+잡으려면 한 변을 거의 1에 가깝게 늘려야 한다는 뜻이다. 이 기하학적 사실이
+바로 차원의 저주의 모든 증상을 만들어 낸다.</p>
+<p>수식으로 감을 잡아보자. \(n\)차원 단위 정육면체 \([0,1]^n\) 안에 점들이
+균등하게 뿌려져 있다고 하자. 전체 부피의 비율 \(p\)만큼을 “가까운 이웃“으로
+포함하는 작은 정육면체를 만들려면, 그 한 변의 길이 \(\ell\)은:</p>
+<p>\[\ell^n = p \quad\Longrightarrow\quad \ell = p^{1/n}\]</p>
+<p>\(p=0.01\)(전체의 1%만 포함하고 싶다)일 때:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>\(n\)</th><th>\(\ell = p^{1/n}\)</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>0.01</td></tr>
+<tr><td>10</td><td>0.63</td></tr>
+<tr><td>100</td><td>0.955</td></tr>
+</tbody>
+</table>
+</div>
+<p>\(n=100\)에서는 <strong>각 변 길이의 95.5%나</strong> 차지해야 겨우 전체의 1%만
+포함된다 — “가까운 이웃“이라 부를 만한 좁은 영역이 사실상 사라진다. 특징이
+많아질수록 모든 점이 서로 비슷하게 멀어 보이는 이유다.</p>
+<h4 id="이웃들이-모두-비슷한-거리에-놓이는-현상"><a class="header" href="#이웃들이-모두-비슷한-거리에-놓이는-현상">이웃들이 “모두 비슷한 거리“에 놓이는 현상</a></h4>
+<p>위 부피 계산은 “1% 영역을 잡으려면 얼마나 넓혀야 하는가“를 보여준
+<strong>정적</strong> 그림이었다. 여기에 <strong>동적</strong> 증후가 하나 더 있다: 차원이 커지면
+“가장 가까운 점“과 “조금 더 먼 점“의 거리가 거의 같아진다는 것이다<sup class="footnote-reference" id="fr-distance-concentration-1"><a href="#footnote-distance-concentration">1</a></sup>. kNN이
+이웃을 <strong>순서대로</strong> 골라내는(1번째, 2번째, …) 알고리즘이므로, 이 순서가
+의미가 없어지는 현상은 치명적이다.</p>
+<p>직접 시뮬레이션으로 확인해보자. 단위 정육면체에 200개 점을 균등하게
+뿌리고, 20개의 임의 질의점에 대해 “1번째 이웃“과 “11번째 이웃“까지의
+평균 거리를 재면:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>차원 \(n\)</th><th>평균 1번째 이웃 거리</th><th>평균 11번째 이웃 거리</th><th>비율 (11번째/1번째)</th></tr>
+</thead>
+<tbody>
+<tr><td>2</td><td>0.033</td><td>0.142</td><td><strong>4.33</strong></td></tr>
+<tr><td>5</td><td>0.253</td><td>0.514</td><td>2.04</td></tr>
+<tr><td>10</td><td>0.617</td><td>0.894</td><td>1.45</td></tr>
+<tr><td>20</td><td>1.151</td><td>1.429</td><td>1.24</td></tr>
+<tr><td>50</td><td>2.246</td><td>2.509</td><td><strong>1.12</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>2차원에서는 “11번째 이웃“이 “1번째 이웃“보다 4.3배 멀리 있는데, 50차원이
+되면 그 차이가 1.12배까지 줄어든다. 결국 “제일 가까운 점“과 “조금 더
+먼 점“이 사실상 같은 거리가 되어, <strong>거리라는 정보만으로 이웃을
+차별화할 수 없게 된다</strong>. kNN이 “가장 가까운 \(k\)개“를 고른다고
+믿는 근거 자체가 허공을 가리키게 되는 셈이다. (실제 실험 코드는
+<a href="https://colab.research.google.com/github/SuminHan/book-ml/blob/main/notebooks/ml1/chapter04_2_curse_dim.ipynb">실습 노트북</a>
+의 1부에서 그대로 확인할 수 있다.)</p>
+<h4 id="실험-실제로-고차원으로-가면-정확도는"><a class="header" href="#실험-실제로-고차원으로-가면-정확도는">실험: 실제로 고차원으로 가면 정확도는?</a></h4>
+<p>“이웃들이 동거리에 놓인다“는 말이 kNN의 <strong>성능</strong>에 실제로 어떤 영향을
+미치는지, 2D에서 잘 동작하는 kNN에 “노이즈 특징“을 하나하나 더해가면서
+검증 정확도를 재보자. 2차원의 반달(moons) 두 개로 이루어진 데이터셋에
+\(k=7\)을 고정하고, 정보 하나도 담지 않는 단위 분산의 잡음 특징(junk
+features)을 0개 → 5개 → 20개 → 50개까지 붙여가며 검증 정확도를 재면:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>잡음 특징 수 (총 차원)</th><th>검증 정확도 (\(k=7\) 고정)</th></tr>
+</thead>
+<tbody>
+<tr><td>0 (2차원)</td><td><strong>0.867</strong></td></tr>
+<tr><td>5 (7차원)</td><td>0.813</td></tr>
+<tr><td>20 (22차원)</td><td>0.680</td></tr>
+<tr><td>50 (52차원)</td><td><strong>0.507</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>52차원이 되면 정확도가 <strong>0.507</strong> — 2개 클래스를 동전 던지기로 추측하는
+무작위 베이스라인(0.500)과 사실상 차이가 없어진다. 데이터에 원래 들어
+있던 유용한 2차원 신호는 그대로인데, <strong>아무것도 알려주지 않는 축 50개를
+추가했을 뿐</strong>이므로, 이는 순수하게 차원의 저주만으로 정확도가 무너진
+것이다. 특징을 “더 많이” 모은 것이 모델에 도움이 되기는커녕,
+오히려 해로운 축을 추가한 셈이다. 이 실험은 “차원이 많으면 무조건 나쁜가“라는
+질문에 답을 정확히 보여준다 — <em>의미 있는</em> 축은 아니지만 <em>거리에는
+들어가는</em> 축을 추가하면, kNN처럼 거리를 재는 모델의 성능은 이 표처럼
+무너진다. 반대로 4.2절 앞 FAQ에서 말한대로, 축이 많더라도 각각이
+독립적으로 유의미한 신호를 담고 있다면(Chapter 3의 나이브베이즈가
+그런 경우) 이런 무너짐은 일어나지 않는다 — 차원의 저주는 “차원의
+<strong>숫자</strong>“가 아니라, “거리에 <strong>노이즈 축이</strong> 얼마나 섞여 있는가“에
+달려 있다.</p>
+<p>한 가지 역사적 일화를 덧붙이자. “차원의 저주”(curse of
+dimensionality)라는 용어는 리처드 벨만(Richard Bellman)이 1957년경
+동적계획법과 관련한 저작에서 처음 쓰는데, 그가 말한 것은 <em>계산
+비용</em>의 문제였다 — “n이 늘어남에 따라 필요한 연산량이 기하급수적으로
+증가한다“는 내용이다. 이 용어가 지금처럼 “고차원에서는 데이터가
+희소해지고, 거리 기반 추론이 무너진다“는 <strong>데이터 기하학</strong>의 문제로
+확장되어 쓰이게 된 것은 그 이후의 머신러닝·통계 문맥에서의 발전이다.
+“왜 느려지는가“의 설명(계산 복잡도)에서 “왜 정확도가 무너지는가“의
+설명(데이터 희소성)으로 용어의 의미가 넓혀진 이 이력은, 우리가 이
+절에서 다루는 것이 본질적으로 <strong>기하학적/데이터적</strong> 문제(인접한
+점들이 동거리에 놓임)라는 점을 상기시켜 준다 — 이는 계산 효율의
+문제가 아니라, <strong>공간 자체가</strong> \(n\)차원이 되면서 변하는 성질이다.</p>
+<h3 id="실습-검증셋으로-k-튜닝하기"><a class="header" href="#실습-검증셋으로-k-튜닝하기">실습: 검증셋으로 k 튜닝하기</a></h3>
+<p>4.1절에서 “적절한 k는 검증 데이터로 정한다“고 했다 — 직접 해보자. 여러
+\(k\) 값 각각에 대해 검증셋 정확도를 계산하고, 가장 높은 지점을 고른다:</p>
+<pre><code class="language-python">def train_val_split(X, y, val_ratio=0.3, seed=0):
+    import random
+    idx = list(range(len(X)))
+    random.Random(seed).shuffle(idx)
+    n_val = int(len(X) * val_ratio)
+    val_idx, train_idx = idx[:n_val], idx[n_val:]
+    return ([X[i] for i in train_idx], [y[i] for i in train_idx],
+            [X[i] for i in val_idx], [y[i] for i in val_idx])
+
+def tune_k(X, y, k_candidates):
+    X_train, y_train, X_val, y_val = train_val_split(X, y)
+    best_k, best_acc = None, -1.0
+    for k in k_candidates:
+        correct = sum(
+            knn_predict(X_train, y_train, x_val, k) == y_true
+            for x_val, y_true in zip(X_val, y_val)
+        )
+        acc = correct / len(X_val)
+        print(f"k={k}: 검증 정확도={acc:.3f}")
+        if acc &gt; best_acc:
+            best_k, best_acc = k, acc
+    return best_k
+</code></pre>
+<p>이제 <code>make_moons</code><sup class="footnote-reference" id="fr-sklearn-1"><a href="#footnote-sklearn">2</a></sup> (두 개의 반달 모양으로 이어진 데이터셋) 500개 점을
+30% 검증/70% 훈련으로 나누고, \(k \in \{1, 3, 5, 7, 10, 15, 20, 30, 50\}\)
+을 각각 돌려보면 대략 이런 표가 나온다:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>\(k\)</th><th>훈련 정확도</th><th>검증 정확도</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td><strong>1.000</strong></td><td>0.900</td></tr>
+<tr><td>5</td><td>0.940</td><td>0.920</td></tr>
+<tr><td>7</td><td>0.931</td><td><strong>0.960</strong></td></tr>
+<tr><td>15</td><td>0.934</td><td>0.947</td></tr>
+<tr><td>30</td><td>0.929</td><td>0.947</td></tr>
+<tr><td>50</td><td>0.920</td><td>0.933</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>k=1</code>에 가까울수록 훈련 정확도는 100%에 가깝지만(과적합), 검증 정확도는
+오히려 떨어질 수 있다 — 4.1절에서 본 편향-분산 트레이드오프가 숫자로
+그대로 드러나는 지점이다. 검증 정확도 곡선은 \(k\)가 작을 때(분산,
+노이즈를 그대로 따라감)와 \(k\)가 클 때(편향, 지역 패턴을 무시하고
+전체 다수결에 수렴) 양쪽 끝에서 모두 낮아지는 “U” 모양이 되는 것이
+전형적이다. 위 표에서는 \(k=7\)이 검증 정확도 0.960으로 가장 높다.</p>
+<h4 id="훈련-정확도만으로-고르면"><a class="header" href="#훈련-정확도만으로-고르면">훈련 정확도만으로 고르면?</a></h4>
+<p>위 표의 <strong>왼쪽 열</strong>(훈련 정확도)만 보고 \(k\)를 고르면 어떤 일이
+벌어지는지, 그 대조를 코드 한 줄로 만들어보자:</p>
+<pre><code class="language-python"># ❌ 실수: 훈련 데이터 자체의 정확도로 k를 고르는 함수
+def tune_k_wrong(X, y, k_candidates):
+    X_train, y_train, X_val, y_val = train_val_split(X, y)
+    best_k, best_acc = None, -1.0
+    for k in k_candidates:
+        acc = sum(knn_predict(X_train, y_train, xt, k) == yt
+                  for xt, yt in zip(X_train, y_train)) / len(X_train)
+        if acc &gt; best_acc:
+            best_k, best_acc = k, acc
+    return best_k   # -&gt; 항상 1 이 반환된다
+</code></pre>
+<p>이 함수를 돌리면 \(k=1\)이 “최고“로 나온다. \(k=1\)일 때 학습
+데이터의 각 점에 대해 “가장 가까운 1개“는 <strong>자기 자신</strong>이므로, 훈련
+정확도는 정확히 1.000이 되고, 그 어떤 다른 \(k\)도 이를 넘을 수
+없다. 즉, <strong>훈련 정확도를 최대화하는 \(k\)는 구조적으로 언제나</strong>\(k=1\)이다. 아래 “자주 하는 실수“에서 이 함정이 실전에서 어떤
+파국을 낳는지 더 자세히 다룬다.</p>
+<h3 id="확인-문제-차원의-저주를-직접-계산해보기"><a class="header" href="#확인-문제-차원의-저주를-직접-계산해보기">확인 문제: 차원의 저주를 직접 계산해보기</a></h3>
+<p>표에서는 \(n=1, 10, 100\)만 계산했다. 그렇다면 \(n=20\)일 때는 \(\ell =
+0.01^{1/20}\)이 대략 얼마일지, 계산기를 쓰기 전에 먼저 추정해보자 —
+\(n=10\)일 때 0.63, \(n=100\)일 때 0.955였으니, \(n=20\)은 그 사이
+어디쯤일 것이다(힌트: \(\ell\)이 \(n\)에 대해 선형으로 늘어나는 게
+아니라, \(n\)이 작을 때 훨씬 빠르게 커진 뒤 1에 가까워지면서 증가폭이
+줄어드는 형태라는 점에 주의하라). 직접 <code>0.01 ** (1/20)</code>을 계산해서 예상과
+비교해보라. (참고값: ≈ 0.794.) 이 숫자가 뜻하는 바를 문장으로 옮기면:
+특징이 20개만 되어도 “근처 1%“를 찾으려면 각 축의 대부분(그 계산값만큼의
+비율)을 뒤져야 한다는 뜻이다 — 겨우 20차원에서도 “가까운 이웃“이라는 말이
+이미 상당히 무뎌지기 시작한다.</p>
+<h3 id="자주-하는-실수-검증셋-없이-훈련-정확도만으로-k를-고르기"><a class="header" href="#자주-하는-실수-검증셋-없이-훈련-정확도만으로-k를-고르기">자주 하는 실수: 검증셋 없이 훈련 정확도만으로 k를 고르기</a></h3>
+<p><code>tune_k</code> 함수가 굳이 데이터를 훈련/검증으로 나누는 이유를 실수 사례로
+확인해보자. 만약 검증셋 없이 <strong>훈련 데이터 자체</strong>에 대한 정확도로 \(k\)를
+고른다면 어떻게 될까? \(k=1\)일 때는 “가장 가까운 1개“가 항상 자기 자신이므로
+훈련 정확도가 <strong>정확히 100</strong>%가 나온다 — 데이터를 통째로 외운 것과
+다름없다. 이 기준으로 \(k\)를 고르면 항상 \(k=1\)이 “최고“로 보이지만,
+정작 새로운(학습에 없던) 데이터에서는 노이즈 하나에도 흔들리는 가장
+불안정한 선택이다. <code>tune_k</code>가 <code>X_val, y_val</code>(학습에 쓰이지 않은 데이터)로
+정확도를 재는 이유가 정확히 이것을 막기 위해서다 — Chapter 6에서 이
+원칙(모델을 고르는 데 쓰는 데이터와 최종 성능을 평가하는 데이터를
+분리해야 한다)을 train/val/test 3분할로 더 엄밀하게 다룬다.</p>
+<h3 id="유명한-사례-mnist의-첫-베이스라인이-바로-knn이었다"><a class="header" href="#유명한-사례-mnist의-첫-베이스라인이-바로-knn이었다">유명한 사례: MNIST의 첫 베이스라인이 바로 kNN이었다</a></h3>
+<p>1998년 얀 르쿤(Yann LeCun)<sup class="footnote-reference" id="fr-lenet-1"><a href="#footnote-lenet">3</a></sup>이 손글씨 숫자 데이터셋 MNIST를 발표하면서,
+비교 기준이 될 여러 알고리즘의 성능을 함께 보고했다. 그중 가장 단순한
+축에 속했던 것이 바로 이번 장에서 배운 <strong>k-최근접이웃</strong>이었다 — 별도의
+학습 과정도, 파라미터 튜닝도 거의 없이 “가장 비슷하게 생긴 숫자 이미지
+몇 개를 찾아 다수결로 정한다“는 방식만으로 약 97%(오류율 약 3%)의
+정확도를 기록했다. 이 챕터에서 배운 CNN(Chapter 10)이 등장하기 전까지,
+“복잡한 이론 없이 거리만 재는” 이 단순한 방법이 한동안 실전에서 꽤
+경쟁력 있는 베이스라인으로 쓰였다는 사실은, 새 프로젝트를 시작할 때 항상
+복잡한 모델부터 시도할 필요는 없다는 실용적인 교훈을 준다 — 가장 단순한
+방법(kNN, 심지어 평균/다수결)으로 먼저 베이스라인을 잡아두면, 이후 더 복잡한
+모델이 정말로 그만한 값어치를 하는지 비교할 기준이 생긴다.</p>
+<p>kNN, 차원의 저주, 모델 선택을 더 깊이 다루는 자료: <sup class="footnote-reference" id="fr-cs229-1"><a href="#footnote-cs229">4</a></sup></p>
+<h3 id="자주-묻는-질문"><a class="header" href="#자주-묻는-질문">자주 묻는 질문</a></h3>
+<p><strong>Q. 차원의 저주는 kNN에만 해당하나요?</strong> 아니다 — 거리나 유사도를
+직접 재는 모든 방법(k-means, Chapter 5의 커널 SVM, Chapter 14의 PCA
+이전 원본 공간에서의 유사도 계산 등)이 정도의 차이만 있을 뿐 같은 문제를
+겪는다. 반면 트리 기반 모델(Chapter 7)은 한 번에 특징 하나씩만 보고
+나누기 때문에 상대적으로 고차원에 덜 취약하다. “이 모델이 거리를
+직접 쓰는가“를 물어보면 차원의 저주에 얼마나 취약할지 가늠할 수 있다.</p>
+<p><strong>Q. 차원이 많으면 항상 특징을 줄여야 하나요?</strong> 꼭 그렇지는 않다 —
+특징이 많아도 그중 실제로 유용한 정보를 담은 특징이 소수라면(나머지는
+노이즈에 가깝다면), 특징 선택이나 차원 축소(Chapter 14의 PCA)로 정말
+의미 있는 축만 남기는 것이 도움이 된다. 반대로 특징이 많아도 각각이
+독립적으로 유의미한 신호를 담고 있다면(Chapter 3의 나이브베이즈가 바로
+이런 상황을 다루는 설계다), 무작정 차원을 줄이는 것이 오히려 정보
+손실이 될 수 있다.</p>
+<p><strong>Q. 고차원에서도 kNN은 “속도가 더” 문제되지 않나요?</strong> 된다 — 그리고
+이는 차원의 저주와 <strong>서로 다른</strong> 문제다. 위에서는 <em>정확도</em>가 왜
+무너지는지(이웃들이 동거리에 놓임)를 다뤘고, 여기서는 <em>비용</em>을
+다룬다. 순진한 구현은 예측 한 번마다 학습 데이터 \(m\)개와 모두
+거리를 재므로 \(O(m \cdot n)\) 연산이다. \(m = 10^6\),
+\(n = 100\)이면 예측 한 번에 약 \(10^8\)회 곱셈/덧셈 — 벡터화
+(numpy)<sup class="footnote-reference" id="fr-numpy-1"><a href="#footnote-numpy">5</a></sup>로 돌리면 0.1초 이내지만, 순수 Python 루프로는 수 초가 걸린다.
+더 큰 문제는 <strong>메모리</strong>다: \(m = 10^6\)개 점의 좌표를
+double(8바이트)로 전부 저장하려면 \(10^6 \times 100 \times 8 =
+8 \times 10^8\) 바이트 ≈ 800MB가 들고, 예측 시점마다 거리를
+재는 중간 배열도 추가로 필요하다. 그래서 실전에서는 <strong>k-d 트리</strong>
+(1970년 Friedman이 고안) 같은 탐색 가속 자료구조를 쓰지만,
+이것조차 차원이 높을수록(대략 \(n &gt; 20\) 이상) 탐색 효율이
+급격히 떨어져 결국 선형 탐색과 비슷해진다. 즉, “고차원에서는
+kNN이 느리다“는 말은 정확도 문제(위)와 속도/메모리 문제가
+<strong>독립적으로</strong> 모두 성립하는 두 가지의 합이다.</p>
+<p><strong>Q. “이웃들이 동거리에 놓인다“는 현상 자체를 수식으로 볼 수 있나요?</strong>
+있고, 아주 직관적이다. 핵심은 <strong>거리가 차원에 \(1/n\)승 지수로
+붙는다는 점</strong>이다. \(n\)차원에서 “전체 부피의 \(f\) 비율을 덮는
+구“의 반지름은 \(f^{1/n}\) 스케일이므로, \(k\)번째 이웃까지의
+거리는 대략 \(\ell_k \propto (k/m)^{1/n}\)로 스케일된다. \(m\)은
+고정이고 \(k\)만 바꾸면, <strong>\(k\)번째 이웃과 1번째 이웃의 거리</strong>
+비율은 \(k^{1/n}\)이 된다 — \(m\)과 상수계수는 이 비율에서
+약분되어 사라진다.</p>
+<p>이 \(k^{1/n}\)가 시뮬레이션의 “11번째/1번째 비율” 열을 설명한다
+(\(k=11\)):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>\(n\)</th><th>이론 \(11^{1/n}\)</th><th>시뮬레이션</th></tr>
+</thead>
+<tbody>
+<tr><td>2</td><td>3.32</td><td>4.33</td></tr>
+<tr><td>10</td><td>1.27</td><td>1.45</td></tr>
+<tr><td>50</td><td>1.05</td><td>1.12</td></tr>
+</tbody>
+</table>
+</div>
+<p>이론값이 측정값보다 꾸준히 약간 작긴 하지만(측정값은 가장자리 효과
+등으로 조금 더 벌어짐), <strong>\(n\)이 커지면서 1로 수렴하는 모양은 정확히
+같다</strong>. \(n=2\)에서는 “11번째 이웃“이 1번째의 3~4배 멀리 있어서
+“가까운 점“과 “먼 점“을 잘 구분하는데, \(n=50\)에서는 둘 다 1배
+전후로 붙어버린다. 이것이 “이웃 간 거리 대비가 사라진다“는 관찰의
+수학적 근거 — <strong>\(1/n\) 지수가 \(n\)이 커지면 0에 붙으면서,
+모든 순서의 이웃이 1에 수렴하기</strong> 때문이다.</p>
+<p><strong>Q. 차원의 저주를 피하는 “보통” 실전 해법은?</strong> 크게 세 가지다.
+첫째, <strong>특징 선택/차원 축소</strong> — PCA(Chapter 14)나 도메인 지식을
+이용해 실제로 신호를 담고 있는 축만 남긴다. 둘째, <strong>모델 교체</strong> —
+거리를 직접 재지 않는 트리 기반(Chapter 7) 또는 선형 모델로 넘어간다.
+셋째, <strong>거리의 “유효 차원“을 낮추는 전처리</strong> — 정규화(4.1절)를
+적절히 하면 스케일이 큰 축이 거리를 독차지하는 현상이 줄어들고,
+실질적으로 유의미한 차원의 수는 줄어드는 효과가 있다. 어떤 해법이
+맞는지는 데이터에 따라 다르므로, Chapter 6에서 다룰 교차검증으로
+각 선택의 검증 정확도를 직접 비교해보는 것이 가장 안전하다.</p>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-distance-concentration">
+<p>Peng, D., Gui, Z., Wu, H. (2024). “Interpreting the Curse of Dimensionality from Distance Concentration and Manifold Effect.” arXiv:2401.00422. — 고차원에서 “가장 가까운 이웃“과 “조금 더 먼 이웃“의 거리가 거의 같아지는(거리가 집중되는) 현상을 다루는 논문으로, 본 절의 시뮬레이션이 바로 이 효과를 실측으로 보여준다. <a href="#fr-distance-concentration-1">↩</a></p>
+</li>
+<li id="footnote-sklearn">
+<p>Pedregosa, F. et al. (2011). “Scikit-learn: Machine Learning in Python.” Journal of Machine Learning Research 12, 2825-2830; arXiv:1201.0490. <a href="#fr-sklearn-1">↩</a></p>
+</li>
+<li id="footnote-lenet">
+<p>LeCun, Y., Bottou, L., Bengio, Y., Haffner, P. (1998). “Gradient-Based Learning Applied to Document Recognition.” <em>Proceedings of the IEEE</em> 86(11), 2278–2324. — MNIST 데이터셋이 함께 발표된 원 논문으로, 이 데이터셋에 대한 kNN 등 여러 알고리즘의 성능이 보고되어 있다. <a href="#fr-lenet-1">↩</a></p>
+</li>
+<li id="footnote-cs229">
+<p>Stanford CS229: Machine Learning, Lecture Notes. https://cs229.stanford.edu/main_notes.pdf <a href="#fr-cs229-1">↩</a></p>
+</li>
+<li id="footnote-numpy">
+<p>Harris, C. R. et al. (2020). “Array programming with NumPy.” Nature 585, 357 (2020); arXiv:2006.10256. <a href="#fr-numpy-1">↩</a></p>
+</li>
+</ol>
+
+                    <p class="notice" style="margin:2.5rem auto 1rem;padding:0 1rem;max-width:60rem;font-size:.85rem;color:#777;text-align:center">© 2026 한수민. 개인 학습용으로 자유롭게 볼 수 있습니다. 수업이나 연수에 쓰거나 수정, 재배포하려면 먼저 연락해 주세요. 연락처: <a href="mailto:suminhan@ksa.kaist.ac.kr">suminhan@ksa.kaist.ac.kr</a></p></main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../ml1/chapter04/1.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../ml1/chapter04/3.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../ml1/chapter04/1.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../ml1/chapter04/3.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../../theme/lang-switch-4a10d7d3.js"></script>
+        <script src="../../theme/mathjax-v3-c5c63ed7.js"></script>
+        <script src="../../theme/image-captions-f878391c.js"></script>
+
+
+
+    </div>
+    </body>
+</html>
